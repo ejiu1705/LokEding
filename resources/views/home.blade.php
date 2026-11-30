@@ -11,7 +11,7 @@
         <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-7 space-y-6">
                 <div class="inline-flex items-center gap-2 rounded-full bg-[#F9E7A9]/15 border border-[#F2AA00]/45 px-4 py-1.5 text-xs font-semibold text-[#FDF6DC]">
-                    <span class="h-2 w-2 rounded-full bg-[#F2AA00]"></span>
+                    <span class="wb-status-dot h-2 w-2 rounded-full bg-[#F2AA00]"></span>
                     <span>Portal Resmi Kredensial, Portofolio &amp; SKPI Kampus</span>
                 </div>
 

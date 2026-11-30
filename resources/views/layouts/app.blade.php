@@ -14,30 +14,44 @@
 </head>
 <body class="antialiased selection:bg-[#F2AA00] selection:text-[#4C2500] honeycomb-bg">
 
+    {{-- Indikator Progres Scroll & Loader Navigasi --}}
+    <div id="wb-scroll-progress" class="no-print" aria-hidden="true"></div>
+    <div id="wb-nav-loader" class="no-print" aria-hidden="true"></div>
+
     <x-floating-navbar />
 
     {{-- Notifikasi Sistem --}}
     <div class="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24">
         @if (session('success'))
-            <div class="mb-6 rounded-2xl border border-[#CD7000]/40 bg-[#4C2500] text-[#FDF6DC] px-5 py-3.5 shadow-lg flex items-center gap-3 text-sm font-medium">
-                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F2AA00] text-[#4C2500]">
-                    <x-icon name="check" class="w-3.5 h-3.5" />
-                </span>
-                <span>{{ session('success') }}</span>
+            <div class="wb-toast mb-6 rounded-2xl border border-[#CD7000]/40 bg-[#4C2500] text-[#FDF6DC] px-5 py-3.5 shadow-lg flex items-center justify-between gap-3 text-sm font-medium">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F2AA00] text-[#4C2500]">
+                        <x-icon name="check" class="w-3.5 h-3.5" />
+                    </span>
+                    <span>{{ session('success') }}</span>
+                </div>
+                <button type="button" data-wb-dismiss aria-label="Tutup notifikasi" class="shrink-0 rounded-full p-1 text-[#F9E7A9]/75 hover:text-[#F2AA00] cursor-pointer">
+                    <x-icon name="x-mark" class="w-4 h-4" />
+                </button>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="mb-6 rounded-2xl border border-red-800/40 bg-red-950 text-[#FDF6DC] px-5 py-3.5 shadow-lg flex items-center gap-3 text-sm font-medium">
-                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
-                    <x-icon name="exclamation" class="w-3.5 h-3.5" />
-                </span>
-                <span>{{ session('error') }}</span>
+            <div class="wb-toast wb-error-banner mb-6 rounded-2xl border border-red-800/40 bg-red-950 text-[#FDF6DC] px-5 py-3.5 shadow-lg flex items-center justify-between gap-3 text-sm font-medium">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
+                        <x-icon name="exclamation" class="w-3.5 h-3.5" />
+                    </span>
+                    <span>{{ session('error') }}</span>
+                </div>
+                <button type="button" data-wb-dismiss aria-label="Tutup notifikasi" class="shrink-0 rounded-full p-1 text-red-200 hover:text-white cursor-pointer">
+                    <x-icon name="x-mark" class="w-4 h-4" />
+                </button>
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-6 rounded-2xl border border-[#CD7000] bg-[#FDF6DC] text-[#4C2500] px-5 py-4 shadow-md">
+            <div class="wb-error-banner mb-6 rounded-2xl border border-[#CD7000] bg-[#FDF6DC] text-[#4C2500] px-5 py-4 shadow-md">
                 <p class="font-bold text-sm mb-1.5 text-[#CD7000]">Mohon periksa kembali isian berikut:</p>
                 <ul class="list-disc list-inside text-xs space-y-1 text-[#4C2500]">
                     @foreach ($errors->all() as $error)
@@ -71,6 +85,17 @@
             </div>
         </div>
     </footer>
+
+    {{-- Tombol Kembali ke Atas --}}
+    <button type="button"
+            id="wb-back-to-top"
+            class="no-print"
+            aria-label="Kembali ke atas halaman"
+            title="Kembali ke atas">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
 
     @stack('scripts')
 </body>
