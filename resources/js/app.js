@@ -448,64 +448,57 @@ function initInteractive3DCardsAndMagnetism(reduced) {
 }
 
 /**
- * 7. Graceful Scroll-Triggered Reveal Choreography (Sections, Cards, Grid Children & Table Rows)
+ * 7. Bidirectional Repeating Scroll-Triggered Reveal Choreography (Up & Down)
  */
 function initElegantScrollReveals(reduced) {
     if (reduced || !('IntersectionObserver' in window)) return;
 
     const revealSections = document.querySelectorAll('main section, main .honey-card, main .honey-card-strong, main .espresso-card, footer');
-    const seen = new WeakSet();
 
-    const observer = new IntersectionObserver((entries) => {
+    const handleEntries = (entries, staggerStep = 60, maxDelay = 260) => {
         let batchIndex = 0;
         entries.forEach((entry) => {
-            if (entry.isIntersecting && !seen.has(entry.target)) {
-                seen.add(entry.target);
-                const delay = Math.min(batchIndex * 65, 280);
-                entry.target.style.transitionDelay = `${delay}ms`;
-                entry.target.classList.add('is-visible');
+            const el = entry.target;
+            if (entry.isIntersecting) {
+                const delay = Math.min(batchIndex * staggerStep, maxDelay);
+                el.style.transitionDelay = `${delay}ms`;
+                el.classList.add('is-visible');
                 batchIndex++;
-                observer.unobserve(entry.target);
+            } else {
+                el.style.transitionDelay = '0ms';
+                el.classList.remove('is-visible');
+                // Track whether element exited above the viewport (so scrolling back UP enters from top)
+                // or below the viewport (so scrolling back DOWN enters from bottom)
+                if (entry.boundingClientRect.top < 0) {
+                    el.classList.add('from-above');
+                } else {
+                    el.classList.remove('from-above');
+                }
             }
         });
-    }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+    };
+
+    const observer = new IntersectionObserver(
+        (entries) => handleEntries(entries, 65, 280),
+        { threshold: 0.08, rootMargin: '15px 0px -15px 0px' }
+    );
 
     revealSections.forEach((el) => {
         if (el.parentElement && el.parentElement.closest('.reveal-ready')) return;
-        const rect = el.getBoundingClientRect();
         el.classList.add('reveal-ready');
-
-        if (rect.top < window.innerHeight * 0.94) {
-            requestAnimationFrame(() => el.classList.add('is-visible'));
-        } else {
-            observer.observe(el);
-        }
+        observer.observe(el);
     });
 
     const childItems = document.querySelectorAll('main tbody tr, main .grid > .honey-card, main .grid > .honey-card-strong, main .space-y-3\\.5 > a');
-    const childObserver = new IntersectionObserver((entries) => {
-        let idx = 0;
-        entries.forEach((entry) => {
-            if (entry.isIntersecting && !seen.has(entry.target)) {
-                seen.add(entry.target);
-                entry.target.style.transitionDelay = `${Math.min(idx * 45, 260)}ms`;
-                entry.target.classList.add('is-visible');
-                idx++;
-                childObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.05 });
+    const childObserver = new IntersectionObserver(
+        (entries) => handleEntries(entries, 42, 240),
+        { threshold: 0.06, rootMargin: '10px 0px -10px 0px' }
+    );
 
     childItems.forEach((item) => {
         if (item.classList.contains('reveal-ready')) return;
-        const rect = item.getBoundingClientRect();
         item.classList.add('reveal-item');
-
-        if (rect.top < window.innerHeight * 0.96) {
-            requestAnimationFrame(() => item.classList.add('is-visible'));
-        } else {
-            childObserver.observe(item);
-        }
+        childObserver.observe(item);
     });
 
     document.addEventListener('transitionend', (e) => {
@@ -516,7 +509,7 @@ function initElegantScrollReveals(reduced) {
 }
 
 /**
- * 8. Animated KPI Number Count-Up & Smooth Progress Bar Sweeps
+ * 8. Repeating Animated KPI Number Count-Up & Smooth Progress Bar Sweeps (Replays on Scroll Up/Down)
  */
 function initAnimatedCountersAndBars(reduced) {
     if (reduced || !('IntersectionObserver' in window)) return;
@@ -524,19 +517,25 @@ function initAnimatedCountersAndBars(reduced) {
     const statCandidates = document.querySelectorAll('main p[class*="text-2xl"], main p[class*="text-3xl"], main span[class*="text-3xl"]');
     const counterObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
             const el = entry.target;
-            counterObserver.unobserve(el);
-
             const target = Number(el.dataset.wbTarget);
             const suffix = el.dataset.wbSuffix || '';
             const prefix = el.dataset.wbPrefix || '';
             if (Number.isNaN(target) || target === 0) return;
 
-            const duration = 880;
+            if (!entry.isIntersecting) {
+                el.dataset.wbAnimating = '0';
+                return;
+            }
+
+            if (el.dataset.wbAnimating === '1') return;
+            el.dataset.wbAnimating = '1';
+
+            const duration = 760;
             const start = performance.now();
 
             const tick = (now) => {
+                if (el.dataset.wbAnimating !== '1') return;
                 const progress = Math.min(1, (now - start) / duration);
                 const eased = 1 - Math.pow(1 - progress, 3);
                 const val = Math.round(target * eased);
@@ -550,7 +549,7 @@ function initAnimatedCountersAndBars(reduced) {
 
             requestAnimationFrame(tick);
         });
-    }, { threshold: 0.25 });
+    }, { threshold: 0.2 });
 
     statCandidates.forEach((el) => {
         if (el.children.length > 0) return;
@@ -566,16 +565,19 @@ function initAnimatedCountersAndBars(reduced) {
     const progressBars = document.querySelectorAll('main div[style*="width:"][class*="rounded-full"]');
     const barObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
             const bar = entry.target;
-            barObserver.unobserve(bar);
             const finalWidth = bar.dataset.wbWidth;
             if (!finalWidth) return;
-            requestAnimationFrame(() => {
-                bar.style.width = finalWidth;
-            });
+
+            if (entry.isIntersecting) {
+                requestAnimationFrame(() => {
+                    bar.style.width = finalWidth;
+                });
+            } else {
+                bar.style.width = '0%';
+            }
         });
-    }, { threshold: 0.2 });
+    }, { threshold: 0.15 });
 
     progressBars.forEach((bar) => {
         const w = bar.style.width;
