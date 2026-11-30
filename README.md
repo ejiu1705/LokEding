@@ -35,7 +35,7 @@ Berbeda dari sekadar arsip berkas, LokEding menghadirkan halaman **Profil Publik
 
 ### Fitur Tambahan di Luar Modul I–VII (`[Tambahan di Luar Modul]`)
 - **Upload & Penyimpanan File Sertifikat/Thumbnail/Foto Profil:** Validasi ketat MIME (`mimes:pdf,jpg,jpeg,png`, maks 2 MB), penyimpanan hash acak via `Storage::disk('public')` + `php artisan storage:link`, drag-and-drop preview, serta pengunduhan/pratinjau aman.
-- **Animasi Interaktif Terukur & Sistem Desain Anti-AI-Slop:** Sidebar lipat (*collapsible*), latar kanvas geometris interaktif, *cursor spotlight*, pop-up modal konfirmasi sukses & hapus kustom, lonceng & angka notifikasi dinamis per peran, serta kepatuhan `prefers-reduced-motion`.
+- **Animasi Interaktif Terukur & Sistem Desain Anti-AI-Slop:** Sidebar lipat (*collapsible*), latar kanvas geometris interaktif, *cursor spotlight*, koreografi **GSAP + ScrollTrigger**, mikro-interaksi pegas **Motion**, guliran halus **Lenis**, pop-up modal konfirmasi sukses & hapus kustom, lonceng & angka notifikasi dinamis per peran, serta kepatuhan `prefers-reduced-motion`.
 - **Verifikasi Keaslian Sertifikat Publik (`/cek-sertifikat`), Cetak PDF (`@media print`), & Ekspor CSV Admin:** Cek nomor sertifikat resmi tanpa login, indikator masa berlaku (`Aktif`/`Kedaluwarsa`), cetak laporan progres bimbingan Dosen & profil portofolio Mahasiswa, serta ekspor rekap CSV BAAK.
 - **Catatan & Rekomendasi Pembimbing (`catatan_pembimbings`) dengan Status Terbaca (`dibaca_pada`):** Dosen memantau keterbacaan catatan yang dikirim kepada mahasiswa perwalian, disertai fitur Ubah Kata Sandi mandiri dan akses tertutup kampus tanpa registrasi publik.
 

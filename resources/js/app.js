@@ -1,6 +1,11 @@
 import * as bootstrap from 'bootstrap';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { animate as motionAnimate, hover as motionHover, press as motionPress } from 'motion';
 
 window.bootstrap = bootstrap;
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Fungsi esc() anti-XSS untuk merender data API ke DOM (Modul IV & VI).
@@ -55,10 +60,198 @@ export function showToast(message, type = 'success') {
     }, 3400);
 }
 
-window.LokEding = {
-    esc,
-    showToast,
-};
+/**
+ * [Tambahan di Luar Modul]
+ * Inisialisasi Lenis Smooth Scroll tersinkronisasi dengan GSAP Ticker & ScrollTrigger.
+ */
+function initLenisSmoothScroll(prefersReduced) {
+    if (prefersReduced) return null;
+
+    const lenis = new Lenis({
+        duration: 1.05,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.35,
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // Hentikan Lenis sementara saat modal/offcanvas terbuka agar scroll internal tetap natural
+    document.addEventListener('show.bs.modal', () => lenis.stop());
+    document.addEventListener('hidden.bs.modal', () => lenis.start());
+    document.addEventListener('show.bs.offcanvas', () => lenis.stop());
+    document.addEventListener('hidden.bs.offcanvas', () => lenis.start());
+
+    // Smooth scroll ke anchor hash jika URL mengandung #portofolio-{id}
+    if (window.location.hash) {
+        const target = document.querySelector(window.location.hash);
+        if (target) {
+            setTimeout(() => lenis.scrollTo(target, { offset: -86 }), 260);
+        }
+    }
+
+    return lenis;
+}
+
+/**
+ * [Tambahan di Luar Modul]
+ * Koreografi GSAP + ScrollTrigger untuk reveal kartu, count-up KPI, progress bar, dan SVG ring.
+ */
+function initGsapChoreography(prefersReduced) {
+    const revealEls = document.querySelectorAll('[data-reveal]');
+
+    if (prefersReduced) {
+        revealEls.forEach((el) => {
+            el.style.opacity = '1';
+            el.classList.add('is-visible');
+        });
+        document.querySelectorAll('[data-count-to]').forEach((el) => {
+            const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
+            el.textContent = (Number.isNaN(target) ? 0 : target).toLocaleString('id-ID');
+        });
+        document.querySelectorAll('[data-bar-width]').forEach((bar) => {
+            bar.style.width = `${Math.max(0, Math.min(100, Number(bar.getAttribute('data-bar-width') || 0)))}%`;
+        });
+        document.querySelectorAll('[data-ring-progress]').forEach((circle) => {
+            const pct = Math.max(0, Math.min(100, Number(circle.getAttribute('data-ring-progress') || 0)));
+            const radius = Number(circle.getAttribute('r') || 40);
+            const circumference = 2 * Math.PI * radius;
+            circle.style.strokeDasharray = `${circumference}`;
+            circle.style.strokeDashoffset = `${circumference * (1 - pct / 100)}`;
+        });
+        return;
+    }
+
+    // 1. Staggered Reveal dengan GSAP + ScrollTrigger
+    revealEls.forEach((el) => {
+        const delaySec = Math.min(0.45, Number(el.getAttribute('data-reveal-delay') || 0) / 1000);
+        gsap.fromTo(
+            el,
+            { autoAlpha: 0, y: 20 },
+            {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.62,
+                delay: delaySec,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity,visibility',
+                onComplete: () => el.classList.add('is-visible'),
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 93%',
+                    once: true,
+                },
+            }
+        );
+    });
+
+    // 2. GSAP Count-Up Angka KPI Tabular
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+        const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
+        if (Number.isNaN(target) || target === 0) {
+            el.textContent = '0';
+            return;
+        }
+        const counter = { val: 0 };
+        gsap.to(counter, {
+            val: target,
+            duration: 0.95,
+            ease: 'power2.out',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top 95%',
+                once: true,
+            },
+            onUpdate: () => {
+                el.textContent = Math.round(counter.val).toLocaleString('id-ID');
+            },
+        });
+    });
+
+    // 3. GSAP Progress Bars saat memasuki viewport
+    document.querySelectorAll('[data-bar-width]').forEach((bar) => {
+        const pct = Math.max(0, Math.min(100, Number(bar.getAttribute('data-bar-width') || 0)));
+        gsap.fromTo(
+            bar,
+            { width: '0%' },
+            {
+                width: `${pct}%`,
+                duration: 0.85,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: bar,
+                    start: 'top 95%',
+                    once: true,
+                },
+            }
+        );
+    });
+
+    // 4. GSAP SVG Profile Completeness Ring
+    document.querySelectorAll('[data-ring-progress]').forEach((circle) => {
+        const pct = Math.max(0, Math.min(100, Number(circle.getAttribute('data-ring-progress') || 0)));
+        const radius = Number(circle.getAttribute('r') || 40);
+        const circumference = 2 * Math.PI * radius;
+        circle.style.strokeDasharray = `${circumference}`;
+        gsap.fromTo(
+            circle,
+            { strokeDashoffset: circumference },
+            {
+                strokeDashoffset: circumference * (1 - pct / 100),
+                duration: 1.05,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: circle,
+                    start: 'top 95%',
+                    once: true,
+                },
+            }
+        );
+    });
+}
+
+/**
+ * [Tambahan di Luar Modul]
+ * Mikro-interaksi fisika pegas menggunakan Motion (motion v14) untuk tombol, kartu, & badge notifikasi.
+ */
+function initMotionMicroInteractions(prefersReduced) {
+    if (prefersReduced) return;
+
+    // 1. Pop pegas pada badge notifikasi sidebar & lonceng topbar saat muncul
+    const badges = document.querySelectorAll('.lok-nav-badge, .lok-topbar-notif-dot');
+    if (badges.length > 0) {
+        badges.forEach((badge, idx) => {
+            motionAnimate(
+                badge,
+                { scale: [0.55, 1.12, 1], opacity: [0, 1] },
+                { duration: 0.45, delay: Math.min(idx * 0.05, 0.3), ease: [0.22, 1, 0.36, 1] }
+            );
+        });
+    }
+
+    // 2. Sentuhan pegas (press) pada tombol primer, tombol mint, & filter pill
+    motionPress('.btn-primary, .btn-mint, .lok-filter-pill', (el) => {
+        motionAnimate(el, { scale: 0.965 }, { duration: 0.12 });
+        return () => motionAnimate(el, { scale: 1 }, { type: 'spring', stiffness: 420, damping: 24 });
+    });
+
+    // 3. Hover pegas halus pada kartu KPI & ikon brand LokEding
+    motionHover('.lok-stat-card', (el) => {
+        motionAnimate(el, { y: -3 }, { type: 'spring', stiffness: 360, damping: 26 });
+        return () => motionAnimate(el, { y: 0 }, { type: 'spring', stiffness: 340, damping: 28 });
+    });
+
+    motionHover('.lok-brand-svg', (el) => {
+        motionAnimate(el, { scale: 1.06, rotate: -2 }, { type: 'spring', stiffness: 400, damping: 20 });
+        return () => motionAnimate(el, { scale: 1, rotate: 0 }, { type: 'spring', stiffness: 360, damping: 22 });
+    });
+}
 
 /**
  * [Tambahan di Luar Modul]
@@ -119,7 +312,6 @@ function initInteractiveBackground(prefersReduced) {
             if (n.y < -10) n.y = height + 10;
             if (n.y > height + 10) n.y = -10;
 
-            // Interaksi halus menjauh/tertarik lembut dekat kursor
             if (mouse.active) {
                 const dxm = mouse.x - n.x;
                 const dym = mouse.y - n.y;
@@ -135,7 +327,6 @@ function initInteractiveBackground(prefersReduced) {
                 }
             }
 
-            // Garis koordinat antar simpul berdekatan
             for (let j = i + 1; j < nodes.length; j++) {
                 const m = nodes[j];
                 const dist = Math.hypot(n.x - m.x, n.y - m.y);
@@ -150,14 +341,12 @@ function initInteractiveBackground(prefersReduced) {
                 }
             }
 
-            // Titik simpul
             ctx.beginPath();
             ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
             ctx.fillStyle = 'rgba(43, 73, 99, 0.30)';
             ctx.fill();
         }
 
-        // Halo koordinat lembut mengikuti posisi kursor
         if (mouse.active) {
             const grad = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 130);
             grad.addColorStop(0, 'rgba(91, 147, 164, 0.14)');
@@ -206,10 +395,21 @@ function initCursorSpotlight(prefersReduced) {
     }, { passive: true });
 }
 
+window.LokEding = {
+    esc,
+    showToast,
+    gsap,
+    motionAnimate,
+    lenis: null,
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 0. Latar belakang kanvas geometris & spotlight kursor
+    // 0. Inisialisasi Lenis, GSAP + ScrollTrigger, Motion, Kanvas Interaktif, & Cursor Spotlight
+    window.LokEding.lenis = initLenisSmoothScroll(prefersReduced);
+    initGsapChoreography(prefersReduced);
+    initMotionMicroInteractions(prefersReduced);
     initInteractiveBackground(prefersReduced);
     initCursorSpotlight(prefersReduced);
 
@@ -219,6 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebarToggle.addEventListener('click', () => {
             const collapsed = document.documentElement.classList.toggle('lok-sidebar-is-collapsed');
             localStorage.setItem('lokSidebarCollapsed', collapsed ? '1' : '0');
+            setTimeout(() => ScrollTrigger.refresh(), 280);
         });
     }
 
@@ -230,66 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('scroll', syncTopbar, { passive: true });
     }
 
-    // 3. Staggered Entrance Reveal via IntersectionObserver [Tambahan di Luar Modul]
-    const revealEls = document.querySelectorAll('[data-reveal]');
-    if (revealEls.length > 0) {
-        if (prefersReduced || !('IntersectionObserver' in window)) {
-            revealEls.forEach((el) => el.classList.add('is-visible'));
-        } else {
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((entry) => {
-                        if (!entry.isIntersecting) return;
-                        const delay = Number(entry.target.getAttribute('data-reveal-delay') || 0);
-                        setTimeout(() => entry.target.classList.add('is-visible'), delay);
-                        observer.unobserve(entry.target);
-                    });
-                },
-                { threshold: 0.05, rootMargin: '0px 0px -16px 0px' }
-            );
-            revealEls.forEach((el) => observer.observe(el));
-        }
-    }
-
-    // 4. Animated Tabular Count-Up Numbers [Tambahan di Luar Modul]
-    const countEls = document.querySelectorAll('[data-count-to]');
-    countEls.forEach((el) => {
-        const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
-        if (Number.isNaN(target) || prefersReduced || target === 0) {
-            el.textContent = target.toLocaleString('id-ID');
-            return;
-        }
-
-        const duration = 700;
-        const startTime = performance.now();
-        const step = (now) => {
-            const progress = Math.min((now - startTime) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            el.textContent = Math.round(target * eased).toLocaleString('id-ID');
-            if (progress < 1) {
-                requestAnimationFrame(step);
-            }
-        };
-        requestAnimationFrame(step);
-    });
-
-    // 5. Animated Progress Bars & SVG Ring [Tambahan di Luar Modul]
-    requestAnimationFrame(() => {
-        document.querySelectorAll('[data-bar-width]').forEach((bar) => {
-            const pct = Math.max(0, Math.min(100, Number(bar.getAttribute('data-bar-width') || 0)));
-            bar.style.width = `${pct}%`;
-        });
-
-        document.querySelectorAll('[data-ring-progress]').forEach((circle) => {
-            const pct = Math.max(0, Math.min(100, Number(circle.getAttribute('data-ring-progress') || 0)));
-            const radius = Number(circle.getAttribute('r') || 40);
-            const circumference = 2 * Math.PI * radius;
-            circle.style.strokeDasharray = `${circumference}`;
-            circle.style.strokeDashoffset = `${circumference * (1 - pct / 100)}`;
-        });
-    });
-
-    // 6. Delegated Copy-to-Clipboard Buttons (mendukung elemen statis & kartu dinamis API)
+    // 3. Delegated Copy-to-Clipboard Buttons (mendukung elemen statis & kartu dinamis API)
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-copy-text]');
         if (!btn) return;
@@ -309,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 7. Interactive Drag-and-Drop File Upload Zone [Tambahan di Luar Modul]
+    // 4. Interactive Drag-and-Drop File Upload Zone [Tambahan di Luar Modul]
     document.querySelectorAll('[data-dropzone]').forEach((zone) => {
         const input = zone.querySelector('input[type="file"]');
         const previewBox = zone.querySelector('[data-dropzone-preview]');
@@ -320,6 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const renderFile = (file) => {
             if (!file) return;
             const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+            const maxMb = (maxBytes / (1024 * 1024)).toFixed(0);
             const tooLarge = file.size > maxBytes;
 
             previewBox.innerHTML = '';
@@ -355,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sizeEl.className = 'font-mono-tabular';
             sizeEl.style.fontSize = '0.74rem';
             sizeEl.textContent = tooLarge
-                ? `${sizeMb} MB — Melebihi batas maksimal 2 MB!`
+                ? `${sizeMb} MB — Melebihi batas maksimal ${maxMb} MB!`
                 : `${sizeMb} MB · Siap diunggah`;
             meta.appendChild(nameEl);
             meta.appendChild(sizeEl);
@@ -396,7 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 8. Submit Loading State
+    // 5. Submit Loading State
     document.querySelectorAll('form[data-submit-loading]').forEach((form) => {
         form.addEventListener('submit', () => {
             const btn = form.querySelector('button[type="submit"]');
@@ -407,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 9. Interactive Certificate Preview Lightbox Modal
+    // 6. Interactive Certificate Preview Lightbox Modal
     const previewModalEl = document.getElementById('lokCertPreviewModal');
     if (previewModalEl) {
         const modal = new bootstrap.Modal(previewModalEl);
@@ -471,7 +614,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 10. Pop-up Konfirmasi Sukses Beranimasi [Tambahan di Luar Modul]
+    // 7. Pop-up Konfirmasi Sukses Beranimasi (Motion spring + GSAP) [Tambahan di Luar Modul]
     const popupTrigger = document.getElementById('lokPopupTrigger');
     const popupModalEl = document.getElementById('lokFeedbackPopupModal');
     if (popupTrigger && popupModalEl) {
@@ -480,9 +623,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (titleEl) titleEl.textContent = popupTrigger.getAttribute('data-title') || 'Berhasil';
         if (msgEl) msgEl.textContent = popupTrigger.getAttribute('data-message') || '';
         const popupModal = new bootstrap.Modal(popupModalEl);
+
+        if (!prefersReduced) {
+            popupModalEl.addEventListener('shown.bs.modal', () => {
+                const dialog = popupModalEl.querySelector('.modal-content');
+                if (dialog) {
+                    motionAnimate(dialog, { scale: [0.92, 1], opacity: [0.6, 1] }, { type: 'spring', stiffness: 380, damping: 24 });
+                }
+            }, { once: true });
+        }
         popupModal.show();
     } else {
-        // Fallback Flash Toast bila tidak memakai modal pop-up
         const flashMeta = document.getElementById('lokFlashToast');
         if (flashMeta) {
             const msg = flashMeta.getAttribute('data-message');
@@ -491,7 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 11. Modal Konfirmasi Hapus Kustom (menggantikan confirm() bawaan browser)
+    // 8. Modal Konfirmasi Hapus Kustom (menggantikan confirm() bawaan browser)
     const deleteModalEl = document.getElementById('lokConfirmDeleteModal');
     const deleteConfirmBtn = document.getElementById('lokConfirmDeleteBtn');
     if (deleteModalEl && deleteConfirmBtn) {

@@ -25,7 +25,7 @@
     </div>
 
     {{-- Navigasi Utama --}}
-    <div class="flex-grow-1 py-2 lok-sidebar-scroll">
+    <div class="flex-grow-1 py-2 lok-sidebar-scroll" data-lenis-prevent>
         {{-- Bagian Eksplorasi Publik --}}
         <div class="lok-sidebar-section lok-sidebar-label">Eksplorasi ITB</div>
         <a href="{{ route('home') }}" class="lok-sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}" title="Beranda Kampus">

@@ -7,7 +7,7 @@
          class="d-none"></div>
 @endif
 
-<div class="modal fade" id="lokFeedbackPopupModal" tabindex="-1" aria-labelledby="lokFeedbackPopupTitle" aria-hidden="true">
+<div class="modal fade" id="lokFeedbackPopupModal" tabindex="-1" aria-labelledby="lokFeedbackPopupTitle" aria-hidden="true" data-lenis-prevent>
     <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
         <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius: 14px;">
             <div class="lok-blueprint-accent-bar"></div>
@@ -31,7 +31,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="lokConfirmDeleteModal" tabindex="-1" aria-labelledby="lokConfirmDeleteTitle" aria-hidden="true">
+<div class="modal fade" id="lokConfirmDeleteModal" tabindex="-1" aria-labelledby="lokConfirmDeleteTitle" aria-hidden="true" data-lenis-prevent>
     <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
         <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius: 14px;">
             <div style="height: 3px; background: #DC2626;"></div>

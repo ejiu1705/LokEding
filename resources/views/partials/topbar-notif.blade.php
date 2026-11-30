@@ -36,7 +36,7 @@
                 Tidak ada permintaan atau tindakan tertunda saat ini.
             </div>
         @else
-            <div class="list-group list-group-flush bg-white" style="max-height: 320px; overflow-y: auto;">
+            <div class="list-group list-group-flush bg-white" style="max-height: 320px; overflow-y: auto;" data-lenis-prevent>
                 @foreach ($notifItems as $item)
                     <a href="{{ $item['url'] }}" class="list-group-item list-group-item-action px-3 py-2 d-flex align-items-start gap-2">
                         <span class="mt-1 flex-shrink-0" style="color: {{ $item['tone'] === 'alert' ? '#DC2626' : ($item['tone'] === 'pending' ? '#B45309' : '#2B4963') }};">
