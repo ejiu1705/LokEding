@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers\Mahasiswa;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePortofolioRequest;
+use App\Http\Requests\UpdatePortofolioRequest;
+use App\Models\Portofolio;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class PortofolioController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
+        $cari = trim((string) $request->query('cari', ''));
+        $tahun = $request->query('tahun');
+
+        $portofolios = $mahasiswa->portofolios()
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $q->where(function ($sub) use ($cari): void {
+                    $sub->where('judul', 'like', "%{$cari}%")
+                        ->orWhere('teknologi', 'like', "%{$cari}%")
+                        ->orWhere('deskripsi', 'like', "%{$cari}%");
+                });
+            })
+            ->when($tahun, fn ($q) => $q->where('tahun', (int) $tahun))
+            ->orderByDesc('tahun')
+            ->latest()
+            ->paginate(9)
+            ->withQueryString();
+
+        return view('mahasiswa.portofolio.index', compact('portofolios', 'cari', 'tahun'));
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', Portofolio::class);
+
+        return view('mahasiswa.portofolio.create');
+    }
+
+    public function store(StorePortofolioRequest $request): RedirectResponse
+    {
+        $this->authorize('create', Portofolio::class);
+        $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
+        $data = $request->validated();
+
+        $thumbnailPath = $request->hasFile('thumbnail_file')
+            ? $request->file('thumbnail_file')->store('portofolio', 'public')
+            : null;
+
+        $mahasiswa->portofolios()->create([
+            'judul' => $data['judul'],
+            'deskripsi' => $data['deskripsi'],
+            'teknologi' => $data['teknologi'],
+            'tautan_demo' => $data['tautan_demo'] ?? null,
+            'tautan_repo' => $data['tautan_repo'] ?? null,
+            'thumbnail' => $thumbnailPath,
+            'tahun' => $data['tahun'],
+        ]);
+
+        return redirect()->route('mahasiswa.portofolio.index')
+            ->with('success', 'Karya portofolio berhasil ditambahkan ke profil Anda.');
+    }
+
+    public function show(Portofolio $portofolio): View
+    {
+        $this->authorize('view', $portofolio);
+        $portofolio->load('mahasiswa.user');
+
+        return view('mahasiswa.portofolio.show', compact('portofolio'));
+    }
+
+    public function edit(Portofolio $portofolio): View
+    {
+        $this->authorize('update', $portofolio);
+
+        return view('mahasiswa.portofolio.edit', compact('portofolio'));
+    }
+
+    public function update(UpdatePortofolioRequest $request, Portofolio $portofolio): RedirectResponse
+    {
+        $this->authorize('update', $portofolio);
+        $data = $request->validated();
+
+        if ($request->hasFile('thumbnail_file')) {
+            if ($portofolio->thumbnail) {
+                Storage::disk('public')->delete($portofolio->thumbnail);
+            }
+            $portofolio->thumbnail = $request->file('thumbnail_file')->store('portofolio', 'public');
+        }
+
+        $portofolio->fill([
+            'judul' => $data['judul'],
+            'deskripsi' => $data['deskripsi'],
+            'teknologi' => $data['teknologi'],
+            'tautan_demo' => $data['tautan_demo'] ?? null,
+            'tautan_repo' => $data['tautan_repo'] ?? null,
+            'tahun' => $data['tahun'],
+        ]);
+        $portofolio->save();
+
+        return redirect()->route('mahasiswa.portofolio.index')
+            ->with('success', 'Portofolio karya berhasil diperbarui.');
+    }
+
+    public function destroy(Portofolio $portofolio): RedirectResponse
+    {
+        $this->authorize('delete', $portofolio);
+
+        if ($portofolio->thumbnail) {
+            Storage::disk('public')->delete($portofolio->thumbnail);
+        }
+
+        $portofolio->delete();
+
+        return redirect()->route('mahasiswa.portofolio.index')
+            ->with('success', 'Karya portofolio berhasil dihapus.');
+    }
+}

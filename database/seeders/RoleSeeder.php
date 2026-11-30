@@ -14,39 +14,37 @@ class RoleSeeder extends Seeder
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         $permissions = [
-            'kelola pengguna',
-            'lihat progres',
-            'kelola-kurikulum-skpi',
-            'validasi-kegiatan',
-            'terbitkan-autoclaim',
-            'cabut-kredensial',
-            'ajukan-sertifikat',
-            'cari-talenta',
+            'kelola-pengguna',
+            'kelola-prodi',
+            'kelola-kategori',
+            'verifikasi-sertifikat',
+            'lihat-bimbingan',
+            'beri-catatan-bimbingan',
+            'kelola-data-mahasiswa',
         ];
 
-        foreach ($permissions as $perm) {
-            Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
+        foreach ($permissions as $permission) {
+            Permission::findOrCreate($permission, 'web');
         }
 
-        $admin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        $dosen = Role::firstOrCreate(['name' => 'dosen', 'guard_name' => 'web']);
-        $mahasiswa = Role::firstOrCreate(['name' => 'mahasiswa', 'guard_name' => 'web']);
-        $mitra = Role::firstOrCreate(['name' => 'mitra', 'guard_name' => 'web']);
+        $admin = Role::findOrCreate('admin', 'web');
+        $admin->syncPermissions([
+            'kelola-pengguna',
+            'kelola-prodi',
+            'kelola-kategori',
+            'verifikasi-sertifikat',
+            'lihat-bimbingan',
+        ]);
 
-        $admin->syncPermissions($permissions);
-
+        $dosen = Role::findOrCreate('dosen', 'web');
         $dosen->syncPermissions([
-            'lihat progres',
-            'kelola-kurikulum-skpi',
-            'validasi-kegiatan',
+            'lihat-bimbingan',
+            'beri-catatan-bimbingan',
         ]);
 
+        $mahasiswa = Role::findOrCreate('mahasiswa', 'web');
         $mahasiswa->syncPermissions([
-            'ajukan-sertifikat',
-        ]);
-
-        $mitra->syncPermissions([
-            'cari-talenta',
+            'kelola-data-mahasiswa',
         ]);
     }
 }

@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Keahlian;
+use App\Models\Mahasiswa;
+use App\Models\Portofolio;
+use App\Models\ProgramStudi;
+use App\Models\Sertifikat;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class PublicController extends Controller
+{
+    public function home(): View
+    {
+        $statistik = [
+            'mahasiswa' => Mahasiswa::count(),
+            'sertifikat_disetujui' => Sertifikat::disetujui()->count(),
+            'portofolio' => Portofolio::count(),
+            'prodi' => ProgramStudi::count(),
+        ];
+
+        $programStudis = ProgramStudi::withCount('mahasiswas')
+            ->orderByDesc('mahasiswas_count')
+            ->get();
+
+        $keahlianPopuler = Keahlian::select('nama_keahlian', DB::raw('COUNT(*) as total'))
+            ->groupBy('nama_keahlian')
+            ->orderByDesc('total')
+            ->limit(8)
+            ->get();
+
+        $mahasiswaUnggulan = Mahasiswa::with(['user', 'programStudi', 'keahlians'])
+            ->withCount(['sertifikatDisetujui', 'portofolios', 'keahlians'])
+            ->orderByDesc('sertifikat_disetujui_count')
+            ->orderByDesc('portofolios_count')
+            ->limit(6)
+            ->get();
+
+        $sertifikatTerverifikasi = Sertifikat::disetujui()
+            ->with(['mahasiswa.user', 'mahasiswa.programStudi', 'kategori'])
+            ->latest('tanggal_terbit')
+            ->limit(4)
+            ->get();
+
+        return view('public.home', compact(
+            'statistik',
+            'programStudis',
+            'keahlianPopuler',
+            'mahasiswaUnggulan',
+            'sertifikatTerverifikasi'
+        ));
+    }
+
+    public function direktori(Request $request): View
+    {
+        $cari = trim((string) $request->query('cari', ''));
+        $prodi = $request->query('prodi');
+        $keahlian = trim((string) $request->query('keahlian', ''));
+        $urut = (string) $request->query('urut', 'sertifikat');
+
+        // Modul VI: Whitelist kolom pengurutan anti-SQL Injection
+        $bolehUrut = ['sertifikat', 'terbaru', 'angkatan'];
+        if (! in_array($urut, $bolehUrut, true)) {
+            $urut = 'sertifikat';
+        }
+
+        $query = Mahasiswa::with(['user', 'programStudi', 'keahlians'])
+            ->withCount(['sertifikatDisetujui', 'portofolios', 'keahlians'])
+            ->cari($cari)
+            ->prodi($prodi)
+            ->keahlian($keahlian);
+
+        match ($urut) {
+            'terbaru' => $query->latest(),
+            'angkatan' => $query->orderByDesc('angkatan')->orderBy('nim'),
+            default => $query->orderByDesc('sertifikat_disetujui_count')->orderByDesc('portofolios_count'),
+        };
+
+        $mahasiswas = $query->paginate(9)->withQueryString();
+        $programStudis = ProgramStudi::withCount('mahasiswas')->orderBy('nama')->get();
+        $keahlianPopuler = Keahlian::select('nama_keahlian', DB::raw('COUNT(*) as total'))
+            ->groupBy('nama_keahlian')
+            ->orderByDesc('total')
+            ->limit(8)
+            ->get();
+
+        return view('public.direktori', compact(
+            'mahasiswas',
+            'programStudis',
+            'keahlianPopuler',
+            'cari',
+            'prodi',
+            'keahlian',
+            'urut'
+        ));
+    }
+
+    public function profilByNim(string $nim): View
+    {
+        $mahasiswa = $this->loadProfilPublik(
+            Mahasiswa::where('nim', $nim)->firstOrFail()
+        );
+
+        return view('public.profil', compact('mahasiswa'));
+    }
+
+    public function profilBySlug(string $slug): View
+    {
+        $mahasiswa = $this->loadProfilPublik(
+            Mahasiswa::where('slug', $slug)->firstOrFail()
+        );
+
+        return view('public.profil', compact('mahasiswa'));
+    }
+
+    public function apiExplorer(): View
+    {
+        $programStudis = ProgramStudi::orderBy('nama')->get();
+
+        return view('public.api-explorer', compact('programStudis'));
+    }
+
+    private function loadProfilPublik(Mahasiswa $mahasiswa): Mahasiswa
+    {
+        return $mahasiswa->load([
+            'user',
+            'programStudi',
+            'dosen.user',
+            // Hanya memuat sertifikat berstatus DISETUJUI untuk tampilan publik
+            'sertifikatDisetujui' => fn ($q) => $q->with(['kategori', 'verifikasiTerakhir.admin'])->latest('tanggal_terbit'),
+            'portofolios' => fn ($q) => $q->orderByDesc('tahun')->latest(),
+            'keahlians' => fn ($q) => $q->orderByRaw("CASE tingkat WHEN 'Mahir' THEN 1 WHEN 'Menengah' THEN 2 ELSE 3 END")->orderBy('nama_keahlian'),
+            'pengalamans' => fn ($q) => $q->orderByDesc('tanggal_mulai'),
+        ]);
+    }
+}

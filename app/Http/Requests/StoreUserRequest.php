@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -11,47 +13,51 @@ class StoreUserRequest extends FormRequest
         return $this->user()?->hasRole('admin') ?? false;
     }
 
-    public function rules(): array
-    {
-        return [
-            'name' => ['required', 'string', 'min:3', 'max:120'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'in:admin,dosen,mahasiswa,mitra'],
-            'nim' => ['nullable', 'required_if:role,mahasiswa', 'string', 'max:32', 'unique:student_profiles,nim'],
-            'prodi_name' => ['nullable', 'string', 'max:120'],
-            'semester' => ['nullable', 'integer', 'between:1,14'],
-            'passkey_enabled' => ['nullable', 'boolean'],
-        ];
-    }
-
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'passkey_enabled' => $this->boolean('passkey_enabled'),
+            'name' => trim((string) $this->input('name')),
+            'email' => strtolower(trim((string) $this->input('email'))),
+            'nim' => $this->filled('nim') ? preg_replace('/\s+/', '', trim((string) $this->input('nim'))) : null,
+            'nidn' => $this->filled('nidn') ? preg_replace('/\s+/', '', trim((string) $this->input('nidn'))) : null,
         ]);
     }
 
-    public function messages(): array
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
     {
+        $role = (string) $this->input('role');
+
         return [
-            'required' => ':attribute wajib diisi.',
-            'email.unique' => 'Email :input sudah digunakan akun lain.',
-            'password.min' => 'Kata sandi minimal :min karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'nim.required_if' => 'NIM wajib diisi jika peran akun adalah Mahasiswa.',
-            'nim.unique' => 'NIM :input sudah terdaftar.',
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'role' => ['required', 'string', Rule::in(['admin', 'dosen', 'mahasiswa'])],
+            'password' => ['required', Password::min(8)],
+            'program_studi_id' => [Rule::requiredIf(in_array($role, ['dosen', 'mahasiswa'], true)), 'nullable', 'integer', 'exists:program_studis,id'],
+            'nim' => [Rule::requiredIf($role === 'mahasiswa'), 'nullable', 'string', 'max:30', 'unique:mahasiswas,nim'],
+            'angkatan' => [Rule::requiredIf($role === 'mahasiswa'), 'nullable', 'integer', 'min:2018', 'max:'.((int) date('Y') + 1)],
+            'dosen_id' => ['nullable', 'integer', 'exists:dosens,id'],
+            'nidn' => [Rule::requiredIf($role === 'dosen'), 'nullable', 'string', 'max:30', 'unique:dosens,nidn'],
+            'jabatan' => ['nullable', 'string', 'max:100'],
+            'no_hp' => ['nullable', 'string', 'max:30'],
         ];
     }
 
-    public function attributes(): array
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
     {
         return [
-            'name' => 'nama lengkap',
-            'email' => 'alamat email',
-            'password' => 'kata sandi',
-            'role' => 'role akses',
-            'nim' => 'NIM',
+            'name.required' => 'Nama pengguna wajib diisi.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'role.in' => 'Peran harus admin, dosen, atau mahasiswa.',
+            'nim.required' => 'NIM wajib diisi untuk akun mahasiswa.',
+            'nim.unique' => 'NIM sudah digunakan.',
+            'nidn.required' => 'NIDN wajib diisi untuk akun dosen.',
+            'nidn.unique' => 'NIDN sudah digunakan.',
         ];
     }
 }

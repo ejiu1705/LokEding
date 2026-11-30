@@ -1,209 +1,82 @@
-<p align="center">
-  <img src="public/images/whoibuzz-logo.png" alt="WhoI.Buzz Logo" width="220" />
-</p>
+# LokEding — Sistem Manajemen Sertifikat & Portofolio Mahasiswa
 
-<h1 align="center">WhoI.Buzz — Portal Kredensial & E-Portfolio Kampus</h1>
+**LokEding** adalah platform web proyek akhir perkuliahan untuk **Institut Teknologi Bangkalan (ITB)** yang digunakan mahasiswa untuk mendokumentasikan, memverifikasi, dan mempublikasikan sertifikat akademik/non-akademik, portofolio karya, keahlian, serta riwayat pengalaman selama masa studi.
 
-<p align="center">
-  Platform terpusat pengelolaan capaian mahasiswa, pencatatan poin SKPI dwibahasa, validasi berjenjang Dosen PA, verifikasi QR berkriptografi, dan direktori talenta karier kampus.
-</p>
-
-<p align="center">
-  <a href="https://whoi-buzz.vercel.app"><strong>Buka Aplikasi Live (Vercel)</strong></a> •
-  <a href="https://github.com/ejiu1705/WhoI.Buzz"><strong>Repositori GitHub</strong></a> •
-  <a href="https://whoi-buzz.vercel.app/verify"><strong>Portal Verifikasi QR</strong></a> •
-  <a href="https://whoi-buzz.vercel.app/talent-pool"><strong>Direktori Talenta</strong></a>
-</p>
+Berbeda dari sekadar arsip berkas, LokEding menghadirkan halaman **Profil Publik Mahasiswa** bergaya profesional yang terkurasi—hanya menampilkan sertifikat yang telah diverifikasi oleh Admin Kampus—sehingga siap dibagikan kepada dosen, panitia beasiswa, maupun rekruter industri.
 
 ---
 
 ## Ringkasan Proyek
 
-**WhoI.Buzz** adalah aplikasi web berbasis **Laravel 13** yang menghubungkan seluruh ekosistem kredensial kampus dalam satu basis data terpusat:
-- **Mahasiswa** mengunggah sertifikat & prestasi, menyusun portofolio digital opt-in (patuh UU PDP), memantau poin SKPI, hingga mencetak CV ramah ATS dan SKPI dwibahasa.
-- **Dosen Pembimbing Akademik (PA)** memvalidasi pengajuan mahasiswa bimbingannya melalui pratinjau berkas privat aman (*Temporary Signed URL*), menyetujui tunggal/massal, atau meminta revisi.
-- **Admin Kemahasiswaan** mengelola pengguna, kurikulum SKPI, penerbitan massal **Auto-Claim Tier 1 (Gold Badge)**, pencabutan kredensial (*revocation list*), serta integrasi **REST API v1** via Sanctum Bearer Token.
-- **Mitra Karier / HRD & Publik** memverifikasi keaslian sertifikat/SKPI lewat nomor registrasi & QR kriptografis (`Ed25519 + HMAC-SHA256`) serta mencari kandidat di **Direktori Talenta**.
+| Atribut | Keterangan |
+| :--- | :--- |
+| **Nama Aplikasi** | LokEding |
+| **Institusi Target** | Institut Teknologi Bangkalan (ITB) — Bangkalan, Madura, Jawa Timur |
+| **Framework & Runtime** | Laravel 13, PHP 8.4/8.5 (mendukung PHP 8.3–8.5) |
+| **Database** | MySQL / MariaDB (`db_lokeding_itb` via Laragon) & PostgreSQL / Supabase (opsi produksi) |
+| **Frontend** | Blade Template Engine, Bootstrap 5.3.3, Bootstrap Icons, Custom CSS Tokens, Vite, Fetch API |
+| **Palet Kustom** | `#0B1326` (Midnight Navy), `#2B4963` (Academic Slate), `#5B93A4` (Cerulean Teal), `#D0EBE2` (Soft Mint) |
+| **Standar Desain UI/UX** | Anti-AI-Slop Engineering ([SKILL.md](.claude/skills/lokeding-anti-ai-slop/SKILL.md), adaptasi `Krirox/anti-ai-slop-skills`) |
+| **Autentikasi & Otorisasi** | Laravel Breeze (Blade Session), Laravel Sanctum (API Bearer Token), Spatie Laravel Permission (RBAC), Laravel Gate & Policy |
 
 ---
 
-## Akun Login Web WhoI.Buzz
+## Pemetaan 7 Modul Perkuliahan ke Fitur LokEding
 
-Semua akun di bawah ini sudah tersedia baik di **server production** (https://whoi-buzz.vercel.app/login) maupun setelah menjalankan seeder lokal (`php artisan db:seed`).
+| Modul | Topik Utama | Implementasi pada LokEding |
+| :--- | :--- | :--- |
+| **Modul I** | Laravel 13, MVC, Blade, Vite | Struktur MVC, named route & route group, middleware di `bootstrap/app.php`, atribut `#[Middleware]`, Blade layout (`@extends`/`@section`/`@yield`), Blade Component (`<x-stat-card>`, `<x-status-badge>`, `<x-empty-state>`), dan Vite. |
+| **Modul II** | Database & Eloquent ORM | 11 tabel utama berurutan sesuai ketergantungan FK, Model (`$fillable`, `$casts`), Factory + State, Seeder data ITB, Local Query Scope (`scopeDisetujui`, `scopeMenunggu`), relasi Eloquent, `with()`, `withCount()`, dan `Model::preventLazyLoading()`. |
+| **Modul III** | CRUD & Validasi Data | Resource Controller 7 method untuk Sertifikat, Portofolio, Keahlian, Pengalaman, Kategori, Program Studi, dan Pengguna; Route Model Binding; Form Request (`Store...Request` & `Update...Request`); `$request->validated()`, `preventSilentlyDiscardingAttributes()`, `when()`, `paginate()->withQueryString()`, `Paginator::useBootstrapFive()`. |
+| **Modul IV** | RESTful API & Konsumsi API | Endpoint `/api/v1/` (login, me, logout, program-studi, mahasiswa, profil publik, statistik, dan CRUD sertifikat Sanctum), `ForceJsonResponse`, API Resource (`JsonResource`, `whenLoaded()`, `whenCounted()`), serta klien pencarian live berbasis `fetch()` + `async/await` + `esc()`. |
+| **Modul V** | Autentikasi & RBAC | Autentikasi session (Login, Register Mahasiswa ITB, Logout) berstandar Laravel Breeze dengan rate limiter, middleware `auth`/`guest`, serta RBAC Spatie (`admin`, `dosen`, `mahasiswa`) dan direktif `@role`/`@can`. |
+| **Modul VI** | Keamanan Web & Otorisasi | Anti-XSS (`{{ }}`, `url:http,https`, `esc()`), Anti-SQLi (Eloquent binding & whitelist `orderBy`), Anti-CSRF (`@csrf`, `PreventRequestForgery`), Anti-IDOR (5 Policy: `SertifikatPolicy`, `PortofolioPolicy`, `KeahlianPolicy`, `PengalamanPolicy`, `MahasiswaPolicy`), Anti-BFLA (`Gate` + `role:` + `can:`), dan konfigurasi aman. |
+| **Modul VII** | SPA, CI/CD, & Deployment | Kesiapan produksi (`APP_ENV=production`, `APP_DEBUG=false`, `npm run build`), `vercel.json` (`vercel-php@0.9.0`), `api/index.php`, `.vercelignore`, dan dukungan Supabase PostgreSQL (`PDO::ATTR_EMULATE_PREPARES => true`, `SESSION_DRIVER=database`). |
 
-> **Kata Sandi Semua Akun Demo:** `password123`
-
-| Role | Nama Pengguna | Email | Dashboard Tujuan | Keterangan / Data Sampel |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin Kemahasiswaan** | Siti Rahmawati, M.Kom. | `admin.kemahasiswaan@campus.ac.id` | `/admin/dashboard` | Akses penuh: Manajemen Pengguna, Auto-Claim Tier 1, Pencabutan Kredensial, Progres Kampus, Token & REST API |
-| **Dosen PA 1** | Dr. Hendrawan Kusuma, M.T. | `dr.hendrawan@campus.ac.id` | `/dosen/dashboard` | Dosen PA untuk Nadia & Bima; memiliki antrean validasi aktif & laporan progres bimbingan |
-| **Dosen PA 2** | Dr. Lestari Wulandari, M.Kom. | `dosen2@campus.ac.id` | `/dosen/dashboard` | Dosen PA untuk Raka; dapat digunakan untuk menguji isolasi Anti-IDOR antar dosen |
-| **Mahasiswa 1** | Nadia Putri Mahardika | `nadia.putri@campus.ac.id` | `/mahasiswa/dashboard` | NIM `2201010018` • 130 poin SKPI (memenuhi syarat SKPI) • Portofolio **Publik** (`/@nadia-putri`) |
-| **Mahasiswa 2** | Bima Santoso Wijaya | `bima.santoso@campus.ac.id` | `/mahasiswa/dashboard` | NIM `2201010042` • 55 poin SKPI + 1 pengajuan menunggu validasi • Portofolio **Publik** (`/@bima-santoso`) |
-| **Mahasiswa 3** | Raka Mahendra Putra | `raka.mahendra@campus.ac.id` | `/mahasiswa/dashboard` | NIM `2302050091` • Portofolio **Privat / Opt-Out UU PDP** (`/@raka-mahendra`) |
-| **Mitra Karier / HRD** | Rina Oktavia (TechCorp HRD) | `hrd.mitra@techcorp.id` | `/mitra/dashboard` | Pencarian semantik talenta publik, cek verifikasi QR, dan baca katalog kurikulum SKPI |
-
-### Tautan Proyek & Sampel Publik (Tanpa Login)
-- **Repositori GitHub**: https://github.com/ejiu1705/WhoI.Buzz
-- **Beranda Utama (Live Production)**: https://whoi-buzz.vercel.app/
-- **Verifikasi SKPI Sah (Valid)**: https://whoi-buzz.vercel.app/verify/WB-SKPI-2026-NADIA1
-- **Dokumen Cetak SKPI Dwibahasa**: https://whoi-buzz.vercel.app/credentials/WB-SKPI-2026-NADIA1/document
-- **Verifikasi Kredensial Dicabut (Revoked)**: https://whoi-buzz.vercel.app/verify/WB-REVOKED-2026-999
-- **Portofolio Publik Opt-In**: https://whoi-buzz.vercel.app/@nadia-putri
-- **Portofolio Privat Opt-Out (UU PDP)**: https://whoi-buzz.vercel.app/@raka-mahendra
-- **Direktori Talenta Semantik**: https://whoi-buzz.vercel.app/talent-pool
+### Fitur Tambahan di Luar Modul I–VII (`[Tambahan di Luar Modul]`)
+- **Upload & Penyimpanan File Sertifikat/Thumbnail/Foto Profil:** Validasi ketat MIME (`mimes:pdf,jpg,jpeg,png`, maks 2 MB), penyimpanan hash acak via `Storage::disk('public')` + `php artisan storage:link`, drag-and-drop preview, serta pengunduhan/pratinjau aman.
+- **Animasi Interaktif Terukur & Sistem Desain Anti-AI-Slop:** Staggered entrance reveal (`IntersectionObserver`), count-up statistik (`tabular-nums`), SVG ring kelengkapan profil, skeleton shimmer pencarian API, modal pratinjau dokumen, toast salin tautan, dan dukungan penuh `prefers-reduced-motion`.
+- **Catatan & Rekomendasi Pembimbing (`catatan_pembimbings`):** Memungkinkan Dosen Pembimbing menuliskan catatan progres akademik yang tampil di Dashboard Mahasiswa bimbingannya.
 
 ---
 
-## Matriks Hak Akses per Role
-
-| Fitur / Menu | Tamu | Mahasiswa | Dosen PA | Mitra / HRD | Admin |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Beranda, Verifikasi QR, Talent Pool | Ya | Ya | Ya | Ya | Ya |
-| Registrasi Mandiri & Login / Verifikasi Logout | Ya | Ya | Ya | Ya | Ya |
-| Pengelolaan Info Akun Mandiri (`/akun`) | - | Ya | Ya | Ya | Ya |
-| Dashboard Mahasiswa, Upload Sertifikat, ATS CV, Ajukan SKPI | - | Ya | - | - | - |
-| Validasi Kegiatan & Pratinjau Vault Mahasiswa Bimbingan | - | - | Ya (Bimbingan) | - | Ya |
-| Laporan Progres SKPI (`/laporan-progres`) | - | - | Ya (Bimbingan) | - | Ya (Semua) |
-| Kurikulum SKPI — Lihat & Filter | - | Read-Only | Ya | Read-Only | Ya |
-| Kurikulum SKPI — Tambah / Ubah / Hapus | - | - | Milik Sendiri | - | Semua |
-| Dashboard Mitra & Pencarian Talenta | - | - | - | Ya | Ya |
-| Manajemen Pengguna, Auto-Claim Tier 1, Cabut Kredensial | - | - | - | - | Ya |
-| Token Sanctum & REST API `/api/v1/*` (Postman) | - | - | - | - | Ya |
-
----
-
-## Fitur Utama & Keamanan
-
-- **Autentikasi & RBAC Ketat**: Menggunakan `spatie/laravel-permission` (4 role, 8 permission) dan Laravel Policies/Gates untuk mencegah akses lintas peran (BFLA) maupun lintas pemilik data (Anti-IDOR / BOLA).
-- **Verifikasi Logout**: Halaman konfirmasi keluar (`/logout/verify`) yang menginvalidasi sesi & CSRF token lalu mengarahkan pengguna kembali ke beranda (`/`).
-- **3-Tier Trust Model**:
-  - **Tier 1 (Gold Badge)**: Diterbitkan langsung oleh Admin melalui *Auto-Claim Batch*.
-  - **Tier 2 (Verified External)**: Terverifikasi tautan lembaga penerbit eksternal (AWS, Dicoding, BNSP, Puspresnas).
-  - **Tier 3 (Admin/Advisor Reviewed)**: Melalui pemeriksaan manual Dosen PA.
-- **Private Vault & Anti-Duplikasi SHA-256**: Validasi *magic bytes* file unggahan (PDF/JPG/PNG ≤ 2 MB), re-encode gambar via GD untuk menghapus metadata EXIF/polyglot, pencegahan duplikasi berbasis hash SHA-256, dan pratinjau berkas khusus lewat *Temporary Signed URL* (5 menit).
-- **Kriptografi & Pencabutan Real-Time**: Setiap kredensial ditandatangani `Ed25519 + HMAC-SHA256` dengan kode QR SVG; pencabutan oleh Admin langsung mengubah status verifikasi publik menjadi `DICABUT / TIDAK BERLAKU`.
-- **Privasi UU PDP (Privacy-by-Default)**: Profil publik mahasiswa nonaktif secara bawaan hingga diaktifkan sendiri, nomor telepon terenkripsi di database, dan data privat tidak bocor ke publik atau user lain.
-- **Antarmuka Modern**: Tailwind CSS 4, ikon SVG kustom, dan *Expandable Floating Pill Navbar* dengan palet warna Honey-Gold-Espresso.
-
----
-
-## Teknologi yang Digunakan
-
-- **Backend**: PHP 8.5, Laravel 13, Spatie Laravel-Permission, Laravel Sanctum, `chillerlan/php-qrcode` v6
-- **Frontend**: Blade, Tailwind CSS 4, Vite 7
-- **Database**: PostgreSQL 17 (**Supabase** dengan Transaction Pooler & Row Level Security) / MySQL 8 (Lokal)
-- **Deployment**: **Vercel** (`vercel-php@0.9.0` serverless runtime) + GitHub Auto-Deploy
-
----
-
-## Menjalankan Secara Lokal
-
-### Prasyarat
-- PHP ≥ 8.3 (ekstensi `pdo_mysql` / `pdo_pgsql`, `gd`, `sodium`, `fileinfo`, `openssl`)
-- Composer, Node.js ≥ 20 & npm
-- MySQL / PostgreSQL (mis. Laragon) atau SQLite
-
-### Langkah Instalasi
+## Cara Instalasi & Menjalankan di Lokal (Laragon)
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/ejiu1705/WhoI.Buzz.git
-cd WhoI.Buzz
-
-# 2. Pasang dependensi PHP & JavaScript
 composer install
 npm install
-
-# 3. Salin konfigurasi environment & buat APP_KEY
 cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan koneksi database di `.env` (contoh MySQL lokal):
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=WhoI.Buzz
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Lalu jalankan migrasi, seeder, build aset, dan server lokal:
+Buat database MySQL bernama `db_lokeding_itb` (charset `utf8mb4`, collation `utf8mb4_unicode_ci`) lalu jalankan:
 
 ```bash
-# 4. Migrasi & isi data awal (termasuk 7 akun demo)
+php artisan config:clear
 php artisan migrate:fresh --seed
-
-# 5. Build aset Tailwind CSS & JS
+php artisan storage:link
 npm run build
-
-# 6. Jalankan server pengembangan
 php artisan serve
 ```
 
-Buka http://127.0.0.1:8000 di browser.
+Akses aplikasi di `http://127.0.0.1:8000`.
 
-### Menjalankan Pengujian Otomatis
+---
+
+## Akun Uji Bawaan (Seeder — Hanya untuk Lokal)
+
+| Peran | Email | Password | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Admin Kampus** | `admin@itb-bangkalan.ac.id` | `password` | Kelola master data & verifikasi sertifikat |
+| **Dosen Pembimbing A** | `dosen.a@itb-bangkalan.ac.id` | `password` | Pembimbing Mahasiswa A (uji IDOR dosen) |
+| **Dosen Pembimbing B** | `dosen.b@itb-bangkalan.ac.id` | `password` | Pembimbing Mahasiswa B (uji IDOR dosen) |
+| **Mahasiswa A** | `dimas.pratama@student.itb-bangkalan.ac.id` | `password` | Pemilik data A (NIM `220411100101`, uji IDOR) |
+| **Mahasiswa B** | `siti.aisyah@student.itb-bangkalan.ac.id` | `password` | Pemilik data B (NIM `220411100102`, uji IDOR) |
+
+---
+
+## Pengujian Otomatis
 
 ```bash
 php artisan test
 ```
-
-Suite pengujian mencakup `15` test (`370 assertions`) yang memverifikasi seluruh menu, fitur, alur login/registrasi/logout, isolasi RBAC 403, Anti-IDOR antar mahasiswa/dosen, validasi kriptografi QR, dan REST API Sanctum.
-
----
-
-## REST API v1 (Khusus Admin via Postman)
-
-Menu API sengaja tidak ditampilkan di antarmuka publik/navbar demi keamanan. Seluruh endpoint `/api/v1/*` hanya dapat diakses menggunakan **akun Admin** dan **Bearer Token Sanctum** (misalnya via Postman).
-
-| Method | Endpoint | Autentikasi | Deskripsi |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/login` | Email & Password Admin | Mendapatkan Bearer Token (`403` untuk selain Admin) |
-| `GET` | `/api/v1/me` | `Bearer <token>` (Admin) | Info akun Admin yang sedang terautentikasi |
-| `GET` | `/api/v1/skpi-categories` | `Bearer <token>` (Admin) | Daftar & filter kategori kurikulum SKPI |
-| `POST` | `/api/v1/skpi-categories` | `Bearer <token>` (Admin) | Tambah kategori SKPI baru |
-| `PUT` | `/api/v1/skpi-categories/{id}` | `Bearer <token>` (Admin) | Ubah kategori SKPI |
-| `DELETE` | `/api/v1/skpi-categories/{id}` | `Bearer <token>` (Admin) | Hapus kategori SKPI |
-| `GET` | `/api/v1/siakad/students` | `Bearer <token>` (Admin) | Ekspor sinkronisasi SIAKAD format `JSON:API 1.1` |
-| `POST` | `/api/v1/logout` | `Bearer <token>` (Admin) | Cabut Bearer Token aktif |
-
-Contoh request login di Postman:
-
-```http
-POST https://whoi-buzz.vercel.app/api/v1/login
-Accept: application/json
-Content-Type: application/json
-
-{
-  "email": "admin.kemahasiswaan@campus.ac.id",
-  "password": "password123"
-}
-```
-
----
-
-## Deployment (Supabase + Vercel)
-
-Konfigurasi serverless sudah tersedia di [vercel.json](vercel.json), [api/index.php](api/index.php), dan [bootstrap/app.php](bootstrap/app.php). Untuk men-deploy ulang pada akun Vercel lain, cukup set Environment Variables berikut di Vercel Project Settings (gunakan **Supabase Transaction Pooler** port `6543` agar kompatibel IPv4):
-
-```env
-APP_KEY=base64:<generate_with_php_artisan_key_generate>
-APP_URL=https://<domain-vercel-anda>.vercel.app
-DB_CONNECTION=pgsql
-DB_HOST=<aws-x-region>.pooler.supabase.com
-DB_PORT=6543
-DB_DATABASE=postgres
-DB_USERNAME=postgres.<project_ref>
-DB_PASSWORD=<password_database_supabase_anda>
-DB_SSLMODE=require
-```
-
----
-
-## Lisensi
-
-Proyek ini dirilis di bawah lisensi [MIT](https://opensource.org/licenses/MIT).

@@ -1,0 +1,165 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kategori;
+use App\Models\Mahasiswa;
+use App\Models\Portofolio;
+use App\Models\Sertifikat;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class OwaspSecurityAuditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    public function test_anti_xss_mengescape_tag_script_pada_blade(): void
+    {
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $payloadXss = "<script>alert('XSS')</script>";
+
+        $this->actingAs($mhsA)->post(route('mahasiswa.keahlian.store'), [
+            'nama_keahlian' => $payloadXss,
+            'tingkat' => 'Mahir',
+        ])->assertRedirect(route('mahasiswa.keahlian.index'));
+
+        $response = $this->actingAs($mhsA)->get(route('mahasiswa.keahlian.index'));
+        $response->assertOk();
+        $response->assertDontSee($payloadXss, false);
+        $response->assertSee('&lt;script&gt;alert(&#039;XSS&#039;)&lt;/script&gt;', false);
+    }
+
+    public function test_anti_url_injection_menolak_skema_javascript(): void
+    {
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+
+        $this->actingAs($mhsA)->post(route('mahasiswa.portofolio.store'), [
+            'judul' => 'Uji Skema URL Berbahaya',
+            'deskripsi' => 'Menguji penolakan tautan javascript.',
+            'teknologi' => 'HTML',
+            'tautan_demo' => 'javascript:alert(1)',
+            'tahun' => 2026,
+        ])->assertSessionHasErrors('tautan_demo');
+    }
+
+    public function test_anti_sqli_pencarian_dan_whitelist_orderby(): void
+    {
+        $res = $this->get("/direktori?cari=' OR '1'='1&urut=DROP TABLE users");
+        $res->assertOk();
+
+        $apiRes = $this->getJson("/api/v1/mahasiswa?cari=' OR '1'='1&urut=invalid_column");
+        $apiRes->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_anti_mass_assignment_tidak_bisa_memalsukan_status_verifikasi_atau_pemilik(): void
+    {
+        Storage::fake('public');
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsB = Mahasiswa::where('nim', '220411100102')->firstOrFail();
+        $kategori = Kategori::firstOrFail();
+
+        $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Uji Manipulasi Status',
+            'penyelenggara' => 'ITB',
+            'nomor_sertifikat' => 'MASS-ASSIGN-001',
+            'tanggal_terbit' => '2026-10-20',
+            'file_sertifikat' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
+            // Input liar yang harus diabaikan oleh Form Request & Model
+            'status_verifikasi' => 'disetujui',
+            'mahasiswa_id' => $mhsB->id,
+        ])->assertRedirect(route('mahasiswa.sertifikat.index'));
+
+        $sertifikat = Sertifikat::where('nomor_sertifikat', 'MASS-ASSIGN-001')->firstOrFail();
+        $this->assertSame(Sertifikat::STATUS_MENUNGGU, $sertifikat->status_verifikasi);
+        $this->assertSame($mhsA->mahasiswa->id, $sertifikat->mahasiswa_id);
+    }
+
+    public function test_anti_idor_mahasiswa_a_ditolak_403_mengakses_data_mahasiswa_b(): void
+    {
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsB = Mahasiswa::where('nim', '220411100102')->firstOrFail();
+        $sertifikatB = Sertifikat::where('mahasiswa_id', $mhsB->id)->firstOrFail();
+        $portofolioB = Portofolio::where('mahasiswa_id', $mhsB->id)->firstOrFail();
+
+        $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.edit', $sertifikatB))->assertForbidden();
+        $this->actingAs($mhsA)->delete(route('mahasiswa.sertifikat.destroy', $sertifikatB))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.edit', $portofolioB))->assertForbidden();
+        $this->actingAs($mhsA)->delete(route('mahasiswa.portofolio.destroy', $portofolioB))->assertForbidden();
+
+        // Uji juga via API Sanctum (403 Forbidden)
+        $tokenA = $mhsA->createToken('idor-test')->plainTextToken;
+        $this->withHeader('Authorization', "Bearer {$tokenA}")
+            ->deleteJson("/api/v1/sertifikat/{$sertifikatB->id}")
+            ->assertForbidden();
+    }
+
+    public function test_anti_idor_dosen_a_ditolak_403_membuka_bimbingan_dosen_b(): void
+    {
+        $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
+        // Siti Aisyah (220411100102) adalah mahasiswa bimbingan Dosen B
+        $mhsBimbinganDosenB = Mahasiswa::where('nim', '220411100102')->firstOrFail();
+
+        $this->actingAs($dosenA)
+            ->get(route('dosen.bimbingan.show', $mhsBimbinganDosenB))
+            ->assertForbidden();
+
+        $this->actingAs($dosenA)
+            ->post(route('dosen.bimbingan.catatan.store', $mhsBimbinganDosenB), [
+                'kategori_catatan' => 'Evaluasi',
+                'isi_catatan' => 'Percobaan menyisipkan catatan lintas dosen wali.',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_anti_bfla_mahasiswa_ditolak_403_mengakses_rute_admin_dan_dosen(): void
+    {
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+
+        $this->actingAs($mhsA)->get(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.verifikasi.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.kategori.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.prodi.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.pengguna.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('dosen.dashboard'))->assertForbidden();
+    }
+
+    public function test_keamanan_upload_file_menolak_php_dan_ukuran_lebih_dari_2mb(): void
+    {
+        Storage::fake('public');
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $kategori = Kategori::firstOrFail();
+
+        // 1. Tolak file berbahaya .php
+        $shellFile = UploadedFile::fake()->create('exploit.php', 10, 'application/x-httpd-php');
+        $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Uji Upload PHP',
+            'penyelenggara' => 'ITB',
+            'nomor_sertifikat' => 'UPLOAD-PHP-001',
+            'tanggal_terbit' => '2026-10-20',
+            'file_sertifikat' => $shellFile,
+        ])->assertSessionHasErrors('file_sertifikat');
+
+        // 2. Tolak file PDF > 2 MB (2500 KB)
+        $oversizePdf = UploadedFile::fake()->create('besar.pdf', 2500, 'application/pdf');
+        $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Uji Upload Terlalu Besar',
+            'penyelenggara' => 'ITB',
+            'nomor_sertifikat' => 'UPLOAD-BIG-001',
+            'tanggal_terbit' => '2026-10-20',
+            'file_sertifikat' => $oversizePdf,
+        ])->assertSessionHasErrors('file_sertifikat');
+    }
+}

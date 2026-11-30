@@ -1,743 +1,822 @@
-/* Hallmark · v2.0.0 · mode: redesign · depth: restyle · theme: brand (WhoI.Buzz Honey-Espresso) · genre: editorial · shape: Index-First · hero: Stage · nav: Floating-Pill · footer: Editorial-Ledger */
-/* Hallmark · pre-emit critique: P4 H5 E5 S5 R4 V4 · weakest: R, removed aurora blobs, gradient-clip words, eyebrows, tracked-caps labels, card-in-card nesting, and rotated decorative text */
-/* Hallmark · waive 29 · subtle paper grain and fine architectural canvas grid without blurred aurora blooms · preserves interactive campus honey-comb texture requested by owner */
-/* Hallmark · dismissed 58 · the campus portal index lists all four academic role specifications and the four-stage SKPI verification ledger */
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
 
-@import 'tailwindcss';
-
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.blade.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
-
-@theme {
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-    /* WhoI.Buzz Brand Tokens */
-    --color-honey-cream: #F9E7A9;
-    --color-honey-ivory: #FDF6DC;
-    --color-buzz-gold: #F2AA00;
-    --color-amber-honey: #CD7000;
-    --color-sunset-coral: #C85A00;
-    --color-espresso-bark: #4C2500;
-    --color-espresso-deep: #331800;
-}
+/* ==========================================================================
+   LokEding — Institut Teknologi Bangkalan (ITB)
+   Editorial / Swiss Academic Design System (Anti-AI-Slop)
+   Palet Kustom: #0B1326 | #2B4963 | #5B93A4 | #D0EBE2
+   [Tambahan di Luar Modul] Custom CSS Tokens & Terukur Micro-Interactions
+   ========================================================================== */
 
 :root {
-    --wb-paper: #FDF6DC;
-    --wb-paper-glass: rgba(253, 246, 220, 0.94);
-    --wb-well: #F9E7A9;
-    --wb-well-hover: rgba(249, 231, 169, 0.55);
-    --wb-ink: #4C2500;
-    --wb-ink-deep: #331800;
-    --wb-gold: #F2AA00;
-    --wb-gold-border: rgba(242, 170, 0, 0.6);
-    --wb-gold-border-strong: rgba(242, 170, 0, 0.75);
-    --wb-gold-card-border: rgba(242, 170, 0, 0.34);
-    --wb-gold-grain: rgba(242, 170, 0, 0.16);
-    --wb-gold-row-hover: rgba(242, 170, 0, 0.12);
-    --wb-gold-ripple: rgba(242, 170, 0, 0.45);
-    --wb-amber: #CD7000;
-    --wb-amber-grain: rgba(205, 112, 0, 0.14);
-    --wb-amber-border: rgba(205, 112, 0, 0.32);
-    --wb-amber-border-hover: rgba(205, 112, 0, 0.42);
-    --wb-amber-ripple: rgba(205, 112, 0, 0.18);
-    --wb-rule: rgba(76, 37, 0, 0.16);
-    --wb-dot-grid: rgba(76, 37, 0, 0.065);
-    --wb-shadow-soft: rgba(76, 37, 0, 0.18);
-    --wb-shadow-mid: rgba(76, 37, 0, 0.22);
-    --wb-shadow-hover: rgba(76, 37, 0, 0.24);
-    --wb-shadow-deep: rgba(51, 24, 0, 0.48);
-    --wb-shadow-pill: rgba(51, 24, 0, 0.65);
-    --wb-shimmer-sheen: rgba(253, 246, 220, 0.36);
-    --wb-mask-core: rgba(51, 24, 0, 0.85);
-    --wb-mask-fade: rgba(51, 24, 0, 0.3);
-    --wb-print-paper: #FEFCF5;
-    --wb-print-ink: #1C1206;
+    /* Palet Kustom Resmi */
+    --itb-midnight: #0B1326;
+    --itb-slate: #2B4963;
+    --itb-slate-hover: #213A50;
+    --itb-cerulean: #5B93A4;
+    --itb-cerulean-dark: #437686;
+    --itb-mint: #D0EBE2;
+    --itb-mint-soft: #EBF6F2;
+
+    /* Permukaan Editorial & Teks Berkontras Tinggi */
+    --bg-canvas: #F4F8F7;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #E9F2EF;
+    --border-subtle: #D2E1DE;
+    --border-strong: #B4CBC7;
+    --text-primary: #0B1326;
+    --text-secondary: #435768;
+    --text-muted: #5F7385;
+
+    /* Status Semantik Verifikasi */
+    --status-approved: #15803D;
+    --status-approved-bg: #E7F6EC;
+    --status-pending: #B45309;
+    --status-pending-bg: #FEF4E2;
+    --status-rejected: #B91C1C;
+    --status-rejected-bg: #FCEAEA;
+
+    /* Override Token Bootstrap 5.3.3 */
+    --bs-primary: #2B4963;
+    --bs-primary-rgb: 43, 73, 99;
+    --bs-secondary: #5B93A4;
+    --bs-secondary-rgb: 91, 147, 164;
+    --bs-body-bg: #F4F8F7;
+    --bs-body-color: #0B1326;
+    --bs-border-color: #D2E1DE;
+    --bs-link-color: #2B4963;
+    --bs-link-hover-color: #0B1326;
+    --bs-font-sans-serif: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Motion Curves */
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-fast: 160ms;
+    --duration-base: 240ms;
+    --duration-slow: 420ms;
 }
 
-@layer base {
-    html {
-        scroll-behavior: smooth;
-        background-color: var(--wb-paper);
-        color: var(--wb-ink);
-        overflow-x: clip;
-    }
-
-    body {
-        font-family: var(--font-sans);
-        background-color: var(--wb-paper);
-        background-image: linear-gradient(180deg, var(--wb-paper) 0%, var(--wb-well) 54%, var(--wb-paper) 100%);
-        min-height: 100vh;
-        color: var(--wb-ink);
-        overflow-x: clip;
-        position: relative;
-        caret-color: var(--wb-amber);
-        scrollbar-color: var(--wb-amber) var(--wb-paper);
-    }
-
-    h1, h2, .wb-display {
-        font-family: var(--font-display);
-        overflow-wrap: break-word;
-        min-width: 0;
-        text-wrap: balance;
-    }
+/* Base Typography & Editorial Polish */
+html {
+    scroll-behavior: smooth;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible {
-    outline: 2px solid var(--wb-amber) !important;
-    outline-offset: 2px !important;
-    transition: none !important;
+body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--bs-font-sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
 }
 
-a:active,
-button:active,
-summary:active {
-    transform: scale(0.97);
+.font-mono-tabular {
+    font-family: var(--bs-font-monospace);
+    font-variant-numeric: tabular-nums;
 }
 
-button:disabled,
-input:disabled,
-select:disabled,
-textarea:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Custom Scrollbar Halus */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--itb-cerulean);
 }
 
 /* ==========================================================================
-   1. ARCHITECTURAL BACKGROUND STAGE (TACTILE GRAIN + HEX DRAFTING LATTICE + CANVAS)
+   Architectural Blueprint Surface (Karakter Khas Kampus Teknik ITB)
    ========================================================================== */
-#wb-bg-stage {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.wb-paper-grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.28;
+.lok-blueprint-surface {
+    background-color: var(--itb-midnight);
     background-image:
-        radial-gradient(circle at 18% 14%, var(--wb-gold-grain), transparent 48%),
-        radial-gradient(circle at 84% 78%, var(--wb-amber-grain), transparent 52%);
+        linear-gradient(to right, rgba(91, 147, 164, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(91, 147, 164, 0.11) 1px, transparent 1px),
+        radial-gradient(circle at 88% 18%, rgba(91, 147, 164, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 92%, rgba(43, 73, 99, 0.45) 0%, transparent 50%);
+    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+    position: relative;
+    color: #FFFFFF;
 }
 
-.wb-hex-mesh {
-    position: absolute;
-    inset: -120px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%234C2500' stroke-width='0.9' stroke-opacity='0.075'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98'/%3E%3Cpath d='M0 50L28 66L56 50L56 84L28 100L0 84Z'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 64px 112px;
-    animation: hexGridDrift 36s linear infinite;
-    mask-image: radial-gradient(ellipse at 50% 45%, var(--wb-mask-core) 20%, var(--wb-mask-fade) 75%, transparent 100%);
+.lok-blueprint-accent-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--itb-slate) 0%, var(--itb-cerulean) 55%, var(--itb-mint) 100%);
 }
 
-#wb-ambient-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
+.lok-reg-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.65rem;
+    border-radius: 4px;
+    background: rgba(208, 235, 226, 0.12);
+    border: 1px solid rgba(208, 235, 226, 0.28);
+    color: var(--itb-mint);
+}
+
+.lok-reg-tag-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.24rem 0.6rem;
+    border-radius: 4px;
+    background: var(--itb-mint-soft);
+    border: 1px solid var(--border-subtle);
+    color: var(--itb-slate);
 }
 
 /* ==========================================================================
-   2. MOTION KEYFRAMES (TRANSFORM & OPACITY ONLY — Hallmark Gate 10a)
+   Buttons & Interactive Controls
    ========================================================================== */
-@keyframes hexGridDrift {
-    0% { transform: translate3d(0, 0, 0); }
-    100% { transform: translate3d(64px, 112px, 0); }
+.btn {
+    border-radius: 7px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition:
+        background-color var(--duration-fast) var(--ease-out-expo),
+        border-color var(--duration-fast) var(--ease-out-expo),
+        color var(--duration-fast) var(--ease-out-expo),
+        transform var(--duration-fast) var(--ease-out-expo),
+        box-shadow var(--duration-base) var(--ease-out-expo);
 }
 
-@keyframes pillEntrance {
-    from {
-        opacity: 0;
-        transform: translateY(-14px) scale(0.94);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+.btn:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
-@keyframes pageEnter {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.btn-primary {
+    background-color: var(--itb-slate);
+    border-color: var(--itb-slate);
+    color: #FFFFFF;
 }
 
-@keyframes shimmerSweep {
-    0% { transform: translateX(-140%) skewX(-20deg); }
-    100% { transform: translateX(260%) skewX(-20deg); }
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background-color: var(--itb-midnight);
+    border-color: var(--itb-midnight);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px -6px rgba(11, 19, 38, 0.35);
 }
 
-@keyframes rippleExpand {
-    0% {
-        transform: translate(-50%, -50%) scale(0);
-        opacity: 0.5;
-    }
-    100% {
-        transform: translate(-50%, -50%) scale(2.8);
-        opacity: 0;
-    }
+.btn-midnight {
+    background-color: var(--itb-midnight);
+    border: 1px solid var(--itb-midnight);
+    color: #FFFFFF;
 }
 
-@keyframes toastSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.btn-midnight:hover,
+.btn-midnight:focus-visible {
+    background-color: var(--itb-slate);
+    border-color: var(--itb-slate);
+    color: #FFFFFF;
 }
 
-@keyframes wizardStepIn {
-    from {
-        opacity: 0;
-        transform: translateX(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+.btn-cerulean {
+    background-color: var(--itb-cerulean);
+    border: 1px solid var(--itb-cerulean);
+    color: #FFFFFF;
 }
 
-@keyframes detailsOpen {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.btn-cerulean:hover,
+.btn-cerulean:focus-visible {
+    background-color: var(--itb-cerulean-dark);
+    border-color: var(--itb-cerulean-dark);
+    color: #FFFFFF;
 }
 
-@keyframes navProgressSlide {
-    0% { transform: translateX(-60%) scaleX(0.35); }
-    50% { transform: translateX(20%) scaleX(0.65); }
-    100% { transform: translateX(100%) scaleX(0.25); }
+.btn-mint {
+    background-color: var(--itb-mint);
+    border: 1px solid rgba(43, 73, 99, 0.16);
+    color: var(--itb-midnight);
 }
 
-@keyframes spinSlow {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+.btn-mint:hover,
+.btn-mint:focus-visible {
+    background-color: #BCE2D6;
+    border-color: var(--itb-cerulean);
+    color: var(--itb-midnight);
+}
+
+.btn-outline-slate {
+    background-color: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--itb-slate);
+}
+
+.btn-outline-slate:hover,
+.btn-outline-slate:focus-visible {
+    background-color: var(--itb-mint-soft);
+    border-color: var(--itb-cerulean);
+    color: var(--itb-midnight);
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    border-radius: 7px;
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0.56rem 0.85rem;
+    transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--itb-cerulean);
+    box-shadow: 0 0 0 3px rgba(91, 147, 164, 0.22);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--itb-midnight);
+    margin-bottom: 0.35rem;
 }
 
 /* ==========================================================================
-   3. SCROLL PROGRESS BAR, TOP NAV LOADER & BACK-TO-TOP ORB
+   Surfaces, Cards & Micro-Physics
    ========================================================================== */
-#wb-scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    z-index: 70;
-    pointer-events: none;
-    transform-origin: left center;
-    transform: scaleX(0);
-    background: linear-gradient(90deg, var(--wb-amber) 0%, var(--wb-gold) 65%, var(--wb-paper) 100%);
-    transition: transform 60ms linear;
+.lok-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    transition:
+        border-color var(--duration-base) var(--ease-out-expo),
+        transform var(--duration-base) var(--ease-out-expo),
+        box-shadow var(--duration-base) var(--ease-out-expo);
 }
 
-#wb-nav-loader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    z-index: 80;
-    pointer-events: none;
+.lok-card-interactive:hover {
+    border-color: var(--itb-cerulean);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -16px rgba(11, 19, 38, 0.22);
+}
+
+.lok-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+/* KPI Stat Card with Structural Left Rail */
+.lok-stat-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--itb-slate);
+    border-radius: 9px;
+    padding: 1.1rem 1.2rem;
+    position: relative;
     overflow: hidden;
-    transition: opacity 180ms ease-out;
+    transition:
+        transform var(--duration-base) var(--ease-out-expo),
+        border-color var(--duration-base) var(--ease-out-expo),
+        box-shadow var(--duration-base) var(--ease-out-expo);
 }
 
-html.js #wb-nav-loader {
-    opacity: 0;
+.lok-stat-card::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--itb-cerulean), var(--itb-mint));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-base) var(--ease-out-expo);
 }
 
-html.js #wb-nav-loader.is-loading {
-    opacity: 1;
+.lok-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--itb-cerulean);
+    box-shadow: 0 10px 24px -16px rgba(11, 19, 38, 0.2);
 }
 
-#wb-nav-loader::after {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, var(--wb-amber), var(--wb-gold), var(--wb-paper), transparent);
-    animation: navProgressSlide 1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+.lok-stat-card:hover::after {
+    transform: scaleX(1);
 }
 
-#wb-back-to-top {
-    position: fixed;
-    right: 1.35rem;
-    bottom: 1.35rem;
-    z-index: 45;
-    width: 2.85rem;
-    height: 2.85rem;
-    border-radius: 9999px;
+.lok-stat-card.tone-approved { border-left-color: var(--status-approved); }
+.lok-stat-card.tone-pending { border-left-color: var(--status-pending); }
+.lok-stat-card.tone-rejected { border-left-color: var(--status-rejected); }
+.lok-stat-card.tone-cerulean { border-left-color: var(--itb-cerulean); }
+.lok-stat-card.tone-midnight { border-left-color: var(--itb-midnight); }
+
+.lok-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--wb-ink);
-    color: var(--wb-gold);
-    border: 1px solid var(--wb-gold-border);
-    box-shadow: 0 12px 24px -8px var(--wb-shadow-deep);
-    cursor: pointer;
-    transition:
-        opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 200ms ease-out,
-        color 200ms ease-out;
+    background: var(--itb-mint-soft);
+    color: var(--itb-slate);
+    font-size: 1.15rem;
+    flex-shrink: 0;
 }
 
-html.js #wb-back-to-top {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(14px) scale(0.9);
+/* Status Badges */
+.lok-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.26rem 0.62rem;
+    border-radius: 5px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
 }
 
-html.js #wb-back-to-top.is-visible {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
+.lok-badge-disetujui {
+    background: var(--status-approved-bg);
+    color: var(--status-approved);
+    border: 1px solid rgba(21, 128, 61, 0.22);
 }
 
-#wb-back-to-top:hover {
-    background-color: var(--wb-gold);
-    color: var(--wb-ink);
-    transform: translateY(-3px);
+.lok-badge-menunggu {
+    background: var(--status-pending-bg);
+    color: var(--status-pending);
+    border: 1px solid rgba(180, 83, 9, 0.22);
 }
 
-#wb-back-to-top:active {
-    transform: translateY(0) scale(0.95);
+.lok-badge-ditolak {
+    background: var(--status-rejected-bg);
+    color: var(--status-rejected);
+    border: 1px solid rgba(185, 28, 28, 0.22);
 }
 
-main {
-    animation: pageEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.lok-badge-prodi {
+    background: var(--itb-mint-soft);
+    color: var(--itb-slate);
+    border: 1px solid var(--border-subtle);
+}
+
+.lok-badge-tech {
+    background: #F1F6F5;
+    color: var(--itb-slate);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
 }
 
 /* ==========================================================================
-   4. EXPANDABLE FLOATING PILL NAVBAR
+   Public Navbar & Active Sliding Underline
    ========================================================================== */
-.floating-pill-shell {
-    animation: pillEntrance 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    transition:
-        box-shadow 320ms ease-out,
-        border-color 260ms ease-out,
-        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-    border-radius: 9999px;
-    padding: 0.4rem 0.7rem 0.4rem 0.45rem;
+.lok-navbar {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: box-shadow var(--duration-base) ease;
 }
 
-.floating-pill-shell.is-shrunk {
-    padding: 0.35rem 0.5rem 0.35rem 0.35rem;
+.lok-navbar.is-scrolled {
+    box-shadow: 0 8px 24px -18px rgba(11, 19, 38, 0.22);
 }
 
-.floating-pill-shell.is-shrunk:hover {
-    transform: translateY(-1.5px);
+.lok-nav-link {
+    position: relative;
+    color: var(--text-secondary) !important;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.85rem !important;
+    transition: color var(--duration-fast) ease;
 }
 
-.floating-pill-shell.is-scrolled {
-    box-shadow:
-        0 18px 38px -10px var(--wb-shadow-pill),
-        0 0 0 1px var(--wb-gold-border);
+.lok-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.15rem;
+    height: 2px;
+    background-color: var(--itb-cerulean);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--duration-base) var(--ease-out-expo);
 }
 
-.pill-orb-btn {
-    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+.lok-nav-link:hover,
+.lok-nav-link.active {
+    color: var(--itb-midnight) !important;
 }
 
-.pill-orb-btn:hover {
-    transform: scale(1.05);
+.lok-nav-link:hover::after,
+.lok-nav-link.active::after {
+    transform: scaleX(1);
 }
 
-.pill-shrunk-hint {
-    max-width: 240px;
-    opacity: 1;
-    overflow: hidden;
-    white-space: nowrap;
-    transition:
-        max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 200ms ease-out;
+/* ==========================================================================
+   Dashboard Shell & Sidebar (#0B1326 Deep Midnight)
+   ========================================================================== */
+.lok-shell {
+    display: flex;
+    min-height: 100vh;
 }
 
-html.js .floating-pill-shell:not(.is-shrunk) .pill-shrunk-hint {
-    max-width: 0;
-    opacity: 0;
-    pointer-events: none;
+.lok-sidebar {
+    width: 264px;
+    background-color: var(--itb-midnight);
+    color: #DCE7EC;
+    border-right: 1px solid rgba(91, 147, 164, 0.18);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+    z-index: 1020;
 }
 
-.wb-nav-sidechip {
-    animation: pillEntrance 560ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease-out;
+.lok-sidebar-section {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(208, 235, 226, 0.55);
+    padding: 0.85rem 1.15rem 0.35rem;
 }
 
-.wb-nav-sidechip:hover {
-    transform: translateY(-1.5px);
-    border-color: var(--wb-gold-border-strong);
-}
-
-.pill-expandable {
+.lok-sidebar-link {
     display: flex;
     align-items: center;
-    overflow: hidden;
-    white-space: nowrap;
-    max-width: 960px;
-    opacity: 1;
-    margin-left: 0.55rem;
-    transform: translateX(0);
+    gap: 0.72rem;
+    padding: 0.62rem 1rem;
+    margin: 0.14rem 0.7rem;
+    border-radius: 7px;
+    color: #CBD9E1;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.89rem;
+    position: relative;
     transition:
-        max-width 480ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 260ms ease-out 70ms,
-        transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        background-color var(--duration-fast) var(--ease-out-expo),
+        color var(--duration-fast) var(--ease-out-expo),
+        transform var(--duration-fast) var(--ease-out-expo);
 }
 
-html.js .floating-pill-shell.is-shrunk .pill-expandable {
-    max-width: 0;
-    opacity: 0;
-    margin-left: 0;
-    transform: translateX(-8px);
-    pointer-events: none;
-    transition:
-        max-width 360ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 140ms ease-out,
-        transform 260ms ease-out;
+.lok-sidebar-link i {
+    font-size: 1.05rem;
+    color: var(--itb-cerulean);
+    transition: color var(--duration-fast) ease, transform var(--duration-fast) ease;
 }
 
-.pill-expandable a {
-    white-space: nowrap;
-    transition:
-        background-color 180ms ease-out,
-        color 180ms ease-out,
-        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 240ms ease-out;
+.lok-sidebar-link:hover {
+    background-color: rgba(43, 73, 99, 0.55);
+    color: #FFFFFF;
+    transform: translateX(2px);
 }
 
-html.js .floating-pill-shell.is-shrunk .pill-expandable a {
-    opacity: 0;
-    transform: translateY(3px);
+.lok-sidebar-link:hover i {
+    color: var(--itb-mint);
 }
 
-.floating-pill-shell:not(.is-shrunk) .pill-expandable a {
-    opacity: 1;
-    transform: translateY(0);
+.lok-sidebar-link.active {
+    background-color: var(--itb-slate);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--itb-mint);
 }
 
-.pill-mobile-menu {
-    display: grid;
-    grid-template-rows: 0fr;
-    transform: translateY(-6px);
-    transition:
-        grid-template-rows 320ms cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 220ms ease-out,
-        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+.lok-sidebar-link.active i {
+    color: var(--itb-mint);
 }
 
-html.js .pill-mobile-menu {
-    opacity: 0;
+.lok-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-html.js .pill-mobile-menu.is-open {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    transform: translateY(0);
+.lok-topbar {
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.85rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1010;
 }
 
 /* ==========================================================================
-   5. EDITORIAL SURFACES (SOLID PAPER & ESPRESSO, HAIRLINE BORDERS, OFFSET SHADOWS)
+   Filter Pills, Tabs & Avatar
    ========================================================================== */
-.honey-card,
-.honey-card-strong,
-.espresso-card {
+.lok-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all var(--duration-fast) var(--ease-out-expo);
+}
+
+.lok-filter-pill:hover {
+    border-color: var(--itb-cerulean);
+    color: var(--itb-midnight);
+    background: var(--itb-mint-soft);
+}
+
+.lok-filter-pill.active {
+    background: var(--itb-slate);
+    border-color: var(--itb-slate);
+    color: #FFFFFF;
+}
+
+.lok-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--itb-slate), var(--itb-midnight));
+    color: var(--itb-mint);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--bg-surface);
+}
+
+.lok-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lok-profile-banner {
+    height: 170px;
+    border-radius: 10px 10px 0 0;
+    overflow: hidden;
+}
+
+.lok-profile-avatar-wrap {
+    margin-top: -58px;
     position: relative;
-    --rx: 0deg;
-    --ry: 0deg;
-    --lift: 0px;
-    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
-}
-
-.honey-card {
-    background-color: var(--wb-paper-glass);
-    border: 1px solid var(--wb-rule);
-    box-shadow: 0 10px 24px -14px var(--wb-shadow-soft);
-    transition:
-        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 220ms ease-out,
-        box-shadow 260ms ease-out;
-}
-
-.honey-card:hover {
-    border-color: var(--wb-amber-border-hover);
-    box-shadow: 0 16px 32px -16px var(--wb-shadow-hover);
-}
-
-.honey-card-strong {
-    background-color: var(--wb-paper);
-    background-image: linear-gradient(155deg, var(--wb-paper) 0%, var(--wb-well) 100%);
-    border: 1px solid var(--wb-amber-border);
-    box-shadow: 0 12px 28px -14px var(--wb-shadow-mid);
-    transition:
-        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 220ms ease-out,
-        box-shadow 260ms ease-out;
-}
-
-.espresso-card {
-    background-color: var(--wb-ink);
-    background-image: linear-gradient(160deg, var(--wb-ink) 0%, var(--wb-ink-deep) 100%);
-    color: var(--wb-well);
-    border: 1px solid var(--wb-gold-card-border);
-    box-shadow: 0 16px 36px -14px var(--wb-shadow-deep);
-    transition:
-        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 240ms ease-out;
-}
-
-.wb-ledger-row {
-    transition:
-        background-color 200ms ease-out,
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.wb-ledger-row:hover {
-    background-color: var(--wb-well-hover);
-    transform: translateX(4px);
+    z-index: 2;
 }
 
 /* ==========================================================================
-   6. CONTROLS, RIPPLES, FORMS, TABLES & TOASTS
+   Skill Meter, Analytics Bars & Timeline
    ========================================================================== */
-.wb-ripple-host {
-    position: relative;
+.lok-progress-track {
+    height: 7px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
     overflow: hidden;
 }
 
-.wb-ripple {
-    position: absolute;
-    border-radius: 9999px;
-    pointer-events: none;
-    background: radial-gradient(circle, var(--wb-gold-ripple) 0%, var(--wb-amber-ripple) 55%, transparent 100%);
-    animation: rippleExpand 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    z-index: 20;
+.lok-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--itb-slate), var(--itb-cerulean));
+    width: 0;
+    transition: width 680ms var(--ease-out-expo);
 }
 
-.btn-shimmer,
-button[type="submit"]:not(:disabled) {
+.lok-timeline {
     position: relative;
-    overflow: hidden;
+    padding-left: 1.5rem;
 }
 
-.btn-shimmer::after,
-button[type="submit"]:not(:disabled)::after {
-    content: '';
+.lok-timeline::before {
+    content: "";
     position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(90deg, transparent, var(--wb-shimmer-sheen), transparent);
-    transform: translateX(-160%) skewX(-20deg);
-    pointer-events: none;
+    left: 0.42rem;
+    top: 0.35rem;
+    bottom: 0.35rem;
+    width: 2px;
+    background: var(--border-subtle);
 }
 
-.btn-shimmer:hover::after,
-button[type="submit"]:not(:disabled):hover::after {
-    animation: shimmerSweep 720ms cubic-bezier(0.22, 1, 0.36, 1);
+.lok-timeline-item {
+    position: relative;
+    padding-bottom: 1.35rem;
 }
 
-button:not(:disabled),
-a[class*="rounded-"],
-summary {
-    --tx: 0px;
-    --ty: 0px;
+.lok-timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.lok-timeline-dot {
+    position: absolute;
+    left: -1.48rem;
+    top: 0.28rem;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 2.5px solid var(--itb-cerulean);
+    transition: transform var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.lok-timeline-item:hover .lok-timeline-dot {
+    transform: scale(1.25);
+    background: var(--itb-mint);
+}
+
+/* ==========================================================================
+   Interactive Dropzone Upload [Tambahan di Luar Modul]
+   ========================================================================== */
+.lok-dropzone {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 9px;
+    background: var(--bg-canvas);
+    padding: 1.35rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+
+.lok-dropzone:hover,
+.lok-dropzone.is-dragover {
+    border-color: var(--itb-cerulean);
+    background: var(--itb-mint-soft);
+}
+
+.lok-dropzone.is-dragover {
+    transform: scale(1.008);
+}
+
+/* ==========================================================================
+   Tables & Pagination
+   ========================================================================== */
+.lok-table thead th {
+    background-color: var(--bg-canvas);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.78rem 1rem;
     white-space: nowrap;
-    transition:
-        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 180ms ease-out,
-        color 180ms ease-out,
-        border-color 180ms ease-out,
-        opacity 180ms ease-out;
 }
 
-button:not(:disabled):hover,
-a[class*="rounded-"]:hover {
-    transform: translate3d(var(--tx), calc(var(--ty) - 1.5px), 0);
-}
-
-button:not(:disabled):active,
-a[class*="rounded-"]:active {
-    transform: translate3d(0, 0, 0) scale(0.97);
-}
-
-button:disabled,
-input:disabled,
-select:disabled,
-textarea:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-.wb-btn-loading {
-    pointer-events: none;
-    opacity: 0.85;
-}
-
-.wb-spinner {
-    display: inline-block;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 9999px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    animation: spinSlow 620ms linear infinite;
+.lok-table tbody td {
+    padding: 0.85rem 1rem;
     vertical-align: middle;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color var(--duration-fast) ease;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-select,
-textarea {
-    transition:
-        border-color 180ms ease-out,
-        background-color 180ms ease-out;
+.lok-table tbody tr:hover td {
+    background-color: var(--itb-mint-soft);
 }
 
-tbody tr {
-    transition:
-        background-color 180ms ease-out,
-        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+.pagination .page-link {
+    color: var(--itb-slate);
+    border-color: var(--border-subtle);
+    border-radius: 6px;
+    margin: 0 2px;
+    font-weight: 600;
+    font-size: 0.86rem;
 }
 
-tbody tr:hover {
-    background-color: var(--wb-gold-row-hover);
-}
-
-details[open] > *:not(summary) {
-    animation: detailsOpen 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-details > summary {
-    list-style: none;
-}
-
-details > summary::-webkit-details-marker {
-    display: none;
-}
-
-details > summary::before {
-    content: '▸';
-    display: inline-block;
-    margin-right: 0.45rem;
-    color: var(--wb-amber);
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-details[open] > summary::before {
-    transform: rotate(90deg);
-}
-
-.wb-toast {
-    animation: toastSlideIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    transition: opacity 240ms ease-out, transform 260ms ease-out;
-}
-
-html.js .wb-toast.is-dismissing {
-    opacity: 0;
-    transform: translateY(-8px);
-}
-
-.wb-error-banner {
-    animation: toastSlideIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.wb-step-enter {
-    animation: wizardStepIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.pagination .page-item.active .page-link {
+    background-color: var(--itb-slate);
+    border-color: var(--itb-slate);
+    color: #FFFFFF;
 }
 
 /* ==========================================================================
-   7. JS-SCOPED BIDIRECTIONAL SCROLL CHOREOGRAPHY (Hallmark Gate 62 compliant)
+   Skeleton Shimmer (Loading State) & Toast Notification
    ========================================================================== */
-html.js .reveal-ready {
-    opacity: 0;
-    transform: translateY(22px);
-    transition:
-        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+.lok-skeleton {
+    background: linear-gradient(90deg, #E7F0EE 25%, #F4F9F8 50%, #E7F0EE 75%);
+    background-size: 200% 100%;
+    animation: lok-shimmer 1.4s ease-in-out infinite;
+    border-radius: 6px;
 }
 
-html.js .reveal-ready.from-above {
-    transform: translateY(-20px);
+@keyframes lok-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
 }
 
-html.js .reveal-ready.is-visible {
-    opacity: 1;
-    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+.lok-toast-stack {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: 360px;
 }
 
-html.js .reveal-item {
+.lok-toast-item {
+    background: var(--itb-midnight);
+    color: #FFFFFF;
+    border: 1px solid rgba(91, 147, 164, 0.4);
+    border-left: 3px solid var(--itb-mint);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    box-shadow: 0 14px 32px -12px rgba(11, 19, 38, 0.42);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.875rem;
+    animation: lok-toast-in 240ms var(--ease-out-expo) forwards;
+}
+
+.lok-toast-item.is-error {
+    border-left-color: #F87171;
+}
+
+@keyframes lok-toast-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==========================================================================
+   Staggered Reveal Choreography (Progressive Enhancement)
+   ========================================================================== */
+.js-ready [data-reveal] {
     opacity: 0;
     transform: translateY(14px);
     transition:
-        opacity 440ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 380ms var(--ease-out-expo),
+        transform 420ms var(--ease-out-expo);
 }
 
-html.js .reveal-item.from-above {
-    transform: translateY(-14px);
-}
-
-html.js .reveal-item.is-visible {
+.js-ready [data-reveal].is-visible {
     opacity: 1;
     transform: translateY(0);
 }
 
-.honeycomb-bg {
-    background-image: radial-gradient(var(--wb-dot-grid) 1px, transparent 1px);
-    background-size: 24px 24px;
+/* SVG Completeness Ring */
+.lok-ring-track {
+    stroke: var(--bg-subtle);
 }
 
+.lok-ring-value {
+    stroke: var(--itb-cerulean);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 820ms var(--ease-out-expo);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 991.98px) {
+    .lok-sidebar-desktop {
+        display: none;
+    }
+
+    .lok-topbar {
+        padding: 0.75rem 1rem;
+    }
+}
+
+/* ==========================================================================
+   Strict Accessibility: Reduced Motion
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
     }
-    html.js .reveal-ready,
-    html.js .reveal-item {
+
+    .js-ready [data-reveal] {
         opacity: 1 !important;
         transform: none !important;
-    }
-    #wb-scroll-progress,
-    #wb-ambient-canvas {
-        display: none !important;
-    }
-}
-
-@media print {
-    .no-print,
-    #wb-bg-stage,
-    #wb-scroll-progress,
-    #wb-nav-loader,
-    #wb-back-to-top {
-        display: none !important;
-    }
-    body {
-        background: var(--wb-print-paper) !important;
-        color: var(--wb-print-ink) !important;
     }
 }

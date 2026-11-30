@@ -17,10 +17,10 @@
         { "src": "/(.*)", "dest": "/api/index.php" }
     ],
     "env": {
-        "APP_NAME": "WhoI.Buzz",
+        "APP_NAME": "LokEding — Institut Teknologi Bangkalan",
         "APP_ENV": "production",
         "APP_DEBUG": "false",
-        "SHOW_DEMO_ACCOUNTS": "true",
+        "SHOW_DEMO_ACCOUNTS": "false",
         "APP_CONFIG_CACHE": "/tmp/config.php",
         "APP_EVENTS_CACHE": "/tmp/events.php",
         "APP_PACKAGES_CACHE": "/tmp/packages.php",

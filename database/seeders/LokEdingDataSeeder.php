@@ -1,0 +1,623 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\CatatanPembimbing;
+use App\Models\Kategori;
+use App\Models\Keahlian;
+use App\Models\Mahasiswa;
+use App\Models\Pengalaman;
+use App\Models\Portofolio;
+use App\Models\Sertifikat;
+use App\Models\User;
+use App\Models\Verifikasi;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+
+class LokEdingDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
+        $kategoris = Kategori::all()->keyBy('slug');
+        $mahasiswas = Mahasiswa::with(['user', 'dosen'])->get()->keyBy('nim');
+
+        $sertifikatSeed = [
+            // Dimas Pratama Putra (Mahasiswa A — punya disetujui, menunggu, dan ditolak)
+            [
+                'nim' => '220411100101',
+                'kategori' => 'sertifikasi-profesi',
+                'judul' => 'Junior Web Developer — Skema Sertifikasi BNSP',
+                'penyelenggara' => 'LSP Teknologi Digital Indonesia & BNSP',
+                'nomor' => 'BNSP-JWD-2025-00841',
+                'terbit' => '2025-05-14',
+                'kedaluwarsa' => '2028-05-14',
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Nomor registrasi BNSP cocok dengan dokumen PDF yang diunggah.',
+                'tautan' => 'https://bnsp.go.id/verifikasi/BNSP-JWD-2025-00841',
+            ],
+            [
+                'nim' => '220411100101',
+                'kategori' => 'kompetisi-lomba',
+                'judul' => 'Juara 2 Pengembangan Perangkat Lunak — GEMASTIK Wilayah Jawa Timur',
+                'penyelenggara' => 'Balai Pengembangan Talenta Indonesia (BPTI)',
+                'nomor' => 'BPTI-GEM-2025-0412',
+                'terbit' => '2025-10-20',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Terverifikasi melalui SK pemenang tingkat regional Jawa Timur.',
+                'tautan' => 'https://pusatprestasinasional.kemdikbud.go.id/gemastik/2025',
+            ],
+            [
+                'nim' => '220411100101',
+                'kategori' => 'magang-industri',
+                'judul' => 'Penyelesaian Magang MSIB — Backend Engineer Laravel',
+                'penyelenggara' => 'PT Pelabuhan Digital Nusantara Surabaya',
+                'nomor' => 'PDN-MSIB-2026-119',
+                'terbit' => '2026-07-30',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_MENUNGGU,
+                'catatan' => null,
+                'tautan' => null,
+            ],
+            [
+                'nim' => '220411100101',
+                'kategori' => 'seminar-workshop',
+                'judul' => 'Workshop Keamanan Aplikasi Web OWASP Top 10',
+                'penyelenggara' => 'HMTI Institut Teknologi Bangkalan',
+                'nomor' => 'ITB-HMTI-2026-0045',
+                'terbit' => '2026-03-11',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DITOLAK,
+                'catatan' => 'Berkas halaman tanda tangan ketua pelaksana terpotong. Mohon unggah ulang salinan lengkap.',
+                'tautan' => null,
+            ],
+
+            // Siti Aisyah Rahmawati (Mahasiswa B)
+            [
+                'nim' => '220411100102',
+                'kategori' => 'sertifikasi-profesi',
+                'judul' => 'Associate System Analyst — Kompetensi Tata Kelola TI',
+                'penyelenggara' => 'LSP Informatika Nusantara',
+                'nomor' => 'LSP-ASA-2025-0192',
+                'terbit' => '2025-08-18',
+                'kedaluwarsa' => '2028-08-18',
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Dokumen sertifikat sah dan sesuai data prodi Sistem Informasi.',
+                'tautan' => 'https://kredensial.itb-bangkalan.ac.id/verify/LSP-ASA-2025-0192',
+            ],
+            [
+                'nim' => '220411100102',
+                'kategori' => 'organisasi-kepanitiaan',
+                'judul' => 'Sekretaris Umum Himpunan Mahasiswa Sistem Informasi ITB',
+                'penyelenggara' => 'BEM & Kemahasiswaan Institut Teknologi Bangkalan',
+                'nomor' => 'ITB-SK-HMSI-2025-08',
+                'terbit' => '2025-12-15',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Sesuai SK kepengurusan BAAK periode 2024/2025.',
+                'tautan' => null,
+            ],
+            [
+                'nim' => '220411100102',
+                'kategori' => 'seminar-workshop',
+                'judul' => 'Simposium Transformasi Digital Layanan Publik Madura',
+                'penyelenggara' => 'Diskominfo Kabupaten Bangkalan & ITB',
+                'nomor' => 'BKL-SIMP-2026-221',
+                'terbit' => '2026-09-04',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_MENUNGGU,
+                'catatan' => null,
+                'tautan' => null,
+            ],
+
+            // Achmad Fauzi Hidayat
+            [
+                'nim' => '220411100103',
+                'kategori' => 'sertifikasi-profesi',
+                'judul' => 'AWS Certified Cloud Practitioner (CLF-C02)',
+                'penyelenggara' => 'Amazon Web Services Training & Certification',
+                'nomor' => 'AWS-CLF-2025-88310',
+                'terbit' => '2025-11-02',
+                'kedaluwarsa' => '2028-11-02',
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Tautan kredensial resmi AWS aktif dan tervalidasi.',
+                'tautan' => 'https://cp.certmetrics.com/amazon/en/public/verify/credential',
+            ],
+            [
+                'nim' => '220411100103',
+                'kategori' => 'kompetisi-lomba',
+                'judul' => 'Finalis Nasional Hackathon Inovasi Maritim Indonesia',
+                'penyelenggara' => 'Kementerian Kelautan & Perikanan RI',
+                'nomor' => 'KKP-HACK-2026-077',
+                'terbit' => '2026-04-22',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Tervalidasi bersama surat tugas dari Wakil Rektor III ITB.',
+                'tautan' => null,
+            ],
+
+            // Nadia Putri Kusuma
+            [
+                'nim' => '230411100104',
+                'kategori' => 'kompetisi-lomba',
+                'judul' => 'Juara 1 Desain Pengalaman Pengguna (UX Challenge) Jatim',
+                'penyelenggara' => 'Asosiasi Perguruan Tinggi Informatika Jawa Timur',
+                'nomor' => 'APTIKOM-UX-2026-014',
+                'terbit' => '2026-02-19',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Sertifikat juara 1 diverifikasi dengan piagam resmi.',
+                'tautan' => null,
+            ],
+            [
+                'nim' => '230411100104',
+                'kategori' => 'seminar-workshop',
+                'judul' => 'Pelatihan Aksesibilitas Web WCAG 2.2 AA',
+                'penyelenggara' => 'Pusat Riset Interaksi Manusia-Komputer ITB',
+                'nomor' => 'ITB-HCI-2026-098',
+                'terbit' => '2026-08-12',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_MENUNGGU,
+                'catatan' => null,
+                'tautan' => null,
+            ],
+
+            // Mochamad Rizal Alfarizi
+            [
+                'nim' => '230411100105',
+                'kategori' => 'kompetisi-lomba',
+                'judul' => 'Pendanaan PKM Karsa Cipta — Sensor Tambak Pintar',
+                'penyelenggara' => 'Direktorat Belmawa Kemdiktisaintek',
+                'nomor' => 'BELMAWA-PKM-2026-509',
+                'terbit' => '2026-06-05',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Kontrak pendanaan PKM KC tercatat di LPPM ITB.',
+                'tautan' => null,
+            ],
+            [
+                'nim' => '230411100105',
+                'kategori' => 'sertifikasi-profesi',
+                'judul' => 'Cisco Certified Network Associate (CCNA) — Introduction to Networks',
+                'penyelenggara' => 'Cisco Networking Academy ITB',
+                'nomor' => 'CSCO-ITB-2025-664',
+                'terbit' => '2025-09-28',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Diterbitkan oleh akademi mitra resmi kampus.',
+                'tautan' => null,
+            ],
+
+            // Rina Oktaviani Sari
+            [
+                'nim' => '230411100106',
+                'kategori' => 'magang-industri',
+                'judul' => 'Kerja Praktik Analisis Mutu & Rantai Pasok Manufaktur',
+                'penyelenggara' => 'PT Semen Nusantara Gresik',
+                'nomor' => 'SNG-KP-2026-312',
+                'terbit' => '2026-08-29',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Surat keterangan kerja praktik bertanda tangan manajer QA valid.',
+                'tautan' => null,
+            ],
+
+            // Bagus Prasetyo Wibowo
+            [
+                'nim' => '240411100107',
+                'kategori' => 'seminar-workshop',
+                'judul' => 'Bootcamp Administrasi Linux Server & Hardening Nginx',
+                'penyelenggara' => 'Unit Pelaksana Teknis TIK ITB',
+                'nomor' => 'ITB-TIK-2026-142',
+                'terbit' => '2026-05-09',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Daftar hadir dan hasil praktikum lulus 100%.',
+                'tautan' => null,
+            ],
+            [
+                'nim' => '240411100107',
+                'kategori' => 'kompetisi-lomba',
+                'judul' => 'Peserta Capture The Flag (CTF) Cyber Jawara Regional',
+                'penyelenggara' => 'CSIRT Akademik Indonesia',
+                'nomor' => 'CSIRT-CTF-2026-803',
+                'terbit' => '2026-10-10',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_MENUNGGU,
+                'catatan' => null,
+                'tautan' => null,
+            ],
+
+            // Laila Nurul Fajriah
+            [
+                'nim' => '240411100108',
+                'kategori' => 'organisasi-kepanitiaan',
+                'judul' => 'Koordinator Divisi Acara Dies Natalis Institut Teknologi Bangkalan',
+                'penyelenggara' => 'Panitia Dies Natalis ITB 2026',
+                'nomor' => 'ITB-DN-2026-031',
+                'terbit' => '2026-09-18',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Terverifikasi oleh Biro Kemahasiswaan ITB.',
+                'tautan' => null,
+            ],
+        ];
+
+        foreach ($sertifikatSeed as $item) {
+            $mhs = $mahasiswas[$item['nim']];
+            $fileName = 'sertifikat/sample-'.strtolower(preg_replace('/[^A-Za-z0-9]/', '-', $item['nomor'])).'.pdf';
+
+            $this->buatContohPdfSertifikat(
+                $fileName,
+                $item['judul'],
+                $mhs->user->name,
+                $mhs->nim,
+                $item['penyelenggara'],
+                $item['nomor'],
+                $item['terbit']
+            );
+
+            $sertifikat = Sertifikat::firstOrNew(['nomor_sertifikat' => $item['nomor']]);
+            $sertifikat->mahasiswa_id = $mhs->id;
+            $sertifikat->kategori_id = $kategoris[$item['kategori']]->id;
+            $sertifikat->judul = $item['judul'];
+            $sertifikat->penyelenggara = $item['penyelenggara'];
+            $sertifikat->nomor_sertifikat = $item['nomor'];
+            $sertifikat->tanggal_terbit = $item['terbit'];
+            $sertifikat->tanggal_kedaluwarsa = $item['kedaluwarsa'];
+            $sertifikat->file_path = $fileName;
+            $sertifikat->status_verifikasi = $item['status'];
+            $sertifikat->tautan_kredensial = $item['tautan'];
+            $sertifikat->save();
+
+            if ($item['status'] !== Sertifikat::STATUS_MENUNGGU && $sertifikat->verifikasis()->count() === 0) {
+                Verifikasi::create([
+                    'sertifikat_id' => $sertifikat->id,
+                    'admin_id' => $admin->id,
+                    'status' => $item['status'],
+                    'catatan' => $item['catatan'],
+                    'diverifikasi_pada' => now()->subDays(rand(2, 30)),
+                ]);
+            }
+        }
+
+        // Portofolio Karya Mahasiswa
+        $portofolios = [
+            [
+                'nim' => '220411100101',
+                'judul' => 'SiKapal Madura — Portal Jadwal & Logistik Pelabuhan Kamal',
+                'deskripsi' => 'Sistem pemantauan jadwal penyeberangan, antrean kendaraan logistik, dan notifikasi cuaca maritim berbasis RESTful API Laravel 13.',
+                'teknologi' => 'Laravel 13, MySQL, Bootstrap 5, Sanctum API',
+                'tautan_demo' => 'https://sikapal-demo.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/dimaspratama-itb/sikapal-madura',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '220411100101',
+                'judul' => 'ArsipLab ITB — Inventaris & Peminjaman Perangkat Laboratorium',
+                'deskripsi' => 'Aplikasi web manajemen peminjaman modul praktikum dan perangkat jaringan dengan pelacakan status pengembalian serta laporan per semester.',
+                'teknologi' => 'PHP 8.4, Laravel, Eloquent ORM, Chart',
+                'tautan_demo' => 'https://arsiplab.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/dimaspratama-itb/arsiplab-itb',
+                'tahun' => 2025,
+            ],
+            [
+                'nim' => '220411100102',
+                'judul' => 'Dashboard Layanan Perizinan UMKM Kabupaten Bangkalan',
+                'deskripsi' => 'Purwarupa sistem pelacakan berkas izin usaha mikro dan analisis waktu penyelesaian layanan per kecamatan.',
+                'teknologi' => 'Laravel, PostgreSQL, SQL Analytics, Bootstrap 5',
+                'tautan_demo' => 'https://umkm-bangkalan.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/sitiaisyah-itb/umkm-bangkalan',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '220411100103',
+                'judul' => 'E-Riset LPPM — Pengajuan & Review Proposal Hibah Internal',
+                'deskripsi' => 'Platform pengelolaan hibah penelitian dosen dan mahasiswa dengan alur review berlapis, rubrik penilaian otomatis, dan riwayat revisi.',
+                'teknologi' => 'Laravel 13, Spatie RBAC, PHPUnit, Docker',
+                'tautan_demo' => 'https://eriset.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/fauzihidayat-rpl/eriset-lppm',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '230411100104',
+                'judul' => 'Sistem Desain Akademik Aksesibel (ITB Design Tokens)',
+                'deskripsi' => 'Dokumentasi komponen antarmuka responsif berkontras WCAG AAA untuk aplikasi akademik kampus dengan dukungan keyboard penuh.',
+                'teknologi' => 'HTML5, CSS Custom Properties, Bootstrap 5, Figma',
+                'tautan_demo' => 'https://design.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/nadiakusuma-itb/itb-design-tokens',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '230411100105',
+                'judul' => 'AquaSense Bangkalan — Monitoring Salinitas & pH Tambak IoT',
+                'deskripsi' => 'Perangkat sensor terhubung Wi-Fi/LoRa yang mengirim telemetri salinitas, suhu, dan pH air tambak secara berkala ke API Laravel.',
+                'teknologi' => 'ESP32, C++, MQTT, Laravel API, MySQL',
+                'tautan_demo' => null,
+                'tautan_repo' => 'https://github.com/rizalalfarizi-iot/aquasense-bangkalan',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '230411100106',
+                'judul' => 'BatikTrack — Pencatatan Persediaan & Mutu Sentra Batik Tanjung Bumi',
+                'deskripsi' => 'Sistem informasi pengelolaan bahan baku kain, pewarna alami, dan jadwal pengiriman pengrajin batik lokal Bangkalan.',
+                'teknologi' => 'SQL, Excel Macro, Laravel, Statistical QC',
+                'tautan_demo' => null,
+                'tautan_repo' => null,
+                'tahun' => 2025,
+            ],
+            [
+                'nim' => '240411100107',
+                'judul' => 'AuditHeader — Utilitas Pemeriksa Security Header HTTP Kampus',
+                'deskripsi' => 'Skrip otomasi untuk memindai kepatuhan header keamanan HTTP (CSP, HSTS, X-Frame-Options) pada subdomain layanan kampus.',
+                'teknologi' => 'PHP 8.4, Bash, Nginx, OWASP Checklist',
+                'tautan_demo' => null,
+                'tautan_repo' => 'https://github.com/baguswibowo-sec/audit-header',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '240411100108',
+                'judul' => 'Katalog Skripsi & Tugas Akhir Berbasis Indeks Topik',
+                'deskripsi' => 'Aplikasi repositori metadata tugas akhir mahasiswa Sistem Informasi lengkap dengan filter dosen pembimbing dan tahun lulus.',
+                'teknologi' => 'Laravel 13, MySQL, Eloquent Scope, Bootstrap 5',
+                'tautan_demo' => null,
+                'tautan_repo' => 'https://github.com/lailafajriah-sif/katalog-ta',
+                'tahun' => 2026,
+            ],
+        ];
+
+        foreach ($portofolios as $item) {
+            $mhs = $mahasiswas[$item['nim']];
+            Portofolio::updateOrCreate(
+                ['mahasiswa_id' => $mhs->id, 'judul' => $item['judul']],
+                [
+                    'deskripsi' => $item['deskripsi'],
+                    'teknologi' => $item['teknologi'],
+                    'tautan_demo' => $item['tautan_demo'],
+                    'tautan_repo' => $item['tautan_repo'],
+                    'tahun' => $item['tahun'],
+                ]
+            );
+        }
+
+        // Keahlian Mahasiswa
+        $keahlians = [
+            '220411100101' => [
+                ['Laravel 13 & PHP 8', 'Mahir'],
+                ['Perancangan Basis Data MySQL', 'Mahir'],
+                ['RESTful API & Sanctum', 'Mahir'],
+                ['Keamanan Aplikasi Web OWASP', 'Menengah'],
+                ['Docker & Linux Dasar', 'Dasar'],
+            ],
+            '220411100102' => [
+                ['Analisis Proses Bisnis (BPMN)', 'Mahir'],
+                ['SQL & Pemodelan Data', 'Mahir'],
+                ['Tata Kelola TI (COBIT)', 'Menengah'],
+                ['Visualisasi Data KPI', 'Menengah'],
+            ],
+            '220411100103' => [
+                ['Laravel & Arsitektur MVC', 'Mahir'],
+                ['Automated Testing PHPUnit', 'Mahir'],
+                ['AWS Cloud & Deployment', 'Menengah'],
+                ['PostgreSQL & Query Tuning', 'Menengah'],
+            ],
+            '230411100104' => [
+                ['UI/UX Research & Prototyping', 'Mahir'],
+                ['HTML5, CSS3 & Bootstrap 5', 'Mahir'],
+                ['Aksesibilitas Web WCAG', 'Menengah'],
+                ['JavaScript ES6 Fetch API', 'Menengah'],
+            ],
+            '230411100105' => [
+                ['Mikrokontroler ESP32 & C++', 'Mahir'],
+                ['Protokol IoT MQTT', 'Menengah'],
+                ['Jaringan Komputer Cisco', 'Menengah'],
+                ['Integrasi Backend API', 'Dasar'],
+            ],
+            '230411100106' => [
+                ['Manajemen Rantai Pasok', 'Mahir'],
+                ['Pengendalian Mutu Statistik', 'Mahir'],
+                ['Simulasi Sistem Industri', 'Menengah'],
+            ],
+            '240411100107' => [
+                ['Administrasi Server Linux', 'Menengah'],
+                ['Pengujian Keamanan Web', 'Menengah'],
+                ['Git & CI/CD Pipeline', 'Menengah'],
+            ],
+            '240411100108' => [
+                ['Perancangan ERD & Normalisasi', 'Mahir'],
+                ['Query SQL & Pelaporan', 'Menengah'],
+                ['Laravel Blade & Bootstrap', 'Dasar'],
+            ],
+        ];
+
+        foreach ($keahlians as $nim => $daftar) {
+            $mhs = $mahasiswas[$nim];
+            foreach ($daftar as [$nama, $tingkat]) {
+                Keahlian::updateOrCreate(
+                    ['mahasiswa_id' => $mhs->id, 'nama_keahlian' => $nama],
+                    ['tingkat' => $tingkat]
+                );
+            }
+        }
+
+        // Pengalaman & Pencapaian Mahasiswa
+        $pengalamans = [
+            [
+                'nim' => '220411100101',
+                'judul_posisi' => 'Asisten Praktikum Pemrograman Berbasis Web Lanjut',
+                'organisasi' => 'Laboratorium Rekayasa Perangkat Lunak — ITB',
+                'jenis' => 'Asisten',
+                'mulai' => '2025-09-01',
+                'selesai' => '2026-06-30',
+                'deskripsi' => 'Membimbing 60 praktikan pada materi Eloquent ORM, Form Request Validation, Sanctum API, dan praktik pengamanan aplikasi web.',
+            ],
+            [
+                'nim' => '220411100101',
+                'judul_posisi' => 'Backend Developer Intern (MSIB)',
+                'organisasi' => 'PT Pelabuhan Digital Nusantara Surabaya',
+                'jenis' => 'Magang',
+                'mulai' => '2026-02-01',
+                'selesai' => '2026-07-31',
+                'deskripsi' => 'Mengembangkan modul integrasi manifest kapal dan optimasi query eager loading pada sistem internal operasional.',
+            ],
+            [
+                'nim' => '220411100102',
+                'judul_posisi' => 'Sekretaris Umum',
+                'organisasi' => 'Himpunan Mahasiswa Sistem Informasi (HMSI) ITB',
+                'jenis' => 'Organisasi',
+                'mulai' => '2024-11-01',
+                'selesai' => '2025-11-30',
+                'deskripsi' => 'Mengelola tata persuratan, dokumentasi program kerja himpunan, serta koordinasi kegiatan seminar nasional prodi.',
+            ],
+            [
+                'nim' => '220411100103',
+                'judul_posisi' => 'Koordinator Riset Mahasiswa',
+                'organisasi' => 'Komunitas Pengembang Perangkat Lunak ITB',
+                'jenis' => 'Organisasi',
+                'mulai' => '2025-01-15',
+                'selesai' => null,
+                'deskripsi' => 'Menyelenggarakan sesi bedah kode rutin setiap dua pekan dan membina tim kompetisi GEMASTIK serta hackathon.',
+            ],
+            [
+                'nim' => '230411100104',
+                'judul_posisi' => 'Ketua Divisi Desain & Publikasi',
+                'organisasi' => 'ITB Tech Festival 2026',
+                'jenis' => 'Kepanitiaan',
+                'mulai' => '2026-03-01',
+                'selesai' => '2026-08-20',
+                'deskripsi' => 'Merancang identitas visual acara teknologi tahunan kampus yang dihadiri lebih dari 450 peserta lintas perguruan tinggi.',
+            ],
+            [
+                'nim' => '230411100105',
+                'judul_posisi' => 'Ketua Tim PKM Karsa Cipta',
+                'organisasi' => 'LPPM Institut Teknologi Bangkalan',
+                'jenis' => 'Penghargaan',
+                'mulai' => '2026-05-01',
+                'selesai' => '2026-10-30',
+                'deskripsi' => 'Memimpin tim lintas prodi merancang alat telemetri kualitas air tambak udang untuk mitra petambak di Kecamatan Klampis.',
+            ],
+            [
+                'nim' => '230411100106',
+                'judul_posisi' => 'Peserta Kerja Praktik Quality Assurance',
+                'organisasi' => 'PT Semen Nusantara Gresik',
+                'jenis' => 'Magang',
+                'mulai' => '2026-06-15',
+                'selesai' => '2026-08-28',
+                'deskripsi' => 'Melakukan pemetaan variasi mutu lini pengemasan dan menyusun usulan perbaikan standar inspeksi harian.',
+            ],
+        ];
+
+        foreach ($pengalamans as $item) {
+            $mhs = $mahasiswas[$item['nim']];
+            Pengalaman::updateOrCreate(
+                [
+                    'mahasiswa_id' => $mhs->id,
+                    'judul_posisi' => $item['judul_posisi'],
+                    'organisasi' => $item['organisasi'],
+                ],
+                [
+                    'jenis' => $item['jenis'],
+                    'tanggal_mulai' => $item['mulai'],
+                    'tanggal_selesai' => $item['selesai'],
+                    'deskripsi' => $item['deskripsi'],
+                ]
+            );
+        }
+
+        // Catatan Pembimbing Awal (Dosen A & B ke Mahasiswa bimbingan)
+        $catatanSeed = [
+            [
+                'nim' => '220411100101',
+                'kategori' => 'Apresiasi',
+                'isi' => 'Dokumentasi sertifikasi BNSP dan prestasi GEMASTIK sudah sangat kuat. Segera perbaiki unggahan sertifikat workshop OWASP yang tertunda agar seluruh portofolio akademik lengkap menjelang yudisium.',
+            ],
+            [
+                'nim' => '220411100103',
+                'kategori' => 'Rekomendasi',
+                'isi' => 'Direkomendasikan mendaftar program asisten riset hibah LPPM semester depan mengingat konsistensi kontribusi portofolio dan sertifikasi AWS.',
+            ],
+            [
+                'nim' => '220411100102',
+                'kategori' => 'Rekomendasi',
+                'isi' => 'Tambahkan satu studi kasus analisis sistem informasi beserta diagram BPMN pada menu Portofolio untuk memperkuat profil publik saat melamar magang industri.',
+            ],
+        ];
+
+        foreach ($catatanSeed as $item) {
+            $mhs = $mahasiswas[$item['nim']];
+            if ($mhs->dosen_id) {
+                CatatanPembimbing::updateOrCreate(
+                    [
+                        'mahasiswa_id' => $mhs->id,
+                        'dosen_id' => $mhs->dosen_id,
+                        'kategori_catatan' => $item['kategori'],
+                    ],
+                    ['isi_catatan' => $item['isi']]
+                );
+            }
+        }
+    }
+
+    /**
+     * [Tambahan di Luar Modul] Membuat file PDF contoh sertifikat valid secara murni (tanpa library eksternal)
+     * agar pratinjau dokumen pada seeder dapat langsung dibuka oleh Admin, Dosen, dan Pengunjung.
+     */
+    private function buatContohPdfSertifikat(
+        string $relativePath,
+        string $judul,
+        string $namaMahasiswa,
+        string $nim,
+        string $penyelenggara,
+        string $nomor,
+        string $tanggalTerbit
+    ): void {
+        if (Storage::disk('public')->exists($relativePath)) {
+            return;
+        }
+
+        $clean = static fn (string $text): string => str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', ' ', $text) ?? '');
+
+        $lines = [
+            '0.043 0.075 0.149 rg 0 500 595 95 re f',
+            '0.357 0.576 0.643 rg 0 494 595 6 re f',
+            '0.816 0.922 0.886 rg 40 60 515 410 re f',
+            '0.169 0.286 0.388 RG 2 w 40 60 515 410 re S',
+            'BT /F2 18 Tf 1 1 1 rg 50 555 Td (INSTITUT TEKNOLOGI BANGKALAN - LOKEDING) Tj ET',
+            'BT /F1 11 Tf 0.816 0.922 0.886 rg 50 530 Td (ARSIP DOKUMEN SERTIFIKAT MAHASISWA TERVERIFIKASI) Tj ET',
+            'BT /F2 15 Tf 0.043 0.075 0.149 rg 65 425 Td (DIBERIKAN KEPADA:) Tj ET',
+            'BT /F2 20 Tf 0.169 0.286 0.388 rg 65 392 Td ('.$clean($namaMahasiswa).') Tj ET',
+            'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 368 Td (NIM: '.$clean($nim).') Tj ET',
+            'BT /F2 13 Tf 0.043 0.075 0.149 rg 65 322 Td (ATAS PENCAPAIAN / PARTISIPASI:) Tj ET',
+            'BT /F2 14 Tf 0.169 0.286 0.388 rg 65 296 Td ('.$clean(substr($judul, 0, 62)).') Tj ET',
+            'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 256 Td (Penyelenggara: '.$clean(substr($penyelenggara, 0, 58)).') Tj ET',
+            'BT /F1 11 Tf 0.26 0.34 0.41 rg 65 228 Td (Nomor Sertifikat: '.$clean($nomor).') Tj ET',
+            'BT /F1 11 Tf 0.26 0.34 0.41 rg 65 206 Td (Tanggal Terbit  : '.$clean($tanggalTerbit).') Tj ET',
+            'BT /F1 9 Tf 0.26 0.34 0.41 rg 65 95 Td (Dokumen pratinjau resmi seeder LokEding - Institut Teknologi Bangkalan, Madura, Jawa Timur.) Tj ET',
+        ];
+
+        $stream = implode("\n", $lines);
+        $objects = [];
+        $objects[] = "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n";
+        $objects[] = "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n";
+        $objects[] = "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 595] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n";
+        $objects[] = "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n";
+        $objects[] = "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n";
+        $objects[] = "6 0 obj\n<< /Length ".strlen($stream)." >>\nstream\n{$stream}\nendstream\nendobj\n";
+
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0];
+        foreach ($objects as $obj) {
+            $offsets[] = strlen($pdf);
+            $pdf .= $obj;
+        }
+        $xrefPos = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        for ($i = 1; $i <= count($objects); $i++) {
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$i]);
+        }
+        $pdf .= "trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xrefPos}\n%%EOF";
+
+        Storage::disk('public')->put($relativePath, $pdf);
+    }
+}

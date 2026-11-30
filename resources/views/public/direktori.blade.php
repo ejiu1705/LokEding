@@ -1,0 +1,329 @@
+@extends('layouts.public')
+
+@section('title', 'Direktori Mahasiswa — LokEding Institut Teknologi Bangkalan')
+
+@section('content')
+<section class="lok-blueprint-surface py-4">
+    <div class="container py-2">
+        <div class="row align-items-end g-3">
+            <div class="col-lg-8">
+                <span class="lok-reg-tag mb-2">DIREKTORI PUBLIK ITB</span>
+                <h1 class="h2 fw-bold text-white mb-1">Direktori &amp; Pencarian Mahasiswa ITB</h1>
+                <p class="small mb-0" style="color: rgba(208, 235, 226, 0.84);">
+                    Filter mahasiswa Institut Teknologi Bangkalan berdasarkan nama, NIM, program studi, atau keahlian. Pencarian mendukung pembaruan dinamis via REST API <code>/api/v1/mahasiswa</code>.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <span class="font-mono-tabular small" id="dirResultMeta" style="color: var(--itb-mint);">
+                    Menampilkan {{ $mahasiswas->total() }} mahasiswa terdaftar
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    {{-- Panel Filter & Pencarian Interaktif --}}
+    <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
+        <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="dirCari" class="form-label small mb-1">Nama / NIM / Headline</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
+                    <input id="dirCari" type="text" name="cari" value="{{ $cari }}"
+                           placeholder="Ketik nama, NIM, atau topik..." class="form-control border-start-0">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label for="dirProdi" class="form-label small mb-1">Program Studi</label>
+                <select id="dirProdi" name="prodi" class="form-select form-select-sm">
+                    <option value="">Semua Program Studi</option>
+                    @foreach ($programStudis as $p)
+                        <option value="{{ $p->id }}" @selected((string) $prodi === (string) $p->id)>
+                            [{{ $p->kode_prodi }}] {{ $p->nama }} ({{ $p->mahasiswas_count }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="dirKeahlian" class="form-label small mb-1">Keahlian</label>
+                <input id="dirKeahlian" type="text" name="keahlian" value="{{ $keahlian }}"
+                       placeholder="Mis. Laravel, SQL, ESP32" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+                <label for="dirUrut" class="form-label small mb-1">Urutkan</label>
+                <select id="dirUrut" name="urut" class="form-select form-select-sm">
+                    <option value="sertifikat" @selected($urut === 'sertifikat')>Sertifikat Terbanyak</option>
+                    <option value="angkatan" @selected($urut === 'angkatan')>Angkatan Terbaru</option>
+                    <option value="terbaru" @selected($urut === 'terbaru')>Terakhir Diperbarui</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2">
+                <div class="d-flex flex-wrap gap-1 align-items-center">
+                    <span class="small text-secondary me-1">Cepat:</span>
+                    @foreach ($keahlianPopuler->take(6) as $sk)
+                        <button type="button" class="lok-filter-pill py-1 px-2 dir-skill-chip {{ $keahlian === $sk->nama_keahlian ? 'active' : '' }}"
+                                style="font-size: 0.74rem;" data-skill="{{ $sk->nama_keahlian }}">
+                            {{ $sk->nama_keahlian }}
+                        </button>
+                    @endforeach
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('direktori.index') }}" id="dirResetBtn" class="btn btn-outline-slate btn-sm">Reset</a>
+                    <button type="submit" class="btn btn-primary btn-sm px-3">Terapkan</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {{-- Error State untuk Fetch API --}}
+    <div id="dirErrorState" class="alert alert-danger d-none align-items-center justify-content-between" role="alert">
+        <div class="small fw-semibold">
+            <i class="bi bi-exclamation-octagon me-1"></i>
+            <span id="dirErrorText">Gagal memuat data direktori dari API.</span>
+        </div>
+        <button type="button" id="dirRetryBtn" class="btn btn-outline-danger btn-sm">Coba Lagi</button>
+    </div>
+
+    {{-- Loading State Skeleton Shimmer --}}
+    <div id="dirSkeleton" class="row g-3 d-none">
+        @for ($i = 0; $i < 6; $i++)
+            <div class="col-md-6 col-lg-4">
+                <div class="lok-card p-4">
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="lok-skeleton rounded-circle" style="width: 48px; height: 48px;"></div>
+                        <div class="flex-grow-1">
+                            <div class="lok-skeleton mb-2" style="height: 16px; width: 70%;"></div>
+                            <div class="lok-skeleton" style="height: 12px; width: 45%;"></div>
+                        </div>
+                    </div>
+                    <div class="lok-skeleton mb-2" style="height: 12px; width: 100%;"></div>
+                    <div class="lok-skeleton mb-3" style="height: 12px; width: 82%;"></div>
+                    <div class="d-flex gap-2">
+                        <div class="lok-skeleton" style="height: 22px; width: 70px;"></div>
+                        <div class="lok-skeleton" style="height: 22px; width: 64px;"></div>
+                    </div>
+                </div>
+            </div>
+        @endfor
+    </div>
+
+    {{-- Hasil Direktori (Server-rendered awal + dapat diperbarui live via Fetch API + esc()) --}}
+    <div id="dirGridContainer">
+        @if ($mahasiswas->isEmpty())
+            <x-empty-state icon="bi-search"
+                           title="Mahasiswa tidak ditemukan"
+                           description="Tidak ada profil mahasiswa ITB yang cocok dengan kriteria pencarian saat ini. Coba kata kunci atau program studi lain."
+                           :actionUrl="route('direktori.index')"
+                           actionLabel="Tampilkan Semua Mahasiswa" />
+        @else
+            <div class="row g-3">
+                @foreach ($mahasiswas as $idx => $mhs)
+                    <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 55 }}">
+                        <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                            <div class="d-flex align-items-start gap-3 mb-3">
+                                <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">
+                                    @if ($mhs->fotoUrl())
+                                        <img src="{{ $mhs->fotoUrl() }}" alt="{{ $mhs->user->name }}">
+                                    @else
+                                        {{ $mhs->inisial() }}
+                                    @endif
+                                </div>
+                                <div class="min-w-0">
+                                    <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
+                                        <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="text-decoration-none" style="color: inherit;">
+                                            {{ $mhs->user->name }}
+                                        </a>
+                                    </h2>
+                                    <div class="font-mono-tabular small text-secondary" style="font-size: 0.76rem;">
+                                        {{ $mhs->nim }} · {{ $mhs->programStudi->kode_prodi }} · {{ $mhs->angkatan }}
+                                    </div>
+                                    <div class="small text-secondary mt-1">
+                                        {{ \Illuminate\Support\Str::limit($mhs->headline ?: $mhs->programStudi->nama, 72) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                @foreach ($mhs->keahlians->take(3) as $skill)
+                                    <span class="lok-badge-tech">{{ $skill->nama_keahlian }}</span>
+                                @endforeach
+                                @if ($mhs->keahlians_count > 3)
+                                    <span class="lok-badge-tech">+{{ $mhs->keahlians_count - 3 }}</span>
+                                @endif
+                            </div>
+
+                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                <div class="d-flex gap-3 font-mono-tabular small">
+                                    <span style="color: var(--status-approved);" title="Sertifikat Terverifikasi">
+                                        <i class="bi bi-patch-check-fill me-1"></i>{{ $mhs->sertifikat_disetujui_count }}
+                                    </span>
+                                    <span style="color: var(--itb-slate);" title="Portofolio">
+                                        <i class="bi bi-kanban me-1"></i>{{ $mhs->portofolios_count }}
+                                    </span>
+                                </div>
+                                <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="btn btn-mint btn-sm">
+                                    Buka Profil <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="mt-4 d-flex justify-content-center" id="dirServerPagination">
+                {{ $mahasiswas->links() }}
+            </div>
+        @endif
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Modul IV & VI: Konsumsi REST API /api/v1/mahasiswa dengan fetch() + async/await + esc() anti-XSS
+    const form = document.getElementById('dirFilterForm');
+    const cariInput = document.getElementById('dirCari');
+    const prodiSelect = document.getElementById('dirProdi');
+    const keahlianInput = document.getElementById('dirKeahlian');
+    const urutSelect = document.getElementById('dirUrut');
+    const container = document.getElementById('dirGridContainer');
+    const skeleton = document.getElementById('dirSkeleton');
+    const errorBox = document.getElementById('dirErrorState');
+    const errorText = document.getElementById('dirErrorText');
+    const retryBtn = document.getElementById('dirRetryBtn');
+    const metaEl = document.getElementById('dirResultMeta');
+
+    let timer = null;
+    const esc = (v) => window.LokEding.esc(v);
+
+    async function fetchDirektori(page = 1) {
+        const params = new URLSearchParams();
+        if (cariInput.value.trim()) params.set('cari', cariInput.value.trim());
+        if (prodiSelect.value) params.set('prodi', prodiSelect.value);
+        if (keahlianInput.value.trim()) params.set('keahlian', keahlianInput.value.trim());
+        if (urutSelect.value) params.set('urut', urutSelect.value);
+        if (page > 1) params.set('page', String(page));
+
+        errorBox.classList.add('d-none');
+        errorBox.classList.remove('d-flex');
+        skeleton.classList.remove('d-none');
+        container.classList.add('d-none');
+
+        try {
+            const res = await fetch(`/api/v1/mahasiswa?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' },
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            renderHasil(json);
+            const urlBar = params.toString() ? `/direktori?${params.toString()}` : '/direktori';
+            window.history.replaceState({}, '', urlBar);
+        } catch (err) {
+            errorText.textContent = `Gagal memuat direktori melalui API (${err.message}).`;
+            errorBox.classList.remove('d-none');
+            errorBox.classList.add('d-flex');
+        } finally {
+            skeleton.classList.add('d-none');
+            container.classList.remove('d-none');
+        }
+    }
+
+    function renderHasil(json) {
+        const items = json.data || [];
+        const meta = json.meta || { total: items.length, current_page: 1, last_page: 1 };
+        metaEl.textContent = `Menampilkan ${meta.total} mahasiswa terdaftar (via API v1)`;
+
+        if (items.length === 0) {
+            container.innerHTML = `
+                <div class="lok-card p-5 text-center">
+                    <i class="bi bi-search fs-2 d-block mb-2" style="color: var(--itb-cerulean);"></i>
+                    <h3 class="h6 fw-bold mb-1">Mahasiswa tidak ditemukan</h3>
+                    <p class="small text-secondary mb-3">Tidak ada profil mahasiswa ITB yang sesuai dengan filter Anda.</p>
+                    <a href="/direktori" class="btn btn-primary btn-sm">Reset Pencarian</a>
+                </div>`;
+            return;
+        }
+
+        const cards = items.map((mhs) => {
+            const avatar = mhs.foto_url
+                ? `<img src="${esc(mhs.foto_url)}" alt="${esc(mhs.nama)}">`
+                : esc(mhs.inisial || 'IT');
+            const skills = (mhs.keahlian || []).slice(0, 3)
+                .map((k) => `<span class="lok-badge-tech">${esc(k.nama_keahlian)}</span>`)
+                .join('');
+            const prodiKode = mhs.program_studi ? esc(mhs.program_studi.kode_prodi) : '-';
+            const prodiNama = mhs.program_studi ? esc(mhs.program_studi.nama) : '';
+            const headline = mhs.headline ? esc(mhs.headline) : prodiNama;
+
+            return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">${avatar}</div>
+                            <div class="min-w-0">
+                                <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
+                                    <a href="${esc(mhs.profil_url)}" class="text-decoration-none" style="color: inherit;">${esc(mhs.nama)}</a>
+                                </h2>
+                                <div class="font-mono-tabular small text-secondary" style="font-size: 0.76rem;">
+                                    ${esc(mhs.nim)} · ${prodiKode} · ${esc(mhs.angkatan)}
+                                </div>
+                                <div class="small text-secondary mt-1">${headline}</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mb-3">${skills}</div>
+                        <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                            <div class="d-flex gap-3 font-mono-tabular small">
+                                <span style="color: var(--status-approved);"><i class="bi bi-patch-check-fill me-1"></i>${esc(mhs.jumlah_sertifikat_disetujui ?? 0)}</span>
+                                <span style="color: var(--itb-slate);"><i class="bi bi-kanban me-1"></i>${esc(mhs.jumlah_portofolio ?? 0)}</span>
+                            </div>
+                            <a href="${esc(mhs.profil_url)}" class="btn btn-mint btn-sm">Buka Profil <i class="bi bi-arrow-right ms-1"></i></a>
+                        </div>
+                    </div>
+                </div>`;
+        }).join('');
+
+        let pagHtml = '';
+        if (meta.last_page > 1) {
+            const pages = [];
+            for (let p = 1; p <= meta.last_page; p++) {
+                pages.push(`<li class="page-item ${p === meta.current_page ? 'active' : ''}">
+                    <button type="button" class="page-link dir-page-btn" data-page="${p}">${p}</button>
+                </li>`);
+            }
+            pagHtml = `<nav class="mt-4 d-flex justify-content-center"><ul class="pagination pagination-sm">${pages.join('')}</ul></nav>`;
+        }
+
+        container.innerHTML = `<div class="row g-3">${cards}</div>${pagHtml}`;
+        container.querySelectorAll('.dir-page-btn').forEach((btn) => {
+            btn.addEventListener('click', () => fetchDirektori(Number(btn.dataset.page)));
+        });
+    }
+
+    const debouncedFetch = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fetchDirektori(1), 280);
+    };
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        fetchDirektori(1);
+    });
+    cariInput.addEventListener('input', debouncedFetch);
+    keahlianInput.addEventListener('input', debouncedFetch);
+    prodiSelect.addEventListener('change', () => fetchDirektori(1));
+    urutSelect.addEventListener('change', () => fetchDirektori(1));
+    retryBtn.addEventListener('click', () => fetchDirektori(1));
+
+    document.querySelectorAll('.dir-skill-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            keahlianInput.value = chip.dataset.skill || '';
+            document.querySelectorAll('.dir-skill-chip').forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+            fetchDirektori(1);
+        });
+    });
+});
+</script>
+@endpush

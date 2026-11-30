@@ -1,107 +1,108 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
-@section('title', 'Registrasi Akun — WhoI.Buzz')
+@section('title', 'Registrasi Mahasiswa — LokEding ITB')
 
 @section('content')
-    <div class="max-w-2xl mx-auto honey-card-strong rounded-[28px] p-7 sm:p-9">
-        <div class="flex items-center justify-between gap-4 pb-5 border-b border-[#4C2500]/15">
-            <div class="flex items-center gap-3.5">
-                <div class="rounded-2xl bg-[#FDF6DC] p-2 border border-[#F2AA00]">
-                    <img src="{{ asset('images/whoibuzz-logo.png') }}" alt="WHOI.BUZZ" class="h-11 w-auto object-contain">
-                </div>
-                <div>
-                    <span class="text-[10px] font-extrabold font-semibold tracking-normal text-[#CD7000]">Pendaftaran Akun</span>
-                    <h1 class="text-xl font-extrabold text-[#4C2500]">Daftar Akun WhoI.Buzz</h1>
-                </div>
-            </div>
-            <a href="{{ route('login') }}" class="text-xs font-bold text-[#CD7000] hover:underline">Sudah punya akun? Masuk</a>
+<div class="lok-card p-4 p-md-5 shadow-sm" data-reveal>
+    <div class="mb-4">
+        <span class="lok-reg-tag-light mb-2">
+            <i class="bi bi-person-badge"></i>
+            <span>AKTIVASI AKUN MAHASISWA</span>
+        </span>
+        <h1 class="h4 fw-bold mb-1" style="color: var(--itb-midnight);">Registrasi Mahasiswa ITB</h1>
+        <p class="small text-secondary mb-0">
+            Daftarkan NIM dan program studi Anda untuk mulai mengelola sertifikat serta profil portofolio publik.
+        </p>
+    </div>
+
+    <form method="POST" action="{{ route('register') }}" data-submit-loading>
+        @csrf
+
+        <div class="mb-3">
+            <label for="name" class="form-label">Nama Lengkap</label>
+            <input id="name" type="text" name="name" value="{{ old('name') }}" required
+                   placeholder="Contoh: Fajar Ramadhan"
+                   class="form-control @error('name') is-invalid @enderror">
+            @error('name')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
 
-        <form method="POST" action="{{ route('register.post') }}" class="mt-6 space-y-4">
-            @csrf
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-[#4C2500] mb-1">Nama Lengkap</label>
-                    <input type="text" name="name" value="{{ old('name') }}" required
-                           placeholder="Nama sesuai KTM atau instansi"
-                           class="w-full rounded-xl bg-[#FDF6DC] border @error('name') border-red-600 @else border-[#4C2500]/25 @enderror px-3.5 py-2.5 text-sm text-[#4C2500]">
-                    @error('name') <p class="mt-1 text-xs text-red-700 font-semibold">{{ $message }}</p> @enderror
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-[#4C2500] mb-1">Alamat Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
-                           placeholder="nama@campus.ac.id"
-                           class="w-full rounded-xl bg-[#FDF6DC] border @error('email') border-red-600 @else border-[#4C2500]/25 @enderror px-3.5 py-2.5 text-sm text-[#4C2500]">
-                    @error('email') <p class="mt-1 text-xs text-red-700 font-semibold">{{ $message }}</p> @enderror
-                </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-7">
+                <label for="nim" class="form-label">Nomor Induk Mahasiswa (NIM)</label>
+                <input id="nim" type="text" name="nim" value="{{ old('nim') }}" required
+                       placeholder="240411100199"
+                       class="form-control font-mono-tabular @error('nim') is-invalid @enderror">
+                @error('nim')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-
-            <div>
-                <label class="block text-xs font-bold text-[#4C2500] mb-1">Jenis Akun</label>
-                <select name="role" id="register-role-select" required
-                        class="w-full rounded-xl bg-[#FDF6DC] border border-[#4C2500]/25 px-3.5 py-2.5 text-sm font-bold text-[#4C2500]">
-                    <option value="mahasiswa" @selected(old('role', 'mahasiswa') === 'mahasiswa')>Mahasiswa — Portofolio, Pengajuan Sertifikat &amp; SKPI</option>
-                    <option value="mitra" @selected(old('role') === 'mitra')>Mitra Karier / HRD — Direktori Talenta &amp; Verifikasi Kredensial</option>
-                </select>
-                <p class="mt-1 text-[11px] text-[#4C2500]/80">Akun <strong>Admin</strong> dan <strong>Dosen PA</strong> didaftarkan langsung oleh pengelola kemahasiswaan.</p>
+            <div class="col-md-5">
+                <label for="angkatan" class="form-label">Angkatan</label>
+                <input id="angkatan" type="number" name="angkatan" value="{{ old('angkatan', date('Y')) }}"
+                       min="2018" max="{{ date('Y') + 1 }}" required
+                       class="form-control font-mono-tabular @error('angkatan') is-invalid @enderror">
+                @error('angkatan')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
+        </div>
 
-            <div id="mahasiswa-fields" class="rounded-2xl bg-[#FDF6DC]/90 border border-[#CD7000]/30 p-4 space-y-3">
-                <p class="text-xs font-extrabold text-[#CD7000]">Informasi Akademik Mahasiswa</p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-[#4C2500] mb-1">NIM</label>
-                        <input type="text" name="nim" value="{{ old('nim') }}" placeholder="240411100001"
-                               class="w-full rounded-xl bg-white border @error('nim') border-red-600 @else border-[#4C2500]/20 @enderror px-3 py-2 text-xs font-mono">
-                        @error('nim') <p class="mt-1 text-[11px] text-red-700 font-semibold">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#4C2500] mb-1">Program Studi</label>
-                        <input type="text" name="prodi_name" value="{{ old('prodi_name', 'Sistem Informasi') }}"
-                               class="w-full rounded-xl bg-white border @error('prodi_name') border-red-600 @else border-[#4C2500]/20 @enderror px-3 py-2 text-xs">
-                        @error('prodi_name') <p class="mt-1 text-[11px] text-red-700 font-semibold">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#4C2500] mb-1">Semester</label>
-                        <input type="number" name="semester" value="{{ old('semester', 3) }}" min="1" max="14"
-                               class="w-full rounded-xl bg-white border border-[#4C2500]/20 px-3 py-2 text-xs">
-                    </div>
-                </div>
+        <div class="mb-3">
+            <label for="program_studi_id" class="form-label">Program Studi</label>
+            <select id="program_studi_id" name="program_studi_id" required
+                    class="form-select @error('program_studi_id') is-invalid @enderror">
+                <option value="">-- Pilih Program Studi ITB --</option>
+                @foreach ($programStudis as $prodi)
+                    <option value="{{ $prodi->id }}" @selected(old('program_studi_id') == $prodi->id)>
+                        [{{ $prodi->kode_prodi }}] {{ $prodi->nama }}
+                    </option>
+                @endforeach
+            </select>
+            @error('program_studi_id')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email Kampus</label>
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                   placeholder="nama.mahasiswa@student.itb-bangkalan.ac.id"
+                   class="form-control @error('email') is-invalid @enderror">
+            @error('email')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label for="password" class="form-label">Kata Sandi</label>
+                <input id="password" type="password" name="password" required autocomplete="new-password"
+                       placeholder="Minimal 8 karakter"
+                       class="form-control @error('password') is-invalid @enderror">
+                @error('password')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-bold text-[#4C2500] mb-1">Kata Sandi (Minimal 8 Karakter)</label>
-                    <input type="password" name="password" required
-                           class="w-full rounded-xl bg-[#FDF6DC] border @error('password') border-red-600 @else border-[#4C2500]/25 @enderror px-3.5 py-2.5 text-sm">
-                    @error('password') <p class="mt-1 text-xs text-red-700 font-semibold">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-[#4C2500] mb-1">Konfirmasi Kata Sandi</label>
-                    <input type="password" name="password_confirmation" required
-                           class="w-full rounded-xl bg-[#FDF6DC] border border-[#4C2500]/25 px-3.5 py-2.5 text-sm">
-                </div>
+            <div class="col-md-6">
+                <label for="password_confirmation" class="form-label">Konfirmasi Sandi</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                       placeholder="Ulangi kata sandi"
+                       class="form-control">
             </div>
+        </div>
 
-            <button type="submit"
-                    class="w-full rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F2AA00] hover:text-[#FDF6DC] py-3 text-sm font-extrabold transition cursor-pointer shadow-md">
-                Daftar &amp; Masuk ke Dashboard
-            </button>
-        </form>
+        <button type="submit" class="btn btn-primary w-100 py-2" data-loading-text="Mendaftarkan akun...">
+            <i class="bi bi-check2-circle me-1"></i>Buat Akun Mahasiswa ITB
+        </button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top small text-secondary">
+        Sudah memiliki akun LokEding?
+        <a href="{{ route('login') }}" class="fw-semibold text-decoration-none" style="color: var(--itb-slate);">
+            Masuk di sini
+        </a>
     </div>
+</div>
 @endsection
-
-@push('scripts')
-<script>
-    (function () {
-        const sel = document.getElementById('register-role-select');
-        const box = document.getElementById('mahasiswa-fields');
-        if (!sel || !box) return;
-        const sync = () => box.classList.toggle('hidden', sel.value !== 'mahasiswa');
-        sel.addEventListener('change', sync);
-        sync();
-    })();
-</script>
-@endpush

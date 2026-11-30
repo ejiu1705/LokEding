@@ -2,11 +2,19 @@
 
 namespace App\Providers;
 
-use App\Models\Activity;
-use App\Models\SkpiCategory;
+use App\Models\Kategori;
+use App\Models\Keahlian;
+use App\Models\Mahasiswa;
+use App\Models\Pengalaman;
+use App\Models\Portofolio;
+use App\Models\Sertifikat;
 use App\Models\User;
-use App\Policies\ActivityPolicy;
-use App\Policies\SkpiCategoryPolicy;
+use App\Policies\KategoriPolicy;
+use App\Policies\KeahlianPolicy;
+use App\Policies\MahasiswaPolicy;
+use App\Policies\PengalamanPolicy;
+use App\Policies\PortofolioPolicy;
+use App\Policies\SertifikatPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -29,25 +37,30 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        Paginator::defaultView('vendor.pagination.whoibuzz');
+        // Modul III: Gunakan gaya paginasi Bootstrap 5
+        Paginator::useBootstrapFive();
 
-        // Strict Eloquent Protection (Anti N+1 Lazy Loading & Anti Mass Assignment)
+        // Modul II & III & VI: Proteksi N+1 Lazy Loading & Anti-Mass Assignment ketat
         Model::preventLazyLoading(! app()->isProduction());
         Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
 
-        // Policies (Modul 6: Anti-IDOR / BOLA)
-        Gate::policy(Activity::class, ActivityPolicy::class);
-        Gate::policy(SkpiCategory::class, SkpiCategoryPolicy::class);
+        // Modul VI: Pendaftaran Policy Anti-IDOR / BOLA
+        Gate::policy(Sertifikat::class, SertifikatPolicy::class);
+        Gate::policy(Portofolio::class, PortofolioPolicy::class);
+        Gate::policy(Keahlian::class, KeahlianPolicy::class);
+        Gate::policy(Pengalaman::class, PengalamanPolicy::class);
+        Gate::policy(Mahasiswa::class, MahasiswaPolicy::class);
+        Gate::policy(Kategori::class, KategoriPolicy::class);
 
-        // Gates (Modul 6: Anti-BFLA)
-        Gate::define('kelola-pengguna', fn (User $user) => $user->hasRole('admin'));
-        Gate::define('lihat-progres', fn (User $user) => $user->hasAnyRole(['admin', 'dosen']));
-        Gate::define('kelola-kurikulum-skpi', fn (User $user) => $user->hasAnyRole(['admin', 'dosen']));
-        Gate::define('validasi-kegiatan', fn (User $user) => $user->hasAnyRole(['admin', 'dosen']));
+        // Modul VI: Gate Anti-BFLA
+        Gate::define('verifikasi-sertifikat', fn (User $user): bool => $user->hasRole('admin'));
+        Gate::define('kelola-kategori', fn (User $user): bool => $user->hasRole('admin'));
+        Gate::define('kelola-prodi', fn (User $user): bool => $user->hasRole('admin'));
+        Gate::define('kelola-pengguna', fn (User $user): bool => $user->hasRole('admin'));
+        Gate::define('lihat-bimbingan', fn (User $user): bool => $user->hasAnyRole(['dosen', 'admin']));
 
-        // Adaptive Rate Limiting (Anti-Brute Force & Anti-Scraping)
-        RateLimiter::for('verify-public', fn (Request $request) => Limit::perMinute(45)->by($request->ip()));
-        RateLimiter::for('certificate-upload', fn (Request $request) => Limit::perMinute(15)->by($request->user()?->id ?: $request->ip()));
-        RateLimiter::for('login-attempt', fn (Request $request) => Limit::perMinute(12)->by($request->ip()));
+        // Modul V & VI: Pembatasan percobaan login & endpoint API publik
+        RateLimiter::for('login-attempt', fn (Request $request) => Limit::perMinute(10)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
+        RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
     }
 }

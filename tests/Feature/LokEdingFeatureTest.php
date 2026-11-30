@@ -1,0 +1,270 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kategori;
+use App\Models\Mahasiswa;
+use App\Models\ProgramStudi;
+use App\Models\Sertifikat;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class LokEdingFeatureTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    public function test_halaman_publik_dan_profil_hanya_menampilkan_sertifikat_disetujui(): void
+    {
+        $this->get(route('home'))->assertOk()->assertSee('Direktori Sertifikat Terverifikasi');
+        $this->get(route('direktori.index'))->assertOk()->assertSee('Dimas Pratama Putra');
+        $this->get(route('api.explorer'))->assertOk()->assertSee('/api/v1/mahasiswa');
+
+        $dimas = Mahasiswa::where('nim', '220411100101')->firstOrFail();
+
+        $res = $this->get(route('profil.publik.nim', $dimas->nim));
+        $res->assertOk();
+        // Sertifikat disetujui HARUS tampil
+        $res->assertSee('Junior Web Developer');
+        // Sertifikat menunggu & ditolak TIDAK BOLEH tampil di halaman publik
+        $res->assertDontSee('Penyelesaian Magang MSIB');
+        $res->assertDontSee('Workshop Keamanan Aplikasi Web OWASP Top 10');
+
+        // Akses via slug juga berhasil
+        $this->get(route('profil.publik.slug', $dimas->slug))->assertOk()->assertSee($dimas->nim);
+    }
+
+    public function test_registrasi_mahasiswa_baru_dan_login_berbasis_peran(): void
+    {
+        $prodi = ProgramStudi::firstOrFail();
+
+        $response = $this->post(route('register'), [
+            'name' => 'Farhan Maulana',
+            'email' => 'farhan.maulana@student.itb-bangkalan.ac.id',
+            'nim' => '250411100999',
+            'program_studi_id' => $prodi->id,
+            'angkatan' => 2025,
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $response->assertRedirect(route('mahasiswa.dashboard'));
+        $this->assertDatabaseHas('mahasiswas', ['nim' => '250411100999']);
+
+        $this->post(route('logout'))->assertRedirect(route('home'));
+
+        // Login sebagai Admin diarahkan ke admin.dashboard
+        $this->post(route('login'), [
+            'email' => 'admin@itb-bangkalan.ac.id',
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_crud_mahasiswa_sertifikat_portofolio_keahlian_pengalaman(): void
+    {
+        Storage::fake('public');
+
+        $mhsUser = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $kategori = Kategori::firstOrFail();
+
+        $this->actingAs($mhsUser)->get(route('mahasiswa.dashboard'))->assertOk();
+        $this->actingAs($mhsUser)->get(route('mahasiswa.profil.edit'))->assertOk();
+
+        // Unggah sertifikat PDF valid
+        $pdf = UploadedFile::fake()->create('sertifikat-baru.pdf', 250, 'application/pdf');
+        $this->actingAs($mhsUser)->post(route('mahasiswa.sertifikat.store'), [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Juara 1 Kompetisi Web Nasional ITB',
+            'penyelenggara' => 'Institut Teknologi Bangkalan',
+            'nomor_sertifikat' => 'ITB-TEST-2026-9999',
+            'tanggal_terbit' => '2026-10-01',
+            'file_sertifikat' => $pdf,
+            'tautan_kredensial' => 'https://kredensial.itb-bangkalan.ac.id/9999',
+        ])->assertRedirect(route('mahasiswa.sertifikat.index'));
+
+        $sertifikat = Sertifikat::where('nomor_sertifikat', 'ITB-TEST-2026-9999')->firstOrFail();
+        $this->assertSame(Sertifikat::STATUS_MENUNGGU, $sertifikat->status_verifikasi);
+        Storage::disk('public')->assertExists($sertifikat->file_path);
+
+        // Tambah portofolio
+        $this->actingAs($mhsUser)->post(route('mahasiswa.portofolio.store'), [
+            'judul' => 'Portal Beasiswa ITB',
+            'deskripsi' => 'Aplikasi seleksi berkas beasiswa mahasiswa Institut Teknologi Bangkalan.',
+            'teknologi' => 'Laravel 13, MySQL, Bootstrap 5',
+            'tautan_demo' => 'https://beasiswa.itb-bangkalan.ac.id',
+            'tautan_repo' => 'https://github.com/dimaspratama-itb/beasiswa-itb',
+            'tahun' => 2026,
+        ])->assertRedirect(route('mahasiswa.portofolio.index'));
+
+        // Tambah keahlian & pengalaman
+        $this->actingAs($mhsUser)->post(route('mahasiswa.keahlian.store'), [
+            'nama_keahlian' => 'PostgreSQL Supabase',
+            'tingkat' => 'Menengah',
+        ])->assertRedirect(route('mahasiswa.keahlian.index'));
+
+        $this->actingAs($mhsUser)->post(route('mahasiswa.pengalaman.store'), [
+            'judul_posisi' => 'Ketua Divisi Teknologi',
+            'organisasi' => 'BEM Institut Teknologi Bangkalan',
+            'jenis' => 'Organisasi',
+            'tanggal_mulai' => '2026-01-10',
+            'deskripsi' => 'Mengelola portal informasi kemahasiswaan kampus.',
+        ])->assertRedirect(route('mahasiswa.pengalaman.index'));
+    }
+
+    public function test_admin_verifikasi_sertifikat_dan_dosen_memberi_catatan_bimbingan(): void
+    {
+        $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
+        $dimas = Mahasiswa::where('nim', '220411100101')->firstOrFail();
+        $sertifikatMenunggu = Sertifikat::menunggu()->where('mahasiswa_id', $dimas->id)->firstOrFail();
+
+        // Admin membuka dashboard & verifikasi
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.verifikasi.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.verifikasi.show', $sertifikatMenunggu))->assertOk();
+
+        $this->actingAs($admin)->post(route('admin.verifikasi.proses', $sertifikatMenunggu), [
+            'status' => 'disetujui',
+            'catatan' => 'Valid sesuai surat keterangan MSIB.',
+        ])->assertRedirect(route('admin.verifikasi.index', ['status' => 'menunggu']));
+
+        $this->assertDatabaseHas('sertifikats', [
+            'id' => $sertifikatMenunggu->id,
+            'status_verifikasi' => 'disetujui',
+        ]);
+        $this->assertDatabaseHas('verifikasis', [
+            'sertifikat_id' => $sertifikatMenunggu->id,
+            'admin_id' => $admin->id,
+            'status' => 'disetujui',
+        ]);
+
+        // Sekarang tampil di halaman publik Dimas!
+        $this->get(route('profil.publik.nim', $dimas->nim))
+            ->assertOk()
+            ->assertSee($sertifikatMenunggu->judul);
+
+        // Dosen A meninjau mahasiswa bimbingannya (Dimas) & mengirim catatan
+        $this->actingAs($dosenA)->get(route('dosen.dashboard'))->assertOk();
+        $this->actingAs($dosenA)->get(route('dosen.bimbingan.show', $dimas))->assertOk();
+        $this->actingAs($dosenA)->post(route('dosen.bimbingan.catatan.store', $dimas), [
+            'kategori_catatan' => 'Rekomendasi',
+            'isi_catatan' => 'Pertahankan kualitas dokumentasi proyek untuk sidang akhir semester depan.',
+        ])->assertRedirect(route('dosen.bimbingan.show', $dimas));
+
+        $this->assertDatabaseHas('catatan_pembimbings', [
+            'mahasiswa_id' => $dimas->id,
+            'kategori_catatan' => 'Rekomendasi',
+        ]);
+    }
+
+    public function test_restful_api_v1_publik_dan_sanctum_terproteksi(): void
+    {
+        // Endpoint publik
+        $this->getJson('/api/v1/program-studi')->assertOk()->assertJsonStructure(['data']);
+        $this->getJson('/api/v1/mahasiswa?cari=Dimas')->assertOk()->assertJsonFragment(['nim' => '220411100101']);
+        $this->getJson('/api/v1/mahasiswa/220411100101')->assertOk()->assertJsonPath('data.nim', '220411100101');
+
+        // Endpoint terproteksi tanpa token -> 401
+        $this->getJson('/api/v1/me')->assertUnauthorized();
+        $this->getJson('/api/v1/sertifikat')->assertUnauthorized();
+
+        // Login API -> peroleh Sanctum Bearer Token
+        $login = $this->postJson('/api/v1/login', [
+            'email' => 'dimas.pratama@student.itb-bangkalan.ac.id',
+            'password' => 'password',
+            'device_name' => 'phpunit',
+        ]);
+        $login->assertOk()->assertJsonStructure(['token', 'user']);
+        $token = $login->json('token');
+
+        $headers = ['Authorization' => "Bearer {$token}"];
+        $this->withHeaders($headers)->getJson('/api/v1/me')->assertOk();
+        $this->withHeaders($headers)->getJson('/api/v1/sertifikat')->assertOk();
+
+        // CRUD via API
+        $kategori = Kategori::firstOrFail();
+        $created = $this->withHeaders($headers)->postJson('/api/v1/sertifikat', [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Sertifikat Via API Sanctum',
+            'penyelenggara' => 'ITB Bangkalan',
+            'nomor_sertifikat' => 'API-ITB-2026-0001',
+            'tanggal_terbit' => '2026-10-15',
+        ]);
+        $created->assertCreated()->assertJsonPath('data.status_verifikasi', 'menunggu');
+
+        $certId = $created->json('data.id');
+        $this->withHeaders($headers)->putJson("/api/v1/sertifikat/{$certId}", [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Sertifikat Via API Diperbarui',
+            'penyelenggara' => 'ITB Bangkalan',
+            'nomor_sertifikat' => 'API-ITB-2026-0001',
+            'tanggal_terbit' => '2026-10-15',
+        ])->assertOk()->assertJsonPath('data.judul', 'Sertifikat Via API Diperbarui');
+
+        $this->withHeaders($headers)->deleteJson("/api/v1/sertifikat/{$certId}")->assertNoContent();
+        $this->withHeaders($headers)->postJson('/api/v1/logout')->assertOk();
+    }
+
+    public function test_seluruh_halaman_blade_admin_dosen_dan_mahasiswa_render_200_tanpa_lazy_loading(): void
+    {
+        $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+
+        $kategori = Kategori::firstOrFail();
+        $prodi = ProgramStudi::firstOrFail();
+        $sertifikatA = $mhsA->mahasiswa->sertifikats()->firstOrFail();
+        $portofolioA = $mhsA->mahasiswa->portofolios()->firstOrFail();
+        $keahlianA = $mhsA->mahasiswa->keahlians()->firstOrFail();
+        $pengalamanA = $mhsA->mahasiswa->pengalamans()->firstOrFail();
+
+        // Halaman Guest
+        $this->get(route('login'))->assertOk();
+        $this->get(route('register'))->assertOk();
+
+        // Seluruh Halaman Admin
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.verifikasi.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.verifikasi.show', $sertifikatA))->assertOk();
+        $this->actingAs($admin)->get(route('admin.kategori.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.kategori.create'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.kategori.edit', $kategori))->assertOk();
+        $this->actingAs($admin)->get(route('admin.prodi.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.prodi.create'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.prodi.edit', $prodi))->assertOk();
+        $this->actingAs($admin)->get(route('admin.pengguna.index'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.pengguna.create'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.pengguna.edit', $mhsA))->assertOk();
+
+        // Seluruh Halaman Dosen
+        $this->actingAs($dosenA)->get(route('dosen.dashboard'))->assertOk();
+        $this->actingAs($dosenA)->get(route('dosen.bimbingan.show', $mhsA->mahasiswa))->assertOk();
+
+        // Seluruh Halaman Mahasiswa
+        $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.profil.edit'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.index'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.create'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.show', $sertifikatA))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.edit', $sertifikatA))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.index'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.create'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.show', $portofolioA))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.edit', $portofolioA))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.keahlian.index'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.keahlian.create'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.keahlian.edit', $keahlianA))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.index'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.create'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.edit', $pengalamanA))->assertOk();
+    }
+}

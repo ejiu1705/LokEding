@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
@@ -11,43 +12,62 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'name' => trim((string) $this->input('name')),
+            'email' => strtolower(trim((string) $this->input('email'))),
+            'nim' => preg_replace('/\s+/', '', trim((string) $this->input('nim'))),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
+        $tahunSekarang = (int) date('Y');
+
         return [
-            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'in:mahasiswa,mitra'],
-            'nim' => ['nullable', 'required_if:role,mahasiswa', 'string', 'min:6', 'max:32', 'unique:student_profiles,nim'],
-            'prodi_name' => ['nullable', 'required_if:role,mahasiswa', 'string', 'max:120'],
-            'faculty_name' => ['nullable', 'string', 'max:120'],
-            'semester' => ['nullable', 'integer', 'between:1,14'],
+            'nim' => ['required', 'string', 'min:8', 'max:25', 'regex:/^[0-9A-Za-z\-]+$/', 'unique:mahasiswas,nim'],
+            'program_studi_id' => ['required', 'integer', 'exists:program_studis,id'],
+            'angkatan' => ['required', 'integer', 'min:2018', 'max:'.($tahunSekarang + 1)],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
-            'required' => ':attribute wajib diisi.',
-            'email.unique' => 'Email :input sudah terdaftar. Silakan masuk menggunakan akun Anda.',
-            'password.min' => 'Kata sandi minimal :min karakter.',
+            'name.required' => 'Nama lengkap mahasiswa wajib diisi.',
+            'email.required' => 'Email mahasiswa wajib diisi.',
+            'email.unique' => 'Email ini sudah terdaftar pada LokEding.',
+            'nim.required' => 'NIM mahasiswa wajib diisi.',
+            'nim.unique' => 'NIM tersebut sudah terdaftar.',
+            'nim.regex' => 'NIM hanya boleh berisi angka atau huruf.',
+            'program_studi_id.required' => 'Program studi wajib dipilih.',
+            'angkatan.required' => 'Tahun angkatan wajib diisi.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'nim.required_if' => 'NIM wajib diisi untuk pendaftaran akun Mahasiswa.',
-            'nim.unique' => 'NIM :input sudah terdaftar pada sistem.',
-            'prodi_name.required_if' => 'Program studi wajib diisi untuk akun Mahasiswa.',
-            'role.in' => 'Peran registrasi publik hanya tersedia untuk Mahasiswa atau Mitra Karier.',
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function attributes(): array
     {
         return [
             'name' => 'nama lengkap',
             'email' => 'email',
-            'password' => 'kata sandi',
-            'role' => 'peran akun',
             'nim' => 'NIM',
-            'prodi_name' => 'program studi',
+            'program_studi_id' => 'program studi',
+            'angkatan' => 'tahun angkatan',
+            'password' => 'kata sandi',
         ];
     }
 }
