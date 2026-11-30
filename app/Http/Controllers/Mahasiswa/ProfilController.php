@@ -53,6 +53,7 @@ class ProfilController extends Controller
         $mahasiswa->save();
 
         return redirect()->route('mahasiswa.profil.edit')
-            ->with('success', 'Profil akademik dan tautan publik Anda berhasil diperbarui.');
+            ->with('success', 'Profil akademik dan tautan publik Anda berhasil diperbarui.')
+            ->with('popup_title', 'Profil Akademik Diperbarui');
     }
 }

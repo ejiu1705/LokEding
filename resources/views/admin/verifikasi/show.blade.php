@@ -83,6 +83,24 @@
             <h2 class="h5 fw-bold mb-1" style="color: var(--itb-midnight);">{{ $sertifikat->judul }}</h2>
             <div class="small text-secondary mb-3">{{ $sertifikat->penyelenggara }}</div>
 
+            {{-- Kotak Sorotan Khusus Nomor Sertifikat + Tombol Salin untuk Validasi Eksternal --}}
+            <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between gap-2"
+                 style="background: var(--itb-mint-soft); border: 1px solid var(--itb-cerulean);">
+                <div class="min-w-0">
+                    <div class="font-mono-tabular text-uppercase fw-semibold" style="font-size: 0.66rem; color: var(--itb-slate); letter-spacing: 0.08em;">
+                        Nomor Sertifikat (Wajib Cocok dengan Berkas)
+                    </div>
+                    <div class="font-mono-tabular fw-bold text-break" style="font-size: 1rem; color: var(--itb-midnight);">
+                        {{ $sertifikat->nomor_sertifikat }}
+                    </div>
+                </div>
+                <button type="button" class="btn btn-mint btn-sm flex-shrink-0"
+                        data-copy-text="{{ $sertifikat->nomor_sertifikat }}"
+                        data-copy-label="Nomor sertifikat {{ $sertifikat->nomor_sertifikat }} disalin.">
+                    <i class="bi bi-clipboard me-1"></i>Salin
+                </button>
+            </div>
+
             <dl class="row small mb-0 g-2 border-top pt-3">
                 <dt class="col-5 text-secondary">Pemilik</dt>
                 <dd class="col-7 fw-semibold mb-0">{{ $sertifikat->mahasiswa->user->name }}</dd>
@@ -93,14 +111,25 @@
                 <dt class="col-5 text-secondary">Dosen Wali</dt>
                 <dd class="col-7 mb-0">{{ $sertifikat->mahasiswa->dosen?->user?->name ?? '-' }}</dd>
 
-                <dt class="col-5 text-secondary">Nomor Dokumen</dt>
+                <dt class="col-5 text-secondary">Nomor Sertifikat</dt>
                 <dd class="col-7 font-mono-tabular fw-bold text-break mb-0">{{ $sertifikat->nomor_sertifikat }}</dd>
 
                 <dt class="col-5 text-secondary">Tanggal Terbit</dt>
                 <dd class="col-7 font-mono-tabular mb-0">{{ $sertifikat->tanggal_terbit?->translatedFormat('d F Y') }}</dd>
 
-                <dt class="col-5 text-secondary">Kedaluwarsa</dt>
-                <dd class="col-7 font-mono-tabular mb-0">{{ $sertifikat->tanggal_kedaluwarsa?->translatedFormat('d F Y') ?? 'Seumur hidup' }}</dd>
+                <dt class="col-5 text-secondary">Masa Berlaku</dt>
+                <dd class="col-7 font-mono-tabular mb-0">
+                    @if ($sertifikat->tanggal_kedaluwarsa)
+                        {{ $sertifikat->tanggal_kedaluwarsa->translatedFormat('d F Y') }}
+                        @if ($sertifikat->isKedaluwarsa())
+                            <span class="lok-badge lok-badge-ditolak ms-1" style="font-size: 0.68rem;">Kedaluwarsa</span>
+                        @else
+                            <span class="lok-badge lok-badge-disetujui ms-1" style="font-size: 0.68rem;">Aktif</span>
+                        @endif
+                    @else
+                        Seumur hidup
+                    @endif
+                </dd>
             </dl>
         </div>
 

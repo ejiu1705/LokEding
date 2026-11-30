@@ -76,7 +76,7 @@
                             <a href="{{ route('admin.pengguna.edit', $u) }}" class="btn btn-outline-slate btn-sm"><i class="bi bi-pencil"></i></a>
                             @if (auth()->id() !== $u->id)
                                 <form method="POST" action="{{ route('admin.pengguna.destroy', $u) }}" class="d-inline"
-                                      onsubmit="return confirm('Hapus akun pengguna ini?');">
+                                      data-confirm-delete="Hapus akun pengguna ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>

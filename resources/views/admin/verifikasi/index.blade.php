@@ -4,7 +4,25 @@
 @section('page_title', 'Verifikasi Sertifikat Mahasiswa')
 @section('page_subtitle', 'Periksa keabsahan nomor sertifikat dan berkas unggahan sebelum tampil di profil publik mahasiswa.')
 
+@section('page_actions')
+    <a href="{{ route('admin.verifikasi.ekspor', $status ? ['status' => $status] : []) }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
+    </a>
+@endsection
+
 @section('content')
+@if ($ringkasanStatus['menunggu'] > 0)
+    <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"
+         style="background: var(--status-pending-bg); color: var(--status-pending); border-left: 3px solid var(--status-pending) !important;">
+        <div class="small fw-semibold">
+            <i class="bi bi-bell-fill me-2"></i>Ada <strong>{{ $ringkasanStatus['menunggu'] }} pengajuan sertifikat</strong> berstatus <em>menunggu</em> yang memerlukan keputusan verifikator.
+        </div>
+        @if ($status !== 'menunggu')
+            <a href="{{ route('admin.verifikasi.index', ['status' => 'menunggu']) }}" class="btn btn-primary btn-sm">Tampilkan Antrean Menunggu</a>
+        @endif
+    </div>
+@endif
+
 {{-- Tab Status dengan Counter --}}
 <div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
     <a href="{{ route('admin.verifikasi.index') }}" class="lok-filter-pill {{ $status === '' ? 'active' : '' }}">
@@ -88,8 +106,12 @@
                             </td>
                             <td>
                                 <div class="fw-semibold small" style="color: var(--itb-midnight);">{{ $item->judul }}</div>
-                                <div class="font-mono-tabular text-secondary" style="font-size: 0.74rem;">
-                                    {{ $item->nomor_sertifikat }} · {{ $item->penyelenggara }}
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                    <span class="lok-badge-tech fw-bold"><i class="bi bi-hash me-1"></i>{{ $item->nomor_sertifikat }}</span>
+                                    <span class="small text-secondary">{{ $item->penyelenggara }}</span>
+                                    @if ($item->isKedaluwarsa())
+                                        <span class="lok-badge lok-badge-ditolak" style="font-size: 0.68rem;">Kedaluwarsa</span>
+                                    @endif
                                 </div>
                             </td>
                             <td><span class="lok-badge lok-badge-prodi">{{ $item->kategori->nama }}</span></td>

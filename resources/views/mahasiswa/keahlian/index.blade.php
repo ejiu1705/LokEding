@@ -42,7 +42,7 @@
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <form method="POST" action="{{ route('mahasiswa.keahlian.destroy', $item) }}"
-                                          onsubmit="return confirm('Hapus keahlian ini?');">
+                                          data-confirm-delete="Hapus keahlian ini?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">

@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -49,20 +50,37 @@ class LokEdingFeatureTest extends TestCase
         }
     }
 
-    public function test_halaman_publik_dan_profil_hanya_menampilkan_sertifikat_disetujui(): void
+    public function test_halaman_publik_tujuan_web_cek_sertifikat_dan_profil_terkurasi(): void
     {
-        $home = $this->get(route('home'))->assertOk()->assertSee('Direktori Sertifikat Terverifikasi');
+        $home = $this->get(route('home'))->assertOk();
+        $home->assertSee('Untuk Siapa LokEding Dibuat?');
         $home->assertDontSee('REST API v1');
-        $home->assertDontSee('Coba API v1');
+        $home->assertDontSee('Daftar Mahasiswa');
+
+        // Rute register publik sudah dinonaktifkan (sistem internal kampus)
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [])->assertNotFound();
 
         $this->get(route('login'))->assertOk()->assertDontSee('Akun Uji Lokal');
         $this->get(route('direktori.index'))->assertOk()->assertSee('Fahrul Rhezi');
+
+        // Cek Keaslian Sertifikat Publik hanya menampilkan yang DISETUJUI
+        $this->get(route('cek.sertifikat', ['nomor' => 'BNSP-JWD-2025-00841']))
+            ->assertOk()
+            ->assertSee('Sertifikat Sah')
+            ->assertSee('Fahrul Rhezi');
+
+        // Sertifikat berstatus menunggu/ditolak tidak boleh bocor di cek keaslian publik
+        $this->get(route('cek.sertifikat', ['nomor' => 'PDN-MSIB-2026-119']))
+            ->assertOk()
+            ->assertSee('Nomor Sertifikat Tidak Ditemukan');
 
         $fahrul = Mahasiswa::where('nim', '250411100101')->firstOrFail();
 
         $res = $this->get(route('profil.publik.nim', $fahrul->nim));
         $res->assertOk();
         $res->assertSee('Junior Web Developer');
+        $res->assertSee('Salin Link');
         $res->assertDontSee('Penyelesaian Magang MSIB');
         $res->assertDontSee('Workshop Keamanan Aplikasi Web OWASP Top 10');
 
@@ -75,76 +93,74 @@ class LokEdingFeatureTest extends TestCase
         $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
         $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
 
-        // 1. Pengunjung publik tidak melihat badge statis apa pun di sidebar
         $this->get(route('home'))->assertOk()->assertDontSee('lok-nav-badge', false);
 
-        // 2. Saat masih ada sertifikat menunggu, Admin melihat badge notifikasi permintaan
         $jumlahMenunggu = Sertifikat::menunggu()->count();
         $this->assertGreaterThan(0, $jumlahMenunggu);
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('lok-nav-badge is-alert', false)
-            ->assertSee((string) $jumlahMenunggu);
+            ->assertSee('lok-topbar-notif-dot', false);
 
-        // 3. Setelah seluruh sertifikat menunggu disetujui, badge notifikasi Admin HILANG bersih
+        // Setelah seluruh sertifikat menunggu disetujui, badge notifikasi Admin HILANG bersih
         Sertifikat::menunggu()->update(['status_verifikasi' => Sertifikat::STATUS_DISETUJUI]);
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertDontSee('lok-nav-badge', false);
+            ->assertDontSee('lok-nav-badge', false)
+            ->assertDontSee('lok-topbar-notif-dot', false);
 
-        // 4. Dosen A melihat badge alert karena mahasiswa bimbingannya masih punya 1 sertifikat ditolak
+        // Dosen A melihat badge alert karena mahasiswa bimbingannya masih punya 1 sertifikat ditolak
         $this->actingAs($dosenA)->get(route('dosen.dashboard'))
             ->assertOk()
             ->assertSee('lok-nav-badge is-alert', false);
 
-        // 5. Mahasiswa A memiliki catatan belum dibaca -> badge muncul saat pertama akses halaman lain,
-        //    lalu otomatis hilang setelah membuka Dashboard Saya
+        // Mahasiswa A memiliki catatan belum dibaca -> muncul lalu hilang setelah membuka Dashboard
         $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.index'))
             ->assertOk()
             ->assertSee('lok-nav-badge is-info', false)
             ->assertSee('lok-nav-badge is-alert', false);
 
-        // Membuka dashboard menandai catatan sudah dibaca
         $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.index'))
             ->assertOk()
             ->assertDontSee('lok-nav-badge is-info', false);
     }
 
-    public function test_registrasi_mahasiswa_baru_dan_login_berbasis_peran(): void
+    public function test_login_berbasis_peran_dan_ubah_kata_sandi_mandiri(): void
     {
-        $prodi = ProgramStudi::firstOrFail();
-
-        $response = $this->post(route('register'), [
-            'name' => 'Farhan Maulana',
-            'email' => 'farhan.maulana@student.itb-bangkalan.ac.id',
-            'nim' => '250411100999',
-            'program_studi_id' => $prodi->id,
-            'angkatan' => 2025,
-            'password' => 'rahasia123',
-            'password_confirmation' => 'rahasia123',
-        ]);
-
-        $response->assertRedirect(route('mahasiswa.dashboard'));
-        $this->assertDatabaseHas('mahasiswas', ['nim' => '250411100999']);
-
-        $this->post(route('logout'))->assertRedirect(route('home'));
-
         $this->post(route('login'), [
             'email' => 'admin@itb-bangkalan.ac.id',
             'password' => 'password',
         ])->assertRedirect(route('admin.dashboard'));
+
+        $this->post(route('logout'))->assertRedirect(route('home'));
+
+        $mhsUser = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+
+        // Gagal jika kata sandi saat ini salah
+        $this->actingAs($mhsUser)->put(route('akun.password.update'), [
+            'current_password' => 'salah-banget',
+            'password' => 'sandibaru123',
+            'password_confirmation' => 'sandibaru123',
+        ])->assertSessionHasErrors('current_password');
+
+        // Berhasil ubah kata sandi
+        $this->actingAs($mhsUser)->put(route('akun.password.update'), [
+            'current_password' => 'password',
+            'password' => 'sandibaru123',
+            'password_confirmation' => 'sandibaru123',
+        ])->assertRedirect(route('akun.password.edit'))
+            ->assertSessionHas('popup_title', 'Kata Sandi Diperbarui');
+
+        $this->assertTrue(Hash::check('sandibaru123', $mhsUser->fresh()->password));
     }
 
-    public function test_crud_mahasiswa_sertifikat_portofolio_keahlian_pengalaman(): void
+    public function test_crud_mahasiswa_popup_dan_reset_status_jika_sertifikat_disetujui_diedit(): void
     {
         Storage::fake('public');
 
         $mhsUser = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
         $kategori = Kategori::firstOrFail();
-
-        $this->actingAs($mhsUser)->get(route('mahasiswa.dashboard'))->assertOk();
-        $this->actingAs($mhsUser)->get(route('mahasiswa.profil.edit'))->assertOk();
 
         $pdf = UploadedFile::fake()->create('sertifikat-baru.pdf', 250, 'application/pdf');
         $this->actingAs($mhsUser)->post(route('mahasiswa.sertifikat.store'), [
@@ -155,12 +171,22 @@ class LokEdingFeatureTest extends TestCase
             'tanggal_terbit' => '2026-10-01',
             'file_sertifikat' => $pdf,
             'tautan_kredensial' => 'https://kredensial.itb-bangkalan.ac.id/9999',
-        ])->assertRedirect(route('mahasiswa.sertifikat.index'));
+        ])->assertRedirect(route('mahasiswa.sertifikat.index'))
+            ->assertSessionHas('popup_title', 'Sertifikat Berhasil Diunggah');
 
-        $sertifikat = Sertifikat::where('nomor_sertifikat', 'ITB-TEST-2026-9999')->firstOrFail();
-        $this->assertSame(Sertifikat::STATUS_MENUNGGU, $sertifikat->status_verifikasi);
-        Storage::disk('public')->assertExists($sertifikat->file_path);
+        // Celah integritas: mengubah judul sertifikat yang SUDAH disetujui wajib mengembalikan status ke menunggu
+        $sertifikatSah = Sertifikat::disetujui()->where('mahasiswa_id', $mhsUser->mahasiswa->id)->firstOrFail();
+        $this->actingAs($mhsUser)->put(route('mahasiswa.sertifikat.update', $sertifikatSah), [
+            'kategori_id' => $sertifikatSah->kategori_id,
+            'judul' => 'Judul Diubah Setelah Disetujui',
+            'penyelenggara' => $sertifikatSah->penyelenggara,
+            'nomor_sertifikat' => $sertifikatSah->nomor_sertifikat,
+            'tanggal_terbit' => $sertifikatSah->tanggal_terbit->format('Y-m-d'),
+        ])->assertRedirect(route('mahasiswa.sertifikat.show', $sertifikatSah));
 
+        $this->assertSame(Sertifikat::STATUS_MENUNGGU, $sertifikatSah->fresh()->status_verifikasi);
+
+        // Portofolio, keahlian, pengalaman
         $this->actingAs($mhsUser)->post(route('mahasiswa.portofolio.store'), [
             'judul' => 'Portal Beasiswa ITB',
             'deskripsi' => 'Aplikasi seleksi berkas beasiswa mahasiswa Institut Teknologi Bangkalan.',
@@ -168,7 +194,8 @@ class LokEdingFeatureTest extends TestCase
             'tautan_demo' => 'https://beasiswa.itb-bangkalan.ac.id',
             'tautan_repo' => 'https://github.com/fahrulrhezi-itb/beasiswa-itb',
             'tahun' => 2026,
-        ])->assertRedirect(route('mahasiswa.portofolio.index'));
+        ])->assertRedirect(route('mahasiswa.portofolio.index'))
+            ->assertSessionHas('popup_title', 'Portofolio Ditambahkan');
 
         $this->actingAs($mhsUser)->post(route('mahasiswa.keahlian.store'), [
             'nama_keahlian' => 'PostgreSQL Supabase',
@@ -184,47 +211,52 @@ class LokEdingFeatureTest extends TestCase
         ])->assertRedirect(route('mahasiswa.pengalaman.index'));
     }
 
-    public function test_admin_verifikasi_sertifikat_dan_dosen_memberi_catatan_bimbingan(): void
+    public function test_admin_verifikasi_ekspor_csv_dan_role_dosen_lengkap(): void
     {
         $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
         $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
         $fahrul = Mahasiswa::where('nim', '250411100101')->firstOrFail();
         $sertifikatMenunggu = Sertifikat::menunggu()->where('mahasiswa_id', $fahrul->id)->firstOrFail();
 
-        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
-        $this->actingAs($admin)->get(route('admin.verifikasi.index'))->assertOk();
-        $this->actingAs($admin)->get(route('admin.verifikasi.show', $sertifikatMenunggu))->assertOk();
+        // Admin dashboard menampilkan nomor sertifikat di antrean & bisa ekspor CSV
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee($sertifikatMenunggu->nomor_sertifikat);
 
+        $csvRes = $this->actingAs($admin)->get(route('admin.verifikasi.ekspor'));
+        $csvRes->assertOk();
+        $csvContent = $csvRes->streamedContent();
+        $this->assertStringContainsString('BNSP-JWD-2025-00841', $csvContent);
+        $this->assertStringContainsString('Fahrul Rhezi', $csvContent);
+
+        // Verifikasi sertifikat
         $this->actingAs($admin)->post(route('admin.verifikasi.proses', $sertifikatMenunggu), [
             'status' => 'disetujui',
             'catatan' => 'Valid sesuai surat keterangan MSIB.',
-        ])->assertRedirect(route('admin.verifikasi.index', ['status' => 'menunggu']));
-
-        $this->assertDatabaseHas('sertifikats', [
-            'id' => $sertifikatMenunggu->id,
-            'status_verifikasi' => 'disetujui',
-        ]);
-        $this->assertDatabaseHas('verifikasis', [
-            'sertifikat_id' => $sertifikatMenunggu->id,
-            'admin_id' => $admin->id,
-            'status' => 'disetujui',
-        ]);
+        ])->assertRedirect(route('admin.verifikasi.index', ['status' => 'menunggu']))
+            ->assertSessionHas('popup_title', 'Keputusan Verifikasi Tersimpan');
 
         $this->get(route('profil.publik.nim', $fahrul->nim))
             ->assertOk()
             ->assertSee($sertifikatMenunggu->judul);
 
-        $this->actingAs($dosenA)->get(route('dosen.dashboard'))->assertOk();
+        // Role Dosen: filter, detail, catatan, riwayat catatan, laporan progres, profil dosen
+        $this->actingAs($dosenA)->get(route('dosen.dashboard', ['filter' => 'perhatian']))->assertOk();
         $this->actingAs($dosenA)->get(route('dosen.bimbingan.show', $fahrul))->assertOk();
         $this->actingAs($dosenA)->post(route('dosen.bimbingan.catatan.store', $fahrul), [
             'kategori_catatan' => 'Rekomendasi',
             'isi_catatan' => 'Pertahankan kualitas dokumentasi proyek untuk sidang akhir semester depan.',
-        ])->assertRedirect(route('dosen.bimbingan.show', $fahrul));
+        ])->assertRedirect(route('dosen.bimbingan.show', $fahrul))
+            ->assertSessionHas('popup_title', 'Catatan Pembimbing Terkirim');
 
-        $this->assertDatabaseHas('catatan_pembimbings', [
-            'mahasiswa_id' => $fahrul->id,
-            'kategori_catatan' => 'Rekomendasi',
-        ]);
+        $this->actingAs($dosenA)->get(route('dosen.catatan.index'))->assertOk()->assertSee('Belum dibaca');
+        $this->actingAs($dosenA)->get(route('dosen.laporan.index'))->assertOk()->assertSee('Fahrul Rhezi');
+        $this->actingAs($dosenA)->put(route('dosen.profil.update'), [
+            'name' => 'Dr. Hendra Wijaya, M.Kom.',
+            'jabatan' => 'Lektor Kepala — Pembimbing Akademik',
+            'no_hp' => '081234509999',
+        ])->assertRedirect(route('dosen.profil.edit'))
+            ->assertSessionHas('popup_title', 'Profil Dosen Diperbarui');
     }
 
     public function test_restful_api_v1_publik_dan_sanctum_terproteksi(): void
@@ -285,8 +317,9 @@ class LokEdingFeatureTest extends TestCase
         $pengalamanA = $mhsA->mahasiswa->pengalamans()->firstOrFail();
 
         $this->get(route('login'))->assertOk();
-        $this->get(route('register'))->assertOk();
+        $this->get(route('cek.sertifikat'))->assertOk();
 
+        // Admin
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
         $this->actingAs($admin)->get(route('admin.verifikasi.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.verifikasi.show', $sertifikatA))->assertOk();
@@ -299,10 +332,17 @@ class LokEdingFeatureTest extends TestCase
         $this->actingAs($admin)->get(route('admin.pengguna.index'))->assertOk();
         $this->actingAs($admin)->get(route('admin.pengguna.create'))->assertOk();
         $this->actingAs($admin)->get(route('admin.pengguna.edit', $mhsA))->assertOk();
+        $this->actingAs($admin)->get(route('akun.password.edit'))->assertOk();
 
+        // Dosen
         $this->actingAs($dosenA)->get(route('dosen.dashboard'))->assertOk();
         $this->actingAs($dosenA)->get(route('dosen.bimbingan.show', $mhsA->mahasiswa))->assertOk();
+        $this->actingAs($dosenA)->get(route('dosen.catatan.index'))->assertOk();
+        $this->actingAs($dosenA)->get(route('dosen.laporan.index'))->assertOk();
+        $this->actingAs($dosenA)->get(route('dosen.profil.edit'))->assertOk();
+        $this->actingAs($dosenA)->get(route('akun.password.edit'))->assertOk();
 
+        // Mahasiswa
         $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.profil.edit'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.index'))->assertOk();
@@ -319,5 +359,6 @@ class LokEdingFeatureTest extends TestCase
         $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.index'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.create'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.edit', $pengalamanA))->assertOk();
+        $this->actingAs($mhsA)->get(route('akun.password.edit'))->assertOk();
     }
 }

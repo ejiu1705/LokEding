@@ -59,8 +59,9 @@
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <div class="d-flex align-items-center gap-2 flex-shrink-0 lok-no-print">
                     @yield('page_actions')
+                    @include('partials.topbar-notif')
                     <a href="{{ route('home') }}" class="btn btn-outline-slate btn-sm d-none d-md-inline-flex align-items-center gap-1">
                         <i class="bi bi-compass"></i><span>Beranda</span>
                     </a>
@@ -83,6 +84,7 @@
     </div>
 
     @include('partials.cert-preview-modal')
+    @include('partials.feedback-modals')
     @stack('scripts')
 </body>
 </html>

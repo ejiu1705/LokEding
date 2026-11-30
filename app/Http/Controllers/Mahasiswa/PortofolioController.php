@@ -64,7 +64,8 @@ class PortofolioController extends Controller
         ]);
 
         return redirect()->route('mahasiswa.portofolio.index')
-            ->with('success', 'Karya portofolio berhasil ditambahkan ke profil Anda.');
+            ->with('success', 'Karya portofolio berhasil ditambahkan ke profil Anda.')
+            ->with('popup_title', 'Portofolio Ditambahkan');
     }
 
     public function show(Portofolio $portofolio): View
@@ -105,7 +106,8 @@ class PortofolioController extends Controller
         $portofolio->save();
 
         return redirect()->route('mahasiswa.portofolio.index')
-            ->with('success', 'Portofolio karya berhasil diperbarui.');
+            ->with('success', 'Portofolio karya berhasil diperbarui.')
+            ->with('popup_title', 'Portofolio Diperbarui');
     }
 
     public function destroy(Portofolio $portofolio): RedirectResponse

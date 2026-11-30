@@ -1041,6 +1041,69 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     transition: stroke-dashoffset 880ms var(--ease-out-expo);
 }
 
+/* Topbar Notification Bell Counter */
+.lok-topbar-notif-dot {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    font-family: var(--bs-font-monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    border: 2px solid #FFFFFF;
+}
+
+.lok-topbar-notif-dot.is-alert {
+    background: #DC2626;
+    color: #FFFFFF;
+}
+
+.lok-topbar-notif-dot.is-pending {
+    background: #F59E0B;
+    color: #0B1326;
+}
+
+.lok-topbar-notif-dot.is-info {
+    background: var(--itb-slate);
+    color: var(--itb-mint);
+}
+
+/* Centered Animated Success Popup SVG Checkmark */
+.lok-popup-ring {
+    stroke-dasharray: 184;
+    stroke-dashoffset: 184;
+    transform-origin: 32px 32px;
+    transform: rotate(-90deg);
+    animation: lok-draw-ring 480ms var(--ease-out-expo) 80ms forwards;
+}
+
+.lok-popup-tick {
+    stroke-dasharray: 42;
+    stroke-dashoffset: 42;
+    animation: lok-draw-tick 320ms var(--ease-out-expo) 360ms forwards;
+}
+
+@keyframes lok-draw-ring {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes lok-draw-tick {
+    to { stroke-dashoffset: 0; }
+}
+
+/* Highlight Kartu Portofolio saat Dibuka via Anchor #portofolio-{id} */
+:target > .lok-portfolio-anchor {
+    border-color: var(--itb-cerulean) !important;
+    box-shadow: 0 0 0 3px rgba(91, 147, 164, 0.28) !important;
+    background-color: #FFFFFF !important;
+}
+
 /* Responsive Adjustments */
 @media (max-width: 991.98px) {
     .lok-sidebar-desktop {
@@ -1049,6 +1112,55 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
 
     .lok-topbar {
         padding: 0.72rem 1rem;
+    }
+}
+
+/* ==========================================================================
+   Mode Cetak / Simpan PDF Bersih (@media print) [Tambahan di Luar Modul]
+   ========================================================================== */
+@media print {
+    body,
+    .lok-interactive-body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #0B1326 !important;
+    }
+
+    .lok-bg-canvas,
+    .lok-sidebar,
+    .lok-topbar,
+    .lok-blueprint-accent-bar,
+    .lok-no-print,
+    .lok-toast-stack,
+    footer,
+    .modal {
+        display: none !important;
+    }
+
+    .lok-shell,
+    .lok-main {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .lok-card,
+    .lok-stat-card {
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        background: #FFFFFF !important;
+        break-inside: avoid;
+    }
+
+    .lok-blueprint-surface {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .js-ready [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
     }
 }
 

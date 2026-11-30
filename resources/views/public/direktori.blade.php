@@ -162,9 +162,17 @@
                                         <i class="bi bi-kanban me-1"></i>{{ $mhs->portofolios_count }}
                                     </span>
                                 </div>
-                                <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="btn btn-mint btn-sm">
-                                    Buka Profil <i class="bi bi-arrow-right ms-1"></i>
-                                </a>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-outline-slate btn-sm"
+                                            data-copy-text="{{ route('profil.publik.nim', $mhs->nim) }}"
+                                            data-copy-label="Tautan profil {{ $mhs->user->name }} disalin."
+                                            title="Salin Tautan Profil">
+                                        <i class="bi bi-share"></i>
+                                    </button>
+                                    <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="btn btn-mint btn-sm">
+                                        Buka Profil <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -278,7 +286,15 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span style="color: var(--status-approved);"><i class="bi bi-patch-check-fill me-1"></i>${esc(mhs.jumlah_sertifikat_disetujui ?? 0)}</span>
                                 <span style="color: var(--itb-slate);"><i class="bi bi-kanban me-1"></i>${esc(mhs.jumlah_portofolio ?? 0)}</span>
                             </div>
-                            <a href="${esc(mhs.profil_url)}" class="btn btn-mint btn-sm">Buka Profil <i class="bi bi-arrow-right ms-1"></i></a>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-outline-slate btn-sm"
+                                        data-copy-text="${esc(mhs.profil_url)}"
+                                        data-copy-label="Tautan profil ${esc(mhs.nama)} disalin."
+                                        title="Salin Tautan Profil">
+                                    <i class="bi bi-share"></i>
+                                </button>
+                                <a href="${esc(mhs.profil_url)}" class="btn btn-mint btn-sm">Buka Profil <i class="bi bi-arrow-right ms-1"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>`;

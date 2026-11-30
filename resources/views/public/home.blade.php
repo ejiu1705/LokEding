@@ -111,9 +111,9 @@
 
                     <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2"
                          style="border-color: rgba(208, 235, 226, 0.16) !important;">
-                        <span class="small" style="color: rgba(255,255,255,0.78);">Seluruh data tervalidasi oleh BAAK ITB.</span>
-                        <a href="{{ route('direktori.index') }}" class="btn btn-mint btn-sm">
-                            <i class="bi bi-people me-1"></i>Jelajahi Direktori
+                        <span class="small" style="color: rgba(255,255,255,0.8);">Punya nomor sertifikat ITB untuk dicek?</span>
+                        <a href="{{ route('cek.sertifikat') }}" class="btn btn-mint btn-sm">
+                            <i class="bi bi-shield-check me-1"></i>Cek Keaslian
                         </a>
                     </div>
                 </div>
@@ -169,9 +169,9 @@
         @if ($mahasiswaUnggulan->isEmpty())
             <x-empty-state icon="bi-people"
                            title="Belum ada profil mahasiswa terdaftar"
-                           description="Mahasiswa ITB dapat mendaftar dan mulai melengkapi profil akademik serta sertifikatnya."
-                           :actionUrl="route('register')"
-                           actionLabel="Daftar Mahasiswa ITB" />
+                           description="Akun mahasiswa aktif diterbitkan oleh BAAK Institut Teknologi Bangkalan."
+                           :actionUrl="route('login')"
+                           actionLabel="Masuk Portal Civitas" />
         @else
             <div class="row g-3">
                 @foreach ($mahasiswaUnggulan as $idx => $mhs)
@@ -218,9 +218,17 @@
                                         <i class="bi bi-kanban me-1"></i>{{ $mhs->portofolios_count }}
                                     </span>
                                 </div>
-                                <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="btn btn-mint btn-sm">
-                                    Lihat Profil <i class="bi bi-arrow-right ms-1"></i>
-                                </a>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-outline-slate btn-sm"
+                                            data-copy-text="{{ route('profil.publik.nim', $mhs->nim) }}"
+                                            data-copy-label="Tautan profil {{ $mhs->user->name }} disalin."
+                                            title="Salin Tautan Profil">
+                                        <i class="bi bi-share"></i>
+                                    </button>
+                                    <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="btn btn-mint btn-sm">
+                                        Lihat Profil <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -308,6 +316,65 @@
                             <div class="small text-secondary">Hanya sertifikat berstatus <strong>Disetujui</strong> yang tampil pada tautan publik <code>/m/{nim}</code>.</div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- Seksi Eksplisit: Tujuan & Peruntukan LokEding Institut Teknologi Bangkalan --}}
+<section class="py-5 border-top" style="border-color: var(--border-subtle) !important;">
+    <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
+        <div class="mb-4" data-reveal>
+            <span class="lok-reg-tag-light mb-2">TUJUAN &amp; PERUNTUKAN PLATFORM</span>
+            <h2 class="h3 fw-bold mb-1" style="color: var(--itb-midnight);">Untuk Siapa LokEding Dibuat?</h2>
+            <p class="small text-secondary mb-0" style="max-width: 720px;">
+                LokEding dirancang khusus sebagai sistem dokumentasi sertifikat terverifikasi dan portofolio akademik resmi <strong>Institut Teknologi Bangkalan (ITB)</strong> bagi empat pihak utama berikut:
+            </p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="40">
+                <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                    <div class="lok-stat-icon mb-3"><i class="bi bi-person-vcard-fill"></i></div>
+                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Mahasiswa Aktif ITB</h3>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Mengarsipkan sertifikat lomba, sertifikasi profesi, magang, portofolio karya, keahlian, dan pengalaman organisasi dalam satu profil publik terverifikasi (<code>/m/{nim}</code>) siap dibagikan untuk magang maupun wisuda.
+                    </p>
+                    <span class="font-mono-tabular small fw-semibold" style="color: var(--itb-cerulean-dark); font-size: 0.72rem;">AKUN DITERBITKAN BAAK</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="90">
+                <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                    <div class="lok-stat-icon mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Dosen Pembimbing Akademik</h3>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Memantau progres kompetensi dan portofolio khusus mahasiswa perwaliannya, memberi catatan rekomendasi terukur (dengan status keterbacaan), serta mencetak rekap laporan bimbingan akademik.
+                    </p>
+                    <span class="font-mono-tabular small fw-semibold" style="color: var(--itb-cerulean-dark); font-size: 0.72rem;">PERWALIAN &amp; EVALUASI</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="140">
+                <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                    <div class="lok-stat-icon mb-3"><i class="bi bi-shield-check"></i></div>
+                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Admin Kemahasiswaan / BAAK</h3>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Memverifikasi keaslian nomor dan berkas sertifikat mahasiswa dengan log audit verifikator, mengelola master prodi, kategori, akun civitas, perwalian dosen, serta mengekspor rekap CSV tingkat kampus.
+                    </p>
+                    <span class="font-mono-tabular small fw-semibold" style="color: var(--itb-cerulean-dark); font-size: 0.72rem;">VERIFIKASI &amp; TATA KELOLA</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="190">
+                <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                    <div class="lok-stat-icon mb-3"><i class="bi bi-briefcase-fill"></i></div>
+                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Rekruter &amp; Panitia Beasiswa</h3>
+                    <p class="small text-secondary mb-3 flex-grow-1">
+                        Mengakses direktori mahasiswa ITB tanpa login, meninjau hanya sertifikat yang telah disahkan BAAK, menyalin tautan profil/portofolio, serta memvalidasi nomor sertifikat secara mandiri melalui menu Cek Sertifikat.
+                    </p>
+                    <span class="font-mono-tabular small fw-semibold" style="color: var(--itb-cerulean-dark); font-size: 0.72rem;">AKSES PUBLIK TANPA LOGIN</span>
                 </div>
             </div>
         </div>

@@ -5,6 +5,15 @@
 @section('page_subtitle', 'Perbarui metadata atau unggah ulang berkas perbaikan sesuai catatan verifikator.')
 
 @section('content')
+@if ($sertifikat->status_verifikasi === \App\Models\Sertifikat::STATUS_DISETUJUI)
+    <div class="alert border-0 shadow-sm d-flex align-items-start gap-2 mb-4" style="max-width: 880px; background: var(--status-pending-bg); color: var(--status-pending); border-left: 3px solid var(--status-pending) !important;">
+        <i class="bi bi-shield-exclamation fs-5 mt-0"></i>
+        <div class="small">
+            <strong>Perhatian Integritas Verifikasi:</strong> Sertifikat ini sudah berstatus <strong>Disetujui</strong>. Jika Anda mengubah judul, penyelenggara, nomor sertifikat, tanggal, atau berkas, statusnya akan otomatis kembali ke <strong>Menunggu</strong> untuk diperiksa ulang oleh Admin BAAK.
+        </div>
+    </div>
+@endif
+
 <div class="lok-card p-4" style="max-width: 880px;" data-reveal>
     <form method="POST" action="{{ route('mahasiswa.sertifikat.update', $sertifikat) }}" enctype="multipart/form-data" data-submit-loading>
         @csrf

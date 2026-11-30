@@ -126,10 +126,12 @@ class OwaspSecurityAuditTest extends TestCase
 
         $this->actingAs($mhsA)->get(route('admin.dashboard'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.verifikasi.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.verifikasi.ekspor'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.kategori.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.prodi.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.pengguna.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('dosen.dashboard'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('dosen.laporan.index'))->assertForbidden();
     }
 
     public function test_keamanan_upload_file_menolak_php_dan_ukuran_lebih_dari_2mb(): void

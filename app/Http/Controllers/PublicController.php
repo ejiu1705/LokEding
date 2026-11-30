@@ -123,6 +123,30 @@ class PublicController extends Controller
         return view('public.api-explorer', compact('programStudis'));
     }
 
+    /**
+     * [Tambahan di Luar Modul] Verifikasi keaslian nomor sertifikat publik untuk rekruter/panitia beasiswa.
+     * Hanya menampilkan dokumen yang telah berstatus DISETUJUI oleh BAAK ITB.
+     */
+    public function cekSertifikat(Request $request): View
+    {
+        $nomor = strtoupper(trim((string) $request->query('nomor', '')));
+        $hasil = null;
+
+        if ($nomor !== '') {
+            $hasil = Sertifikat::disetujui()
+                ->with(['mahasiswa.user', 'mahasiswa.programStudi', 'kategori', 'verifikasiTerakhir.admin'])
+                ->where('nomor_sertifikat', $nomor)
+                ->first();
+        }
+
+        $contohNomor = Sertifikat::disetujui()
+            ->latest('tanggal_terbit')
+            ->limit(3)
+            ->pluck('nomor_sertifikat');
+
+        return view('public.cek-sertifikat', compact('nomor', 'hasil', 'contohNomor'));
+    }
+
     private function loadProfilPublik(Mahasiswa $mahasiswa): Mahasiswa
     {
         return $mahasiswa->load([

@@ -41,7 +41,8 @@ class PengalamanController extends Controller
         $mahasiswa->pengalamans()->create($request->validated());
 
         return redirect()->route('mahasiswa.pengalaman.index')
-            ->with('success', 'Riwayat pengalaman berhasil ditambahkan.');
+            ->with('success', 'Riwayat pengalaman berhasil ditambahkan.')
+            ->with('popup_title', 'Pengalaman Ditambahkan');
     }
 
     public function show(Pengalaman $pengalaman): RedirectResponse
@@ -64,7 +65,8 @@ class PengalamanController extends Controller
         $pengalaman->update($request->validated());
 
         return redirect()->route('mahasiswa.pengalaman.index')
-            ->with('success', 'Riwayat pengalaman berhasil diperbarui.');
+            ->with('success', 'Riwayat pengalaman berhasil diperbarui.')
+            ->with('popup_title', 'Pengalaman Diperbarui');
     }
 
     public function destroy(Pengalaman $pengalaman): RedirectResponse

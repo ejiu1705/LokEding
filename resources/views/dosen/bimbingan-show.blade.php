@@ -194,10 +194,21 @@
                 <div class="d-flex flex-column gap-3">
                     @foreach ($mahasiswa->catatanPembimbings as $cat)
                         <div class="p-3 rounded-3 border" style="background: var(--bg-canvas);">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="lok-badge lok-badge-prodi">{{ $cat->kategori_catatan }}</span>
+                            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                    <span class="lok-badge lok-badge-prodi">{{ $cat->kategori_catatan }}</span>
+                                    @if ($cat->dibaca_pada)
+                                        <span class="lok-badge lok-badge-disetujui" style="font-size: 0.66rem;">
+                                            <i class="bi bi-check2-all"></i>Sudah dibaca
+                                        </span>
+                                    @else
+                                        <span class="lok-badge lok-badge-menunggu" style="font-size: 0.66rem;">
+                                            <i class="bi bi-clock"></i>Belum dibaca
+                                        </span>
+                                    @endif
+                                </div>
                                 <form method="POST" action="{{ route('dosen.bimbingan.catatan.destroy', $cat) }}"
-                                      onsubmit="return confirm('Hapus catatan ini?');">
+                                      data-confirm-delete="Hapus catatan pembimbing ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Hapus">

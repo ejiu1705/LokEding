@@ -52,7 +52,7 @@
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('admin.kategori.edit', $kat) }}" class="btn btn-outline-slate btn-sm"><i class="bi bi-pencil"></i></a>
                                 <form method="POST" action="{{ route('admin.kategori.destroy', $kat) }}" class="d-inline"
-                                      onsubmit="return confirm('Hapus kategori ini?');">
+                                      data-confirm-delete="Hapus kategori ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>

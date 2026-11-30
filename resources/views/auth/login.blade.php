@@ -61,11 +61,11 @@
         </button>
     </form>
 
-    <div class="text-center mt-4 pt-3 border-top small text-secondary">
-        Mahasiswa ITB belum punya akun?
-        <a href="{{ route('register') }}" class="fw-semibold text-decoration-none" style="color: var(--itb-slate);">
-            Daftar di sini
-        </a>
+    <div class="mt-4 pt-3 border-top small text-secondary d-flex align-items-start gap-2">
+        <i class="bi bi-building-lock flex-shrink-0 mt-1" style="color: var(--itb-cerulean);"></i>
+        <div>
+            Akun <strong>LokEding</strong> diterbitkan resmi oleh <strong>BAAK Institut Teknologi Bangkalan</strong> untuk civitas akademika aktif. Jika belum memiliki akun atau lupa kata sandi, hubungi <span class="font-mono-tabular">baak@itb-bangkalan.ac.id</span>.
+        </div>
     </div>
 </div>
 @endsection

@@ -65,7 +65,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('login-attempt', fn (Request $request) => Limit::perMinute(10)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
         RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
-        // Notifikasi angka dinamis untuk setiap menu sidebar sesuai peran & fungsinya
-        View::composer('partials.sidebar-nav', SidebarBadgeComposer::class);
+        // Notifikasi angka dinamis untuk sidebar dan lonceng topbar sesuai peran & fungsinya
+        View::composer(['partials.sidebar-nav', 'partials.topbar-notif'], SidebarBadgeComposer::class);
     }
 }

@@ -108,4 +108,9 @@ class Sertifikat extends Model
     {
         return $this->file_path !== null && str_ends_with(strtolower($this->file_path), '.pdf');
     }
+
+    public function isKedaluwarsa(): bool
+    {
+        return $this->tanggal_kedaluwarsa !== null && $this->tanggal_kedaluwarsa->isPast();
+    }
 }

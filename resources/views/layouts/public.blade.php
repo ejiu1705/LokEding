@@ -77,14 +77,14 @@
                         <span class="lok-live-dot"></span>
                         <span>ITB BANGKALAN · LIVE</span>
                     </span>
+                    @include('partials.topbar-notif')
                     @auth
                         <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-3">
                             <i class="bi bi-grid-1x2 me-1"></i>Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline-slate btn-sm px-3">Masuk</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm px-3 d-none d-sm-inline-flex align-items-center gap-1">
-                            <i class="bi bi-person-plus"></i><span>Daftar</span>
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk Civitas
                         </a>
                     @endauth
                 </div>
@@ -113,7 +113,8 @@
                             <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                                 <li><a href="{{ route('home') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Beranda Kampus</a></li>
                                 <li><a href="{{ route('direktori.index') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Direktori Mahasiswa</a></li>
-                                <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Portal Civitas ITB</a></li>
+                                <li><a href="{{ route('cek.sertifikat') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Cek Keaslian Sertifikat</a></li>
+                                <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Portal Masuk Civitas</a></li>
                             </ul>
                         </div>
                         <div class="col-sm-6 col-lg-4">
@@ -139,6 +140,7 @@
     </div>
 
     @include('partials.cert-preview-modal')
+    @include('partials.feedback-modals')
     @stack('scripts')
 </body>
 </html>

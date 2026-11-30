@@ -289,24 +289,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 6. Copy-to-Clipboard Buttons
-    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const text = btn.getAttribute('data-copy-text') || '';
-            const label = btn.getAttribute('data-copy-label') || 'Tautan disalin ke clipboard.';
-            try {
-                await navigator.clipboard.writeText(text);
-                showToast(label, 'success');
-            } catch {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-                showToast(label, 'success');
-            }
-        });
+    // 6. Delegated Copy-to-Clipboard Buttons (mendukung elemen statis & kartu dinamis API)
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-copy-text]');
+        if (!btn) return;
+        const text = btn.getAttribute('data-copy-text') || '';
+        const label = btn.getAttribute('data-copy-label') || 'Tautan disalin ke clipboard.';
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast(label, 'success');
+        } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(label, 'success');
+        }
     });
 
     // 7. Interactive Drag-and-Drop File Upload Zone [Tambahan di Luar Modul]
@@ -471,11 +471,50 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 10. Flash toast
-    const flashMeta = document.getElementById('lokFlashToast');
-    if (flashMeta) {
-        const msg = flashMeta.getAttribute('data-message');
-        const type = flashMeta.getAttribute('data-type') || 'success';
-        if (msg) showToast(msg, type);
+    // 10. Pop-up Konfirmasi Sukses Beranimasi [Tambahan di Luar Modul]
+    const popupTrigger = document.getElementById('lokPopupTrigger');
+    const popupModalEl = document.getElementById('lokFeedbackPopupModal');
+    if (popupTrigger && popupModalEl) {
+        const titleEl = popupModalEl.querySelector('[data-popup-title]');
+        const msgEl = popupModalEl.querySelector('[data-popup-message]');
+        if (titleEl) titleEl.textContent = popupTrigger.getAttribute('data-title') || 'Berhasil';
+        if (msgEl) msgEl.textContent = popupTrigger.getAttribute('data-message') || '';
+        const popupModal = new bootstrap.Modal(popupModalEl);
+        popupModal.show();
+    } else {
+        // Fallback Flash Toast bila tidak memakai modal pop-up
+        const flashMeta = document.getElementById('lokFlashToast');
+        if (flashMeta) {
+            const msg = flashMeta.getAttribute('data-message');
+            const type = flashMeta.getAttribute('data-type') || 'success';
+            if (msg) showToast(msg, type);
+        }
+    }
+
+    // 11. Modal Konfirmasi Hapus Kustom (menggantikan confirm() bawaan browser)
+    const deleteModalEl = document.getElementById('lokConfirmDeleteModal');
+    const deleteConfirmBtn = document.getElementById('lokConfirmDeleteBtn');
+    if (deleteModalEl && deleteConfirmBtn) {
+        const deleteModal = new bootstrap.Modal(deleteModalEl);
+        let pendingDeleteForm = null;
+
+        document.addEventListener('submit', (e) => {
+            const form = e.target.closest('form[data-confirm-delete]');
+            if (!form || form.dataset.deleteConfirmed === '1') return;
+            e.preventDefault();
+            pendingDeleteForm = form;
+            const msgEl = deleteModalEl.querySelector('[data-delete-message]');
+            if (msgEl) {
+                msgEl.textContent = form.getAttribute('data-confirm-delete') || 'Hapus data ini secara permanen?';
+            }
+            deleteModal.show();
+        });
+
+        deleteConfirmBtn.addEventListener('click', () => {
+            if (!pendingDeleteForm) return;
+            pendingDeleteForm.dataset.deleteConfirmed = '1';
+            deleteModal.hide();
+            pendingDeleteForm.submit();
+        });
     }
 });

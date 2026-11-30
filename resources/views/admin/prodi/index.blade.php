@@ -35,7 +35,7 @@
                         <td class="text-end text-nowrap">
                             <a href="{{ route('admin.prodi.edit', $prodi) }}" class="btn btn-outline-slate btn-sm"><i class="bi bi-pencil"></i></a>
                             <form method="POST" action="{{ route('admin.prodi.destroy', $prodi) }}" class="d-inline"
-                                  onsubmit="return confirm('Hapus program studi ini?');">
+                                  data-confirm-delete="Hapus program studi ini?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>

@@ -97,6 +97,15 @@ class SertifikatController extends Controller
             'tanggal_kedaluwarsa' => $data['tanggal_kedaluwarsa'] ?? null,
             'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
         ]);
+
+        if (
+            $sertifikat->status_verifikasi === Sertifikat::STATUS_DITOLAK
+            || $request->hasFile('file_sertifikat')
+            || ($sertifikat->status_verifikasi === Sertifikat::STATUS_DISETUJUI && $sertifikat->isDirty())
+        ) {
+            $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
+        }
+
         $sertifikat->save();
         $sertifikat->load('kategori');
 

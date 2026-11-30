@@ -105,7 +105,7 @@
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <form method="POST" action="{{ route('mahasiswa.sertifikat.destroy', $sertifikat) }}"
-                                  onsubmit="return confirm('Hapus sertifikat ini secara permanen?');">
+                                  data-confirm-delete="Hapus sertifikat ini secara permanen?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">

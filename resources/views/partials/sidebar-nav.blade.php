@@ -36,6 +36,10 @@
             <i class="bi bi-people"></i>
             <span class="lok-sidebar-label">Direktori Mahasiswa</span>
         </a>
+        <a href="{{ route('cek.sertifikat') }}" class="lok-sidebar-link {{ request()->routeIs('cek.sertifikat') ? 'active' : '' }}" title="Cek Keaslian Sertifikat">
+            <i class="bi bi-shield-check"></i>
+            <span class="lok-sidebar-label">Cek Sertifikat</span>
+        </a>
 
         @auth
             @role('admin')
@@ -95,7 +99,7 @@
                 @endphp
                 <div class="lok-sidebar-section lok-sidebar-label">Panel Dosen Wali</div>
                 <a href="{{ route('dosen.dashboard') }}" class="lok-sidebar-link {{ request()->routeIs('dosen.dashboard') || request()->routeIs('dosen.bimbingan.*') ? 'active' : '' }}"
-                   title="Mahasiswa Bimbingan{{ $dosenPerhatian > 0 ? ' — ' . $dosenMenunggu . ' menunggu, ' . $dosenDitolak . ' perlu bimbingan revisi' : '' }}">
+                   title="Mahasiswa Bimbingan{{ $dosenPerhatian > 0 ? ' — ' . $dosenMenunggu . ' menunggu, ' . $dosenDitolak . ' perlu revisi' : '' }}">
                     <i class="bi bi-mortarboard"></i>
                     <span class="lok-sidebar-label">Mahasiswa Bimbingan</span>
                     @if ($dosenPerhatian > 0)
@@ -104,6 +108,18 @@
                             {{ $dosenPerhatian }}
                         </span>
                     @endif
+                </a>
+                <a href="{{ route('dosen.catatan.index') }}" class="lok-sidebar-link {{ request()->routeIs('dosen.catatan.*') ? 'active' : '' }}" title="Riwayat Catatan">
+                    <i class="bi bi-journal-text"></i>
+                    <span class="lok-sidebar-label">Riwayat Catatan</span>
+                </a>
+                <a href="{{ route('dosen.laporan.index') }}" class="lok-sidebar-link {{ request()->routeIs('dosen.laporan.*') ? 'active' : '' }}" title="Laporan Progres">
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    <span class="lok-sidebar-label">Laporan Progres</span>
+                </a>
+                <a href="{{ route('dosen.profil.edit') }}" class="lok-sidebar-link {{ request()->routeIs('dosen.profil.*') ? 'active' : '' }}" title="Profil Dosen">
+                    <i class="bi bi-person-badge"></i>
+                    <span class="lok-sidebar-label">Profil Dosen</span>
                 </a>
             @endrole
 
@@ -162,26 +178,21 @@
             @endrole
         @else
             <div class="lok-sidebar-section lok-sidebar-label">Portal Civitas</div>
-            <a href="{{ route('login') }}" class="lok-sidebar-link {{ request()->routeIs('login') ? 'active' : '' }}" title="Masuk Portal">
+            <a href="{{ route('login') }}" class="lok-sidebar-link {{ request()->routeIs('login') ? 'active' : '' }}" title="Masuk Civitas ITB">
                 <i class="bi bi-box-arrow-in-right"></i>
-                <span class="lok-sidebar-label">Masuk Portal</span>
-            </a>
-            <a href="{{ route('register') }}" class="lok-sidebar-link {{ request()->routeIs('register') ? 'active' : '' }}" title="Daftar Mahasiswa">
-                <i class="bi bi-person-plus"></i>
-                <span class="lok-sidebar-label">Daftar Mahasiswa</span>
+                <span class="lok-sidebar-label">Masuk Civitas</span>
             </a>
 
-            {{-- Info Kampus Compact di Sidebar untuk Pengunjung --}}
             <div class="mx-3 mt-3 p-3 rounded-3 lok-sidebar-label"
                  style="background: rgba(43, 73, 99, 0.34); border: 1px solid rgba(91, 147, 164, 0.25);">
                 <div class="d-flex align-items-center gap-2 mb-1">
                     <span class="lok-live-dot"></span>
                     <span class="font-mono-tabular fw-semibold" style="font-size: 0.68rem; color: var(--itb-mint); letter-spacing: 0.06em;">
-                        BAAK TERVERIFIKASI
+                        AKSES KAMPUS ITB
                     </span>
                 </div>
                 <p class="mb-0" style="font-size: 0.74rem; color: rgba(220, 231, 236, 0.8); line-height: 1.45;">
-                    Seluruh sertifikat pada profil publik <code>/m/{nim}</code> telah divalidasi resmi oleh staf BAAK ITB.
+                    Akun civitas diterbitkan resmi oleh BAAK ITB. Pengunjung dapat langsung menelusuri direktori &amp; mengecek keaslian sertifikat.
                 </p>
             </div>
         @endauth
@@ -190,7 +201,7 @@
     {{-- Footer Akun Sidebar --}}
     <div class="p-3 border-top flex-shrink-0" style="border-color: rgba(91, 147, 164, 0.22) !important;">
         @auth
-            <div class="d-flex align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
                 <div class="lok-avatar" style="width: 36px; height: 36px; font-size: 0.8rem;">
                     {{ mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 2)) }}
                 </div>
@@ -201,25 +212,27 @@
                     </div>
                 </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
-                        title="Keluar Sesi"
-                        style="background: rgba(208, 235, 226, 0.1); border: 1px solid rgba(208, 235, 226, 0.22); color: var(--itb-mint);">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <span class="lok-sidebar-label">Keluar Sesi</span>
-                </button>
-            </form>
-        @else
-            <div class="d-grid gap-2">
-                <a href="{{ route('login') }}" class="btn btn-mint btn-sm d-flex align-items-center justify-content-center gap-2" title="Masuk">
-                    <i class="bi bi-shield-lock"></i>
-                    <span class="lok-sidebar-label">Masuk Civitas</span>
+            <div class="d-flex gap-1">
+                <a href="{{ route('akun.password.edit') }}" class="btn btn-sm flex-shrink-0 d-inline-flex align-items-center justify-content-center lok-sidebar-label"
+                   title="Ubah Kata Sandi"
+                   style="background: rgba(91, 147, 164, 0.2); border: 1px solid rgba(91, 147, 164, 0.32); color: var(--itb-mint);">
+                    <i class="bi bi-key"></i>
                 </a>
-                <a href="{{ route('register') }}" class="btn btn-sm d-flex align-items-center justify-content-center gap-2 lok-sidebar-label"
-                   style="background: rgba(208, 235, 226, 0.08); border: 1px solid rgba(208, 235, 226, 0.22); color: var(--itb-mint);">
-                    <i class="bi bi-person-plus"></i>
-                    <span>Daftar Mahasiswa</span>
+                <form method="POST" action="{{ route('logout') }}" class="flex-grow-1">
+                    @csrf
+                    <button type="submit" class="btn btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+                            title="Keluar Sesi"
+                            style="background: rgba(208, 235, 226, 0.1); border: 1px solid rgba(208, 235, 226, 0.22); color: var(--itb-mint);">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="lok-sidebar-label">Keluar Sesi</span>
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="d-grid">
+                <a href="{{ route('login') }}" class="btn btn-mint btn-sm d-flex align-items-center justify-content-center gap-2" title="Masuk Civitas">
+                    <i class="bi bi-shield-lock"></i>
+                    <span class="lok-sidebar-label">Masuk Civitas ITB</span>
                 </a>
             </div>
         @endauth

@@ -42,7 +42,8 @@ class KeahlianController extends Controller
         $mahasiswa->keahlians()->create($request->validated());
 
         return redirect()->route('mahasiswa.keahlian.index')
-            ->with('success', 'Keahlian baru berhasil ditambahkan.');
+            ->with('success', 'Keahlian baru berhasil ditambahkan.')
+            ->with('popup_title', 'Keahlian Ditambahkan');
     }
 
     public function show(Keahlian $keahlian): RedirectResponse
@@ -65,7 +66,8 @@ class KeahlianController extends Controller
         $keahlian->update($request->validated());
 
         return redirect()->route('mahasiswa.keahlian.index')
-            ->with('success', 'Data keahlian berhasil diperbarui.');
+            ->with('success', 'Data keahlian berhasil diperbarui.')
+            ->with('popup_title', 'Keahlian Diperbarui');
     }
 
     public function destroy(Keahlian $keahlian): RedirectResponse

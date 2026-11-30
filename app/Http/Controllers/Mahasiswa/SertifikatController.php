@@ -77,7 +77,8 @@ class SertifikatController extends Controller
         $sertifikat->save();
 
         return redirect()->route('mahasiswa.sertifikat.index')
-            ->with('success', 'Sertifikat berhasil ditambahkan dan masuk antrean verifikasi BAAK ITB.');
+            ->with('success', 'Sertifikat berhasil diunggah dan masuk antrean verifikasi BAAK ITB.')
+            ->with('popup_title', 'Sertifikat Berhasil Diunggah');
     }
 
     public function show(Sertifikat $sertifikat): View
@@ -118,15 +119,27 @@ class SertifikatController extends Controller
             'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
         ]);
 
-        // Jika sertifikat sebelumnya ditolak atau diubah berkasnya, ajukan ulang untuk verifikasi
-        if ($sertifikat->status_verifikasi === Sertifikat::STATUS_DITOLAK || $request->hasFile('file_sertifikat')) {
+        // Cegah manipulasi metadata setelah disetujui (Integritas Verifikasi):
+        // setiap perubahan pada sertifikat disetujui/ditolak atau penggantian berkas wajib diverifikasi ulang
+        $statusReset = false;
+        if (
+            $sertifikat->status_verifikasi === Sertifikat::STATUS_DITOLAK
+            || $request->hasFile('file_sertifikat')
+            || ($sertifikat->status_verifikasi === Sertifikat::STATUS_DISETUJUI && $sertifikat->isDirty())
+        ) {
             $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
+            $statusReset = true;
         }
 
         $sertifikat->save();
 
+        $pesan = $statusReset
+            ? 'Perubahan sertifikat berhasil disimpan dan diajukan kembali ke antrean verifikasi BAAK ITB.'
+            : 'Perubahan sertifikat berhasil disimpan.';
+
         return redirect()->route('mahasiswa.sertifikat.show', $sertifikat)
-            ->with('success', 'Perubahan sertifikat berhasil disimpan.');
+            ->with('success', $pesan)
+            ->with('popup_title', 'Sertifikat Diperbarui');
     }
 
     public function destroy(Sertifikat $sertifikat): RedirectResponse
@@ -140,6 +153,7 @@ class SertifikatController extends Controller
         $sertifikat->delete();
 
         return redirect()->route('mahasiswa.sertifikat.index')
-            ->with('success', 'Sertifikat berhasil dihapus dari arsip Anda.');
+            ->with('success', 'Sertifikat berhasil dihapus dari arsip Anda.')
+            ->with('popup_title', 'Sertifikat Dihapus');
     }
 }

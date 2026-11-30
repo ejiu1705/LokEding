@@ -5,12 +5,28 @@
 @section('page_subtitle', 'Statistik agregasi sertifikat, antrean verifikasi BAAK, dan distribusi portofolio lintas program studi.')
 
 @section('page_actions')
+    <a href="{{ route('admin.verifikasi.ekspor') }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
+    </a>
     <a href="{{ route('admin.verifikasi.index', ['status' => 'menunggu']) }}" class="btn btn-primary btn-sm">
         <i class="bi bi-patch-check me-1"></i>Antrean Verifikasi ({{ $statistik['sertifikat_menunggu'] }})
     </a>
 @endsection
 
 @section('content')
+@if ($statistik['sertifikat_menunggu'] > 0)
+    <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4"
+         style="background: var(--status-pending-bg); color: var(--status-pending); border-left: 3px solid var(--status-pending) !important;">
+        <div class="small fw-semibold d-flex align-items-center gap-2">
+            <i class="bi bi-bell-fill fs-5"></i>
+            <span>Terdapat <strong>{{ $statistik['sertifikat_menunggu'] }} permintaan persetujuan sertifikat</strong> yang menunggu verifikasi BAAK ITB.</span>
+        </div>
+        <a href="{{ route('admin.verifikasi.index', ['status' => 'menunggu']) }}" class="btn btn-primary btn-sm">
+            Periksa Sekarang <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+@endif
+
 {{-- 4 KPI Tingkat Kampus --}}
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
@@ -70,9 +86,12 @@
                                 <tr>
                                     <td>
                                         <div class="fw-semibold small" style="color: var(--itb-midnight);">{{ $item->judul }}</div>
-                                        <div class="small text-secondary">
-                                            {{ $item->mahasiswa->user->name }}
-                                            <span class="font-mono-tabular">({{ $item->mahasiswa->nim }})</span> · {{ $item->mahasiswa->programStudi->kode_prodi }}
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                            <span class="lok-badge-tech fw-semibold"><i class="bi bi-hash me-1"></i>{{ $item->nomor_sertifikat }}</span>
+                                            <span class="small text-secondary">
+                                                {{ $item->mahasiswa->user->name }}
+                                                <span class="font-mono-tabular">({{ $item->mahasiswa->nim }})</span> · {{ $item->mahasiswa->programStudi->kode_prodi }}
+                                            </span>
                                         </div>
                                     </td>
                                     <td><span class="lok-badge lok-badge-prodi">{{ $item->kategori->nama }}</span></td>

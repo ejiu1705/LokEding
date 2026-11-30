@@ -48,11 +48,14 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2 lok-no-print">
                     <button type="button" class="btn btn-primary btn-sm"
                             data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
                             data-copy-label="Tautan profil {{ $mahasiswa->user->name }} disalin ke clipboard.">
                         <i class="bi bi-share me-1"></i>Salin Tautan Profil
+                    </button>
+                    <button type="button" onclick="window.print()" class="btn btn-mint btn-sm">
+                        <i class="bi bi-printer me-1"></i>Cetak / PDF
                     </button>
                     <a href="{{ route('direktori.index') }}" class="btn btn-outline-slate btn-sm">
                         <i class="bi bi-arrow-left me-1"></i>Direktori
@@ -61,7 +64,7 @@
             </div>
 
             {{-- Tab Filter Seksi Interaktif --}}
-            <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top" id="profileSectionTabs">
+            <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top lok-no-print" id="profileSectionTabs">
                 <button type="button" class="lok-filter-pill active" data-tab="semua">Semua Bagian</button>
                 <button type="button" class="lok-filter-pill" data-tab="sertifikat">
                     Sertifikat Terverifikasi ({{ $mahasiswa->sertifikatDisetujui->count() }})
@@ -113,7 +116,16 @@
                         @foreach ($mahasiswa->sertifikatDisetujui as $srt)
                             <div class="p-3 rounded-3 border lok-card-interactive bg-white">
                                 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-1">
-                                    <span class="lok-badge lok-badge-prodi">{{ $srt->kategori->nama }}</span>
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                        <span class="lok-badge lok-badge-prodi">{{ $srt->kategori->nama }}</span>
+                                        @if ($srt->tanggal_kedaluwarsa)
+                                            @if ($srt->isKedaluwarsa())
+                                                <span class="lok-badge lok-badge-ditolak" style="font-size: 0.7rem;">Kedaluwarsa</span>
+                                            @else
+                                                <span class="lok-badge lok-badge-disetujui" style="font-size: 0.7rem;">Aktif s/d {{ $srt->tanggal_kedaluwarsa->translatedFormat('M Y') }}</span>
+                                            @endif
+                                        @endif
+                                    </div>
                                     <span class="font-mono-tabular small text-secondary" style="font-size: 0.74rem;">
                                         Terbit {{ $srt->tanggal_terbit?->translatedFormat('d M Y') }}
                                     </span>
@@ -164,8 +176,8 @@
                 @else
                     <div class="row g-3">
                         @foreach ($mahasiswa->portofolios as $porto)
-                            <div class="col-md-6">
-                                <div class="lok-card lok-card-interactive h-100 d-flex flex-column overflow-hidden">
+                            <div class="col-md-6" id="portofolio-{{ $porto->id }}">
+                                <div class="lok-card lok-card-interactive lok-portfolio-anchor h-100 d-flex flex-column overflow-hidden">
                                     @if ($porto->thumbnailUrl())
                                         <div style="height: 145px; overflow: hidden; border-bottom: 1px solid var(--border-subtle);">
                                             <img src="{{ $porto->thumbnailUrl() }}" alt="{{ $porto->judul }}" class="w-100 h-100 object-fit-cover">
@@ -180,7 +192,7 @@
                                                 <span class="lok-badge-tech">{{ $tech }}</span>
                                             @endforeach
                                         </div>
-                                        <div class="d-flex gap-2 pt-2 border-top">
+                                        <div class="d-flex flex-wrap gap-2 pt-2 border-top lok-no-print">
                                             @if ($porto->tautan_demo)
                                                 <a href="{{ $porto->tautan_demo }}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">
                                                     <i class="bi bi-box-arrow-up-right me-1"></i>Demo
@@ -191,6 +203,12 @@
                                                     <i class="bi bi-github me-1"></i>Repositori
                                                 </a>
                                             @endif
+                                            <button type="button" class="btn btn-outline-slate btn-sm ms-auto"
+                                                    data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}#portofolio-{{ $porto->id }}"
+                                                    data-copy-label="Tautan karya '{{ $porto->judul }}' disalin."
+                                                    title="Salin Tautan Karya Portofolio Ini">
+                                                <i class="bi bi-link-45deg me-1"></i>Salin Link
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
