@@ -4,10 +4,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     initFloatingPillNavbar();
+    initLivingHoneycombCanvas(prefersReducedMotion);
+    initCursorAura(prefersReducedMotion);
     initScrollProgressAndParallax(prefersReducedMotion);
     initBackToTopOrb();
     initGlobalClickRipples(prefersReducedMotion);
-    initInteractiveCardSpotlights(prefersReducedMotion);
+    initInteractive3DCardsAndMagnetism(prefersReducedMotion);
     initElegantScrollReveals(prefersReducedMotion);
     initAnimatedCountersAndBars(prefersReducedMotion);
     initNavigationAndFormFeedback();
@@ -16,7 +18,286 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * 1. Scroll Progress Ribbon + Navbar Depth + Subtle Ambient Orb Parallax
+ * 1. Living Interactive Honeycomb Constellation & Click Particle Burst Canvas
+ *    - Floating translucent hexagons rotating & drifting with scroll parallax
+ *    - Golden/coral/emerald nectar particles connected by constellation threads near cursor
+ *    - Every click anywhere spawns a burst of 14 glowing particles + expanding hexagon shockwave
+ */
+function initLivingHoneycombCanvas(reduced) {
+    const canvas = document.getElementById('wb-ambient-canvas');
+    if (!canvas || reduced) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const palette = [
+        'rgba(242, 170, 0, ',   // Buzz Gold
+        'rgba(234, 88, 12, ',   // Sunset Coral
+        'rgba(205, 112, 0, ',   // Amber Honey
+        'rgba(16, 185, 129, ',  // Mint Verified Accent
+        'rgba(76, 37, 0, ',     // Espresso Bark
+    ];
+
+    const pointer = { x: width * 0.5, y: height * 0.35, active: false };
+    let scrollDelta = 0;
+    let lastScrollY = window.scrollY || 0;
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }, { passive: true });
+
+    window.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+        const cur = window.scrollY || 0;
+        scrollDelta = Math.max(-28, Math.min(28, cur - lastScrollY));
+        lastScrollY = cur;
+    }, { passive: true });
+
+    // Ambient drifting hexagons
+    const hexCount = Math.min(18, Math.max(10, Math.floor(width / 95)));
+    const hexagons = Array.from({ length: hexCount }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: 16 + Math.random() * 28,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.008,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.18 - Math.random() * 0.32,
+        colorPrefix: palette[i % palette.length],
+        alpha: 0.11 + Math.random() * 0.14,
+        depth: 0.4 + Math.random() * 0.8,
+    }));
+
+    // Ambient pollen/nectar nodes for constellation threads
+    const nodeCount = Math.min(34, Math.max(16, Math.floor(width / 48)));
+    const nodes = Array.from({ length: nodeCount }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1.8 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        colorPrefix: palette[i % 4],
+        alpha: 0.28 + Math.random() * 0.35,
+        phase: Math.random() * Math.PI * 2,
+    }));
+
+    // Click burst particles & expanding hexagonal rings
+    const bursts = [];
+    const rings = [];
+
+    window.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+
+        rings.push({
+            x: e.clientX,
+            y: e.clientY,
+            radius: 6,
+            maxRadius: 68,
+            angle: Math.random() * Math.PI,
+            alpha: 0.65,
+            colorPrefix: palette[Math.floor(Math.random() * 3)],
+        });
+
+        for (let i = 0; i < 14; i++) {
+            const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.25;
+            const speed = 1.8 + Math.random() * 4.2;
+            bursts.push({
+                x: e.clientX,
+                y: e.clientY,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 0.6,
+                size: 2.5 + Math.random() * 3.5,
+                alpha: 0.9,
+                rot: Math.random() * Math.PI,
+                vRot: (Math.random() - 0.5) * 0.14,
+                isHex: i % 2 === 0,
+                colorPrefix: palette[i % 4],
+            });
+        }
+    }, { passive: true });
+
+    const drawHexPath = (x, y, r, rot) => {
+        ctx.beginPath();
+        for (let s = 0; s < 6; s++) {
+            const a = rot + (s * Math.PI) / 3;
+            const px = x + r * Math.cos(a);
+            const py = y + r * Math.sin(a);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+    };
+
+    const render = () => {
+        ctx.clearRect(0, 0, width, height);
+        scrollDelta *= 0.9;
+
+        // 1. Draw drifting hexagons
+        for (const h of hexagons) {
+            h.x += h.vx;
+            h.y += h.vy - scrollDelta * 0.18 * h.depth;
+            h.angle += h.spin + scrollDelta * 0.0012;
+
+            if (pointer.active) {
+                const dx = h.x - pointer.x;
+                const dy = h.y - pointer.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 170 && dist > 1) {
+                    const push = (1 - dist / 170) * 0.95;
+                    h.x += (dx / dist) * push;
+                    h.y += (dy / dist) * push;
+                }
+            }
+
+            if (h.y < -h.radius * 2) h.y = height + h.radius;
+            if (h.y > height + h.radius * 2) h.y = -h.radius;
+            if (h.x < -h.radius * 2) h.x = width + h.radius;
+            if (h.x > width + h.radius * 2) h.x = -h.radius;
+
+            drawHexPath(h.x, h.y, h.radius, h.angle);
+            ctx.strokeStyle = `${h.colorPrefix}${h.alpha})`;
+            ctx.lineWidth = 1.35;
+            ctx.stroke();
+
+            ctx.fillStyle = `${h.colorPrefix}${h.alpha * 0.22})`;
+            ctx.fill();
+        }
+
+        // 2. Draw constellation pollen nodes + threads
+        for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.phase += 0.03;
+            n.x += n.vx + Math.sin(n.phase) * 0.15;
+            n.y += n.vy - scrollDelta * 0.08;
+
+            if (n.x < 0) n.x = width;
+            if (n.x > width) n.x = 0;
+            if (n.y < 0) n.y = height;
+            if (n.y > height) n.y = 0;
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = `${n.colorPrefix}${n.alpha})`;
+            ctx.fill();
+
+            // Connect nearby nodes
+            for (let j = i + 1; j < nodes.length; j++) {
+                const m = nodes[j];
+                const d = Math.hypot(n.x - m.x, n.y - m.y);
+                if (d < 115) {
+                    const lineAlpha = (1 - d / 115) * 0.12;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(m.x, m.y);
+                    ctx.strokeStyle = `rgba(205, 112, 0, ${lineAlpha})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            }
+
+            // Connect to cursor
+            if (pointer.active) {
+                const cd = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+                if (cd < 165) {
+                    const cAlpha = (1 - cd / 165) * 0.26;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(pointer.x, pointer.y);
+                    ctx.strokeStyle = `rgba(234, 88, 12, ${cAlpha})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // 3. Draw click shockwave hexagon rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+            const rg = rings[i];
+            rg.radius += (rg.maxRadius - rg.radius) * 0.14;
+            rg.angle += 0.025;
+            rg.alpha *= 0.91;
+
+            drawHexPath(rg.x, rg.y, rg.radius, rg.angle);
+            ctx.strokeStyle = `${rg.colorPrefix}${rg.alpha})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            if (rg.alpha < 0.03) rings.splice(i, 1);
+        }
+
+        // 4. Draw click particle bursts
+        for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i];
+            b.x += b.vx;
+            b.y += b.vy;
+            b.vy += 0.09; // gentle gravity
+            b.vx *= 0.97;
+            b.rot += b.vRot;
+            b.alpha *= 0.93;
+
+            if (b.isHex) {
+                drawHexPath(b.x, b.y, b.size * 1.45, b.rot);
+                ctx.fillStyle = `${b.colorPrefix}${b.alpha})`;
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+                ctx.fillStyle = `${b.colorPrefix}${b.alpha})`;
+                ctx.fill();
+            }
+
+            if (b.alpha < 0.04) bursts.splice(i, 1);
+        }
+
+        window.requestAnimationFrame(render);
+    };
+
+    window.requestAnimationFrame(render);
+}
+
+/**
+ * 2. Smooth Spring-Physics Cursor Aura Follower
+ */
+function initCursorAura(reduced) {
+    const aura = document.getElementById('wb-cursor-aura');
+    if (!aura || reduced || !window.matchMedia('(hover: hover)').matches) return;
+
+    let targetX = window.innerWidth * 0.5;
+    let targetY = window.innerHeight * 0.4;
+    let curX = targetX;
+    let curY = targetY;
+    let shown = false;
+
+    window.addEventListener('pointermove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!shown) {
+            shown = true;
+            aura.style.opacity = '1';
+        }
+    }, { passive: true });
+
+    const tick = () => {
+        curX += (targetX - curX) * 0.14;
+        curY += (targetY - curY) * 0.14;
+        aura.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
+        window.requestAnimationFrame(tick);
+    };
+
+    window.requestAnimationFrame(tick);
+}
+
+/**
+ * 3. Scroll Progress Ribbon + Navbar Depth + Subtle Ambient Orb Parallax
  */
 function initScrollProgressAndParallax(reduced) {
     const progressBar = document.getElementById('wb-scroll-progress');
@@ -39,10 +320,10 @@ function initScrollProgressAndParallax(reduced) {
         }
 
         if (!reduced && orbs.length) {
-            const offset = Math.min(scrollTop * 0.14, 90);
+            const offset = Math.min(scrollTop * 0.16, 110);
             orbs.forEach((orb, idx) => {
                 const dir = idx % 2 === 0 ? 1 : -1;
-                orb.style.marginTop = `${offset * dir * 0.55}px`;
+                orb.style.marginTop = `${offset * dir * 0.6}px`;
             });
         }
 
@@ -60,14 +341,14 @@ function initScrollProgressAndParallax(reduced) {
 }
 
 /**
- * 2. Floating Back-to-Top Honey Orb
+ * 4. Floating Back-to-Top Honey Orb
  */
 function initBackToTopOrb() {
     const btn = document.getElementById('wb-back-to-top');
     if (!btn) return;
 
     const sync = () => {
-        btn.classList.toggle('is-visible', (window.scrollY || 0) > 260);
+        btn.classList.toggle('is-visible', (window.scrollY || 0) > 240);
     };
 
     window.addEventListener('scroll', sync, { passive: true });
@@ -79,7 +360,7 @@ function initBackToTopOrb() {
 }
 
 /**
- * 3. Tactile Honey-Gold Click Ripple on Every Button, Styled Link, Summary & Interactive Card
+ * 5. Tactile Honey-Gold-Coral Click Ripple on Every Button, Styled Link, Summary & Card
  */
 function initGlobalClickRipples(reduced) {
     if (reduced) return;
@@ -90,7 +371,6 @@ function initGlobalClickRipples(reduced) {
         const target = e.target.closest('button:not(:disabled), a[class*="rounded-"], summary, a.group');
         if (!target) return;
 
-        // Avoid clipping floating pill shell or tiny inline icons without padding
         if (target.id === 'pill-orb-trigger' || target.closest('.floating-pill-shell.is-shrunk')) return;
 
         const rect = target.getBoundingClientRect();
@@ -100,7 +380,7 @@ function initGlobalClickRipples(reduced) {
 
         const ripple = document.createElement('span');
         ripple.className = 'wb-ripple';
-        const size = Math.max(rect.width, rect.height) * 0.9;
+        const size = Math.max(rect.width, rect.height) * 0.95;
         ripple.style.width = `${size}px`;
         ripple.style.height = `${size}px`;
         ripple.style.left = `${e.clientX - rect.left}px`;
@@ -112,35 +392,63 @@ function initGlobalClickRipples(reduced) {
 }
 
 /**
- * 4. Cursor-Tracking Warm Spotlight & Gentle Micro-Lift on Cards (Desktop Hover Only)
+ * 6. Real 3D Card Tilt Physics + Cursor Spotlight + Magnetic Button Pull
  */
-function initInteractiveCardSpotlights(reduced) {
+function initInteractive3DCardsAndMagnetism(reduced) {
     if (reduced || !window.matchMedia('(hover: hover)').matches) return;
 
     const cards = document.querySelectorAll('.honey-card, .honey-card-strong, .espresso-card');
     cards.forEach((card) => {
-        // Add subtle lift hover class to compact grid cards (avoid lifting huge full-width heroes)
-        if (card.closest('.grid') && card.getBoundingClientRect().height < 420) {
-            card.classList.add('wb-interactive-card');
-        }
-
         card.addEventListener('pointermove', (e) => {
             const rect = card.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
+
             card.style.setProperty('--mx', `${x}px`);
             card.style.setProperty('--my', `${y}px`);
             card.style.setProperty('--spot-opacity', '1');
+
+            // Apply gentle 3D tilt (stronger on compact cards, subtle on large containers)
+            const maxDeg = rect.height < 360 ? 3.2 : 1.1;
+            const normX = (x / rect.width) - 0.5;
+            const normY = (y / rect.height) - 0.5;
+            const rx = (-normY * maxDeg).toFixed(2);
+            const ry = (normX * maxDeg).toFixed(2);
+            const lift = rect.height < 420 ? '-4px' : '-2px';
+
+            card.style.setProperty('--rx', `${rx}deg`);
+            card.style.setProperty('--ry', `${ry}deg`);
+            card.style.setProperty('--lift', lift);
         }, { passive: true });
 
         card.addEventListener('pointerleave', () => {
             card.style.setProperty('--spot-opacity', '0');
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+            card.style.setProperty('--lift', '0px');
+        }, { passive: true });
+    });
+
+    // Magnetic hover pull on primary buttons & pill links
+    const magnetics = document.querySelectorAll('.btn-shimmer, button[type="submit"], #whoibuzz-floating-pill a');
+    magnetics.forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+            const rect = el.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+            const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+            el.style.setProperty('--tx', `${dx.toFixed(1)}px`);
+            el.style.setProperty('--ty', `${dy.toFixed(1)}px`);
+        }, { passive: true });
+
+        el.addEventListener('pointerleave', () => {
+            el.style.setProperty('--tx', '0px');
+            el.style.setProperty('--ty', '0px');
         }, { passive: true });
     });
 }
 
 /**
- * 5. Graceful Scroll-Triggered Reveal Choreography (Sections, Cards, Grid Children & Table Rows)
+ * 7. Graceful Scroll-Triggered Reveal Choreography (Sections, Cards, Grid Children & Table Rows)
  */
 function initElegantScrollReveals(reduced) {
     if (reduced || !('IntersectionObserver' in window)) return;
@@ -162,13 +470,10 @@ function initElegantScrollReveals(reduced) {
         });
     }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
 
-    const observedList = [];
-
     revealSections.forEach((el) => {
         if (el.parentElement && el.parentElement.closest('.reveal-ready')) return;
         const rect = el.getBoundingClientRect();
         el.classList.add('reveal-ready');
-        observedList.push(el);
 
         if (rect.top < window.innerHeight * 0.94) {
             requestAnimationFrame(() => el.classList.add('is-visible'));
@@ -177,7 +482,6 @@ function initElegantScrollReveals(reduced) {
         }
     });
 
-    // Subtle staggered reveal for table rows & card grid children
     const childItems = document.querySelectorAll('main tbody tr, main .grid > .honey-card, main .grid > .honey-card-strong, main .space-y-3\\.5 > a');
     const childObserver = new IntersectionObserver((entries) => {
         let idx = 0;
@@ -196,7 +500,6 @@ function initElegantScrollReveals(reduced) {
         if (item.classList.contains('reveal-ready')) return;
         const rect = item.getBoundingClientRect();
         item.classList.add('reveal-item');
-        observedList.push(item);
 
         if (rect.top < window.innerHeight * 0.96) {
             requestAnimationFrame(() => item.classList.add('is-visible'));
@@ -205,21 +508,19 @@ function initElegantScrollReveals(reduced) {
         }
     });
 
-    // Safety net: clear inline transitionDelay after reveal so hover transitions stay instant
     document.addEventListener('transitionend', (e) => {
-        if (e.target && (e.target.classList?.contains('is-visible'))) {
+        if (e.target && e.target.classList?.contains('is-visible')) {
             e.target.style.transitionDelay = '';
         }
     });
 }
 
 /**
- * 6. Animated KPI Number Count-Up & Smooth Progress Bar Sweeps
+ * 8. Animated KPI Number Count-Up & Smooth Progress Bar Sweeps
  */
 function initAnimatedCountersAndBars(reduced) {
     if (reduced || !('IntersectionObserver' in window)) return;
 
-    // Auto-detect clean numeric KPI figures (e.g., "130", "9", "7", "100%")
     const statCandidates = document.querySelectorAll('main p[class*="text-2xl"], main p[class*="text-3xl"], main span[class*="text-3xl"]');
     const counterObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -232,7 +533,7 @@ function initAnimatedCountersAndBars(reduced) {
             const prefix = el.dataset.wbPrefix || '';
             if (Number.isNaN(target) || target === 0) return;
 
-            const duration = 820;
+            const duration = 880;
             const start = performance.now();
 
             const tick = (now) => {
@@ -262,7 +563,6 @@ function initAnimatedCountersAndBars(reduced) {
         counterObserver.observe(el);
     });
 
-    // Smooth width sweep for inline progress bars (style="width: XX%")
     const progressBars = document.querySelectorAll('main div[style*="width:"][class*="rounded-full"]');
     const barObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
@@ -288,7 +588,7 @@ function initAnimatedCountersAndBars(reduced) {
 }
 
 /**
- * 7. Top Loading Bar on Internal Navigation + Tactile Spinner on Form Submit
+ * 9. Top Loading Bar on Internal Navigation + Tactile Spinner on Form Submit
  */
 function initNavigationAndFormFeedback() {
     const loader = document.getElementById('wb-nav-loader');
@@ -320,7 +620,6 @@ function initNavigationAndFormFeedback() {
         }
     });
 
-    // Clear loader when browser restores page from bfcache (Back button)
     window.addEventListener('pageshow', () => {
         if (loader) loader.classList.remove('is-loading');
         document.querySelectorAll('.wb-btn-loading').forEach((btn) => {
@@ -351,7 +650,7 @@ function initNavigationAndFormFeedback() {
 }
 
 /**
- * 8. Smooth Dismissible Flash Toasts
+ * 10. Smooth Dismissible Flash Toasts
  */
 function initDismissibleToasts() {
     document.querySelectorAll('[data-wb-dismiss]').forEach((btn) => {
@@ -365,7 +664,7 @@ function initDismissibleToasts() {
 }
 
 /**
- * 9. Expandable Floating Pill Navbar (Icon Orb -> Dynamic Horizontal Expansion)
+ * 11. Expandable Floating Pill Navbar (Icon Orb -> Dynamic Horizontal Expansion)
  */
 function initFloatingPillNavbar() {
     const shell = document.getElementById('whoibuzz-floating-pill');
@@ -448,7 +747,7 @@ function initFloatingPillNavbar() {
 }
 
 /**
- * 10. Progressive 3-Step Certificate Wizard + AI Smart Certificate Parser (with step transitions)
+ * 12. Progressive 3-Step Certificate Wizard + AI Smart Certificate Parser
  */
 function initStudentWizard() {
     const form = document.getElementById('certificate-wizard-form');

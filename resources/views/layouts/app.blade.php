@@ -14,6 +14,17 @@
 </head>
 <body class="antialiased selection:bg-[#F2AA00] selection:text-[#4C2500] honeycomb-bg">
 
+    {{-- LAYER LATAR BELAKANG ANIMASI KUSTOM (Aurora Mesh + Honeycomb SVG + Interactive Canvas + Cursor Aura) --}}
+    <div id="wb-bg-stage" class="no-print" aria-hidden="true">
+        <div class="wb-aurora-blob wb-blob-gold"></div>
+        <div class="wb-aurora-blob wb-blob-coral"></div>
+        <div class="wb-aurora-blob wb-blob-amber"></div>
+        <div class="wb-aurora-blob wb-blob-teal"></div>
+        <div class="wb-hex-mesh"></div>
+        <canvas id="wb-ambient-canvas"></canvas>
+        <div id="wb-cursor-aura"></div>
+    </div>
+
     {{-- Indikator Progres Scroll & Loader Navigasi --}}
     <div id="wb-scroll-progress" class="no-print" aria-hidden="true"></div>
     <div id="wb-nav-loader" class="no-print" aria-hidden="true"></div>
@@ -21,7 +32,7 @@
     <x-floating-navbar />
 
     {{-- Notifikasi Sistem --}}
-    <div class="no-print max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24">
+    <div class="no-print relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24">
         @if (session('success'))
             <div class="wb-toast mb-6 rounded-2xl border border-[#CD7000]/40 bg-[#4C2500] text-[#FDF6DC] px-5 py-3.5 shadow-lg flex items-center justify-between gap-3 text-sm font-medium">
                 <div class="flex items-center gap-3">
@@ -63,12 +74,12 @@
     </div>
 
     {{-- Konten Utama --}}
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 @if(!session('success') && !session('error') && !$errors->any()) pt-4 @endif">
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 @if(!session('success') && !session('error') && !$errors->any()) pt-4 @endif">
         @yield('content')
     </main>
 
     {{-- Footer --}}
-    <footer class="no-print border-t border-[#4C2500]/15 bg-[#4C2500] text-[#F9E7A9]">
+    <footer class="no-print relative z-10 border-t border-[#4C2500]/15 bg-[#4C2500] text-[#F9E7A9]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="flex items-center gap-4">
                 <div class="bg-[#FDF6DC] rounded-2xl px-3.5 py-2 shadow-inner">

@@ -17,7 +17,7 @@
 
                 <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#FDF6DC] leading-[1.14]">
                     Rekam Jejak Prestasi &amp;
-                    <span class="text-[#F2AA00]">SKPI Mahasiswa</span>
+                    <span class="wb-gradient-text">SKPI Mahasiswa</span>
                     Tervalidasi Kampus.
                 </h1>
 
@@ -58,7 +58,7 @@
 
             {{-- Ringkasan Data & Verifikasi Cepat --}}
             <div class="lg:col-span-5">
-                <div class="rounded-[26px] bg-gradient-to-br from-[#FDF6DC] via-[#F9E7A9] to-[#FDF6DC] p-6 sm:p-7 text-[#4C2500] border-2 border-[#F2AA00] shadow-2xl">
+                <div class="wb-float-card rounded-[26px] bg-gradient-to-br from-[#FDF6DC] via-[#F9E7A9] to-[#FDF6DC] p-6 sm:p-7 text-[#4C2500] border-2 border-[#F2AA00] shadow-2xl">
                     <div class="flex items-center justify-between gap-4 pb-5 border-b border-[#4C2500]/15">
                         <img src="{{ asset('images/whoibuzz-logo.png') }}" alt="WHOI.BUZZ" class="h-14 sm:h-16 w-auto object-contain">
                         <div class="text-right">
