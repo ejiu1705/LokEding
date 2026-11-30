@@ -4,8 +4,8 @@
 
 @section('content')
 {{-- Functional Academic Header (Anti-AI-Slop: Langsung fungsional ke pencarian & data nyata ITB) --}}
-<section class="lok-blueprint-surface py-5">
-    <div class="container py-2 py-lg-4">
+<section class="lok-blueprint-surface py-4 py-lg-5">
+    <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1320px;">
         <div class="row g-4 align-items-center">
             <div class="col-lg-7" data-reveal>
                 <div class="lok-reg-tag mb-3">
@@ -123,8 +123,8 @@
 </section>
 
 {{-- Sebaran Program Studi ITB --}}
-<section class="py-4 border-bottom bg-white" style="border-color: var(--border-subtle) !important;">
-    <div class="container">
+<section class="py-4 border-bottom" style="background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(6px); border-color: var(--border-subtle) !important;">
+    <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <div class="font-mono-tabular small fw-bold text-uppercase" style="color: var(--itb-slate); letter-spacing: 0.06em;">
                 Telusuri per Program Studi ITB
@@ -152,7 +152,7 @@
 
 {{-- Direktori Mahasiswa Unggulan --}}
 <section class="py-5">
-    <div class="container">
+    <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-reveal>
             <div>
                 <span class="lok-reg-tag-light mb-2">PROFIL TERVERIFIKASI</span>
@@ -231,8 +231,8 @@
 </section>
 
 {{-- Sertifikat Terverifikasi Terbaru + Alur 4 Aktor --}}
-<section class="py-5 bg-white border-top" style="border-color: var(--border-subtle) !important;">
-    <div class="container">
+<section class="py-5 border-top" style="background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); border-color: var(--border-subtle) !important;">
+    <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="row g-4">
             <div class="col-lg-7" data-reveal>
                 <span class="lok-reg-tag-light mb-2">ARSIP SAH BAAK ITB</span>

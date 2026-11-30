@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="lok-blueprint-surface py-4">
-    <div class="container py-2">
+    <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1320px;">
         <div class="row align-items-end g-3">
             <div class="col-lg-8">
                 <span class="lok-reg-tag mb-2">DIREKTORI PUBLIK ITB</span>
@@ -22,7 +22,7 @@
     </div>
 </section>
 
-<div class="container py-4">
+<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1320px;">
     {{-- Panel Filter & Pencarian Interaktif --}}
     <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
         <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">

@@ -60,18 +60,177 @@ window.LokEding = {
     showToast,
 };
 
+/**
+ * [Tambahan di Luar Modul]
+ * Kanvas Geometris Interaktif ITB (palet #2B4963 / #5B93A4 / #D0EBE2):
+ * Titik simpul teknik bergerak lembut dan membentuk garis koordinat saat kursor mendekat.
+ */
+function initInteractiveBackground(prefersReduced) {
+    const canvas = document.getElementById('lokBgCanvas');
+    if (!canvas || prefersReduced) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let nodes = [];
+    const mouse = { x: -9999, y: -9999, active: false };
+    let rafId = null;
+
+    const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.max(24, Math.min(54, Math.floor((width * height) / 28000)));
+        nodes = Array.from({ length: targetCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.36,
+            vy: (Math.random() - 0.5) * 0.36,
+            r: 1.6 + Math.random() * 1.8,
+        }));
+    };
+
+    const draw = () => {
+        if (document.hidden) {
+            rafId = requestAnimationFrame(draw);
+            return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const linkDist = 148;
+        const mouseDist = 185;
+
+        for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+
+            if (n.x < -10) n.x = width + 10;
+            if (n.x > width + 10) n.x = -10;
+            if (n.y < -10) n.y = height + 10;
+            if (n.y > height + 10) n.y = -10;
+
+            // Interaksi halus menjauh/tertarik lembut dekat kursor
+            if (mouse.active) {
+                const dxm = mouse.x - n.x;
+                const dym = mouse.y - n.y;
+                const dm = Math.hypot(dxm, dym);
+                if (dm < mouseDist && dm > 1) {
+                    const alpha = (1 - dm / mouseDist) * 0.34;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = `rgba(43, 73, 99, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Garis koordinat antar simpul berdekatan
+            for (let j = i + 1; j < nodes.length; j++) {
+                const m = nodes[j];
+                const dist = Math.hypot(n.x - m.x, n.y - m.y);
+                if (dist < linkDist) {
+                    const alpha = (1 - dist / linkDist) * 0.2;
+                    ctx.beginPath();
+                    ctx.moveTo(n.x, n.y);
+                    ctx.lineTo(m.x, m.y);
+                    ctx.strokeStyle = `rgba(91, 147, 164, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 0.9;
+                    ctx.stroke();
+                }
+            }
+
+            // Titik simpul
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(43, 73, 99, 0.30)';
+            ctx.fill();
+        }
+
+        // Halo koordinat lembut mengikuti posisi kursor
+        if (mouse.active) {
+            const grad = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 130);
+            grad.addColorStop(0, 'rgba(91, 147, 164, 0.14)');
+            grad.addColorStop(0.55, 'rgba(208, 235, 226, 0.10)');
+            grad.addColorStop(1, 'rgba(208, 235, 226, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 130, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        rafId = requestAnimationFrame(draw);
+    };
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => {
+        mouse.active = false;
+    });
+
+    resize();
+    rafId = requestAnimationFrame(draw);
+    window.addEventListener('beforeunload', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+    });
+}
+
+/**
+ * [Tambahan di Luar Modul]
+ * Pelacakan posisi kursor pada kartu interaktif & header blueprint untuk spotlight halus.
+ */
+function initCursorSpotlight(prefersReduced) {
+    if (prefersReduced) return;
+
+    const selector = '.lok-card-interactive, .lok-stat-card, .lok-blueprint-surface';
+    document.addEventListener('mousemove', (e) => {
+        const target = e.target.closest(selector);
+        if (!target) return;
+        const rect = target.getBoundingClientRect();
+        target.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        target.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    }, { passive: true });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 1. Scroll-aware navbar shadow
-    const navbar = document.querySelector('.lok-navbar');
-    if (navbar) {
-        const syncNav = () => navbar.classList.toggle('is-scrolled', window.scrollY > 10);
-        syncNav();
-        window.addEventListener('scroll', syncNav, { passive: true });
+    // 0. Latar belakang kanvas geometris & spotlight kursor
+    initInteractiveBackground(prefersReduced);
+    initCursorSpotlight(prefersReduced);
+
+    // 1. Toggle Lipat/Bentang Sidebar Desktop (disimpan di localStorage)
+    const sidebarToggle = document.getElementById('lokSidebarToggle');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', () => {
+            const collapsed = document.documentElement.classList.toggle('lok-sidebar-is-collapsed');
+            localStorage.setItem('lokSidebarCollapsed', collapsed ? '1' : '0');
+        });
     }
 
-    // 2. Staggered Entrance Reveal via IntersectionObserver [Tambahan di Luar Modul]
+    // 2. Scroll-aware topbar shadow
+    const topbar = document.querySelector('.lok-topbar');
+    if (topbar) {
+        const syncTopbar = () => topbar.classList.toggle('is-scrolled', window.scrollY > 8);
+        syncTopbar();
+        window.addEventListener('scroll', syncTopbar, { passive: true });
+    }
+
+    // 3. Staggered Entrance Reveal via IntersectionObserver [Tambahan di Luar Modul]
     const revealEls = document.querySelectorAll('[data-reveal]');
     if (revealEls.length > 0) {
         if (prefersReduced || !('IntersectionObserver' in window)) {
@@ -86,13 +245,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         observer.unobserve(entry.target);
                     });
                 },
-                { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+                { threshold: 0.05, rootMargin: '0px 0px -16px 0px' }
             );
             revealEls.forEach((el) => observer.observe(el));
         }
     }
 
-    // 3. Animated Tabular Count-Up Numbers [Tambahan di Luar Modul]
+    // 4. Animated Tabular Count-Up Numbers [Tambahan di Luar Modul]
     const countEls = document.querySelectorAll('[data-count-to]');
     countEls.forEach((el) => {
         const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
@@ -101,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const duration = 640;
+        const duration = 700;
         const startTime = performance.now();
         const step = (now) => {
             const progress = Math.min((now - startTime) / duration, 1);
@@ -114,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(step);
     });
 
-    // 4. Animated Progress Bars & SVG Ring [Tambahan di Luar Modul]
+    // 5. Animated Progress Bars & SVG Ring [Tambahan di Luar Modul]
     requestAnimationFrame(() => {
         document.querySelectorAll('[data-bar-width]').forEach((bar) => {
             const pct = Math.max(0, Math.min(100, Number(bar.getAttribute('data-bar-width') || 0)));
@@ -123,14 +282,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.querySelectorAll('[data-ring-progress]').forEach((circle) => {
             const pct = Math.max(0, Math.min(100, Number(circle.getAttribute('data-ring-progress') || 0)));
-            const radius = Number(circle.getAttribute('r') || 42);
+            const radius = Number(circle.getAttribute('r') || 40);
             const circumference = 2 * Math.PI * radius;
             circle.style.strokeDasharray = `${circumference}`;
             circle.style.strokeDashoffset = `${circumference * (1 - pct / 100)}`;
         });
     });
 
-    // 5. Copy-to-Clipboard Buttons (Profil Publik, NIM, Nomor Sertifikat)
+    // 6. Copy-to-Clipboard Buttons
     document.querySelectorAll('[data-copy-text]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const text = btn.getAttribute('data-copy-text') || '';
@@ -150,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 6. Interactive Drag-and-Drop File Upload Zone [Tambahan di Luar Modul]
+    // 7. Interactive Drag-and-Drop File Upload Zone [Tambahan di Luar Modul]
     document.querySelectorAll('[data-dropzone]').forEach((zone) => {
         const input = zone.querySelector('input[type="file"]');
         const previewBox = zone.querySelector('[data-dropzone-preview]');
@@ -237,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 7. Submit Loading State (mencegah double submit)
+    // 8. Submit Loading State
     document.querySelectorAll('form[data-submit-loading]').forEach((form) => {
         form.addEventListener('submit', () => {
             const btn = form.querySelector('button[type="submit"]');
@@ -248,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 8. Interactive Certificate Preview Lightbox Modal
+    // 9. Interactive Certificate Preview Lightbox Modal
     const previewModalEl = document.getElementById('lokCertPreviewModal');
     if (previewModalEl) {
         const modal = new bootstrap.Modal(previewModalEl);
@@ -312,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 9. Quick-fill demo credentials on Login page (local demo mode)
+    // 10. Quick-fill demo credentials on Login page
     document.querySelectorAll('[data-demo-fill]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const emailInput = document.getElementById('email');
@@ -326,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 10. Show flash toast if present in data-flash-toast
+    // 11. Flash toast
     const flashMeta = document.getElementById('lokFlashToast');
     if (flashMeta) {
         const msg = flashMeta.getAttribute('data-message');

@@ -3,7 +3,7 @@
 @section('title', $mahasiswa->user->name . ' (' . $mahasiswa->nim . ') — Profil Publik LokEding ITB')
 
 @section('content')
-<div class="container py-4">
+<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1320px;">
     {{-- Kartu Header Profil 2 Lapis (Terinspirasi keterbacaan struktur LinkedIn, beridentitas Swiss Academic ITB) --}}
     <div class="lok-card overflow-hidden mb-4" data-reveal>
         <div class="lok-blueprint-surface lok-profile-banner p-4 d-flex justify-content-between align-items-start">

@@ -4,16 +4,19 @@
 
 @section('content')
 <section class="lok-blueprint-surface py-4">
-    <div class="container py-2">
-        <span class="lok-reg-tag mb-2">MODUL IV · SANCTUM &amp; JSON RESOURCE</span>
+    <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1320px;">
+        <span class="lok-reg-tag mb-2">
+            <span class="lok-live-dot"></span>
+            <span>MODUL IV · SANCTUM &amp; JSON RESOURCE</span>
+        </span>
         <h1 class="h2 fw-bold text-white mb-1">Klien Interaktif RESTful API v1</h1>
-        <p class="small mb-0" style="color: rgba(208, 235, 226, 0.84);">
+        <p class="small mb-0" style="color: rgba(208, 235, 226, 0.88);">
             Uji langsung endpoint <code>/api/v1/*</code> dari peramban menggunakan <code>fetch()</code> + <code>async/await</code> + sanitasi <code>esc()</code> anti-XSS.
         </p>
     </div>
 </section>
 
-<div class="container py-4">
+<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1320px;">
     <div class="row g-4">
         <div class="col-lg-5 d-flex flex-column gap-4">
             {{-- Endpoint Publik --}}

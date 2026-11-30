@@ -5,7 +5,7 @@
    LokEding — Institut Teknologi Bangkalan (ITB)
    Editorial / Swiss Academic Design System (Anti-AI-Slop)
    Palet Kustom: #0B1326 | #2B4963 | #5B93A4 | #D0EBE2
-   [Tambahan di Luar Modul] Custom CSS Tokens & Terukur Micro-Interactions
+   [Tambahan di Luar Modul] Custom CSS Tokens, Interactive Canvas & Motion
    ========================================================================== */
 
 :root {
@@ -14,46 +14,50 @@
     --itb-slate: #2B4963;
     --itb-slate-hover: #213A50;
     --itb-cerulean: #5B93A4;
-    --itb-cerulean-dark: #437686;
+    --itb-cerulean-dark: #3E6E7D;
     --itb-mint: #D0EBE2;
-    --itb-mint-soft: #EBF6F2;
+    --itb-mint-soft: #E9F5F1;
 
     /* Permukaan Editorial & Teks Berkontras Tinggi */
-    --bg-canvas: #F4F8F7;
+    --bg-canvas: #EEF5F3;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #E9F2EF;
-    --border-subtle: #D2E1DE;
-    --border-strong: #B4CBC7;
+    --bg-surface-glass: rgba(255, 255, 255, 0.92);
+    --bg-subtle: #E5F0ED;
+    --border-subtle: #CFE0DD;
+    --border-strong: #ADC6C2;
     --text-primary: #0B1326;
-    --text-secondary: #435768;
-    --text-muted: #5F7385;
+    --text-secondary: #3E5263;
+    --text-muted: #5A6F80;
 
     /* Status Semantik Verifikasi */
     --status-approved: #15803D;
-    --status-approved-bg: #E7F6EC;
+    --status-approved-bg: #E6F6EC;
     --status-pending: #B45309;
-    --status-pending-bg: #FEF4E2;
+    --status-pending-bg: #FEF3DF;
     --status-rejected: #B91C1C;
-    --status-rejected-bg: #FCEAEA;
+    --status-rejected-bg: #FCE9E9;
 
     /* Override Token Bootstrap 5.3.3 */
     --bs-primary: #2B4963;
     --bs-primary-rgb: 43, 73, 99;
     --bs-secondary: #5B93A4;
     --bs-secondary-rgb: 91, 147, 164;
-    --bs-body-bg: #F4F8F7;
+    --bs-body-bg: #EEF5F3;
     --bs-body-color: #0B1326;
-    --bs-border-color: #D2E1DE;
+    --bs-border-color: #CFE0DD;
+    --bs-code-color: #2B4963;
     --bs-link-color: #2B4963;
     --bs-link-hover-color: #0B1326;
     --bs-font-sans-serif: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Motion Curves */
+    /* Dimensi & Motion */
+    --sidebar-width: 268px;
+    --sidebar-collapsed-width: 78px;
     --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-    --duration-fast: 160ms;
-    --duration-base: 240ms;
-    --duration-slow: 420ms;
+    --duration-fast: 170ms;
+    --duration-base: 260ms;
+    --duration-slow: 460ms;
 }
 
 /* Base Typography & Editorial Polish */
@@ -68,6 +72,48 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Latar Belakang Interaktif Non-Polosan (Grid Koordinat Teknik ITB + Mint Wash) */
+.lok-interactive-body {
+    background-color: #EDF5F3;
+    background-image:
+        radial-gradient(circle at 14% 12%, rgba(208, 235, 226, 0.72) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(91, 147, 164, 0.14) 0%, transparent 44%),
+        radial-gradient(circle at 74% 88%, rgba(208, 235, 226, 0.56) 0%, transparent 46%),
+        radial-gradient(rgba(43, 73, 99, 0.12) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    background-attachment: fixed;
+}
+
+.lok-bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.75;
+}
+
+/* Override Inline <code> agar selaras palet ITB (menghilangkan pink bawaan Bootstrap) */
+code {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.85em;
+    color: var(--itb-slate);
+    background-color: var(--itb-mint-soft);
+    border: 1px solid var(--border-subtle);
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+}
+
+.lok-blueprint-surface code,
+.lok-sidebar code,
+footer code {
+    color: var(--itb-mint);
+    background-color: rgba(208, 235, 226, 0.14);
+    border: 1px solid rgba(208, 235, 226, 0.3);
 }
 
 .font-mono-tabular {
@@ -77,6 +123,23 @@ body {
 
 .tabular-nums {
     font-variant-numeric: tabular-nums;
+}
+
+/* Brand Mark Hover Craft */
+.lok-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    user-select: none;
+}
+
+.lok-brand-svg {
+    transition: transform var(--duration-base) var(--ease-out-expo), box-shadow var(--duration-base) ease;
+    border-radius: 8px;
+}
+
+.lok-brand-mark:hover .lok-brand-svg {
+    transform: translateY(-1px) scale(1.04);
+    box-shadow: 0 6px 16px -6px rgba(91, 147, 164, 0.55);
 }
 
 /* Custom Scrollbar Halus */
@@ -99,23 +162,81 @@ body {
 }
 
 /* ==========================================================================
-   Architectural Blueprint Surface (Karakter Khas Kampus Teknik ITB)
+   Architectural Blueprint Surface (Header Beranimasi + Cursor Spotlight)
    ========================================================================== */
 .lok-blueprint-surface {
     background-color: var(--itb-midnight);
     background-image:
+        radial-gradient(520px circle at var(--mx, 78%) var(--my, 28%), rgba(91, 147, 164, 0.28), transparent 60%),
         linear-gradient(to right, rgba(91, 147, 164, 0.11) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(91, 147, 164, 0.11) 1px, transparent 1px),
-        radial-gradient(circle at 88% 18%, rgba(91, 147, 164, 0.22) 0%, transparent 45%),
-        radial-gradient(circle at 12% 92%, rgba(43, 73, 99, 0.45) 0%, transparent 50%);
-    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+        radial-gradient(circle at 12% 94%, rgba(43, 73, 99, 0.58) 0%, transparent 52%);
+    background-size: 100% 100%, 34px 34px, 34px 34px, 100% 100%;
     position: relative;
+    overflow: hidden;
     color: #FFFFFF;
+}
+
+/* Sapuan garis drafting halus melintasi header */
+.lok-blueprint-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        115deg,
+        transparent 0%,
+        transparent 44%,
+        rgba(208, 235, 226, 0.055) 50%,
+        transparent 56%,
+        transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: lok-blueprint-sheen 9s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.lok-blueprint-surface > * {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes lok-blueprint-sheen {
+    0%, 20% { transform: translateX(-100%); }
+    55%, 100% { transform: translateX(100%); }
 }
 
 .lok-blueprint-accent-bar {
     height: 3px;
-    background: linear-gradient(90deg, var(--itb-slate) 0%, var(--itb-cerulean) 55%, var(--itb-mint) 100%);
+    background: linear-gradient(90deg, var(--itb-midnight) 0%, var(--itb-slate) 32%, var(--itb-cerulean) 68%, var(--itb-mint) 100%);
+    background-size: 200% 100%;
+    animation: lok-accent-flow 10s ease infinite;
+}
+
+@keyframes lok-accent-flow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Live Status Dot (Tenang & Profesional) */
+.lok-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--itb-mint);
+    box-shadow: 0 0 0 0 rgba(91, 147, 164, 0.65);
+    display: inline-block;
+    flex-shrink: 0;
+    animation: lok-dot-ring 2.6s ease-out infinite;
+}
+
+.lok-reg-tag-light .lok-live-dot {
+    background-color: var(--itb-cerulean);
+}
+
+@keyframes lok-dot-ring {
+    0% { box-shadow: 0 0 0 0 rgba(91, 147, 164, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(91, 147, 164, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(91, 147, 164, 0); }
 }
 
 .lok-reg-tag {
@@ -126,9 +247,9 @@ body {
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.28rem 0.65rem;
-    border-radius: 4px;
-    background: rgba(208, 235, 226, 0.12);
+    padding: 0.3rem 0.7rem;
+    border-radius: 5px;
+    background: rgba(208, 235, 226, 0.13);
     border: 1px solid rgba(208, 235, 226, 0.28);
     color: var(--itb-mint);
 }
@@ -136,25 +257,27 @@ body {
 .lok-reg-tag-light {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.42rem;
     font-family: var(--bs-font-monospace);
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    padding: 0.24rem 0.6rem;
-    border-radius: 4px;
+    padding: 0.26rem 0.64rem;
+    border-radius: 5px;
     background: var(--itb-mint-soft);
     border: 1px solid var(--border-subtle);
     color: var(--itb-slate);
 }
 
 /* ==========================================================================
-   Buttons & Interactive Controls
+   Buttons & Tactile Micro-Physics
    ========================================================================== */
 .btn {
     border-radius: 7px;
     font-weight: 600;
     letter-spacing: -0.01em;
+    position: relative;
+    overflow: hidden;
     transition:
         background-color var(--duration-fast) var(--ease-out-expo),
         border-color var(--duration-fast) var(--ease-out-expo),
@@ -164,7 +287,18 @@ body {
 }
 
 .btn:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.975);
+}
+
+.btn .bi-arrow-right,
+.btn .bi-chevron-right {
+    display: inline-block;
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.btn:hover .bi-arrow-right,
+.btn:hover .bi-chevron-right {
+    transform: translateX(3px);
 }
 
 .btn-primary {
@@ -178,7 +312,8 @@ body {
     background-color: var(--itb-midnight);
     border-color: var(--itb-midnight);
     color: #FFFFFF;
-    box-shadow: 0 6px 16px -6px rgba(11, 19, 38, 0.35);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -8px rgba(11, 19, 38, 0.42);
 }
 
 .btn-midnight {
@@ -192,6 +327,7 @@ body {
     background-color: var(--itb-slate);
     border-color: var(--itb-slate);
     color: #FFFFFF;
+    transform: translateY(-1px);
 }
 
 .btn-cerulean {
@@ -205,11 +341,12 @@ body {
     background-color: var(--itb-cerulean-dark);
     border-color: var(--itb-cerulean-dark);
     color: #FFFFFF;
+    transform: translateY(-1px);
 }
 
 .btn-mint {
     background-color: var(--itb-mint);
-    border: 1px solid rgba(43, 73, 99, 0.16);
+    border: 1px solid rgba(43, 73, 99, 0.18);
     color: var(--itb-midnight);
 }
 
@@ -218,10 +355,12 @@ body {
     background-color: #BCE2D6;
     border-color: var(--itb-cerulean);
     color: var(--itb-midnight);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -8px rgba(43, 73, 99, 0.32);
 }
 
 .btn-outline-slate {
-    background-color: transparent;
+    background-color: rgba(255, 255, 255, 0.85);
     border: 1px solid var(--border-strong);
     color: var(--itb-slate);
 }
@@ -231,6 +370,7 @@ body {
     background-color: var(--itb-mint-soft);
     border-color: var(--itb-cerulean);
     color: var(--itb-midnight);
+    transform: translateY(-1px);
 }
 
 /* Form Controls */
@@ -246,7 +386,7 @@ body {
 .form-control:focus,
 .form-select:focus {
     border-color: var(--itb-cerulean);
-    box-shadow: 0 0 0 3px rgba(91, 147, 164, 0.22);
+    box-shadow: 0 0 0 3px rgba(91, 147, 164, 0.24);
 }
 
 .form-label {
@@ -257,22 +397,34 @@ body {
 }
 
 /* ==========================================================================
-   Surfaces, Cards & Micro-Physics
+   Surfaces, Interactive Cards & Spotlight Sheen
    ========================================================================== */
 .lok-card {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-surface-glass);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-subtle);
     border-radius: 10px;
+    position: relative;
     transition:
         border-color var(--duration-base) var(--ease-out-expo),
         transform var(--duration-base) var(--ease-out-expo),
-        box-shadow var(--duration-base) var(--ease-out-expo);
+        box-shadow var(--duration-base) var(--ease-out-expo),
+        background-color var(--duration-base) ease;
+}
+
+.lok-card-interactive {
+    background-image: radial-gradient(
+        280px circle at var(--mx, -200px) var(--my, -200px),
+        rgba(208, 235, 226, 0.34),
+        transparent 68%
+    );
 }
 
 .lok-card-interactive:hover {
+    background-color: #FFFFFF;
     border-color: var(--itb-cerulean);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px -16px rgba(11, 19, 38, 0.22);
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px -18px rgba(11, 19, 38, 0.26);
 }
 
 .lok-card-header {
@@ -284,13 +436,19 @@ body {
     gap: 0.75rem;
 }
 
-/* KPI Stat Card with Structural Left Rail */
+/* KPI Stat Card with Structural Left Rail & Spotlight */
 .lok-stat-card {
-    background-color: var(--bg-surface);
+    background-color: var(--bg-surface-glass);
+    background-image: radial-gradient(
+        240px circle at var(--mx, -200px) var(--my, -200px),
+        rgba(208, 235, 226, 0.42),
+        transparent 68%
+    );
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-subtle);
     border-left: 3px solid var(--itb-slate);
     border-radius: 9px;
-    padding: 1.1rem 1.2rem;
+    padding: 1.15rem 1.2rem;
     position: relative;
     overflow: hidden;
     transition:
@@ -311,9 +469,9 @@ body {
 }
 
 .lok-stat-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     border-color: var(--itb-cerulean);
-    box-shadow: 0 10px 24px -16px rgba(11, 19, 38, 0.2);
+    box-shadow: 0 12px 26px -16px rgba(11, 19, 38, 0.24);
 }
 
 .lok-stat-card:hover::after {
@@ -327,8 +485,8 @@ body {
 .lok-stat-card.tone-midnight { border-left-color: var(--itb-midnight); }
 
 .lok-stat-icon {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 8px;
     display: inline-flex;
     align-items: center;
@@ -337,6 +495,13 @@ body {
     color: var(--itb-slate);
     font-size: 1.15rem;
     flex-shrink: 0;
+    transition: transform var(--duration-base) var(--ease-out-expo), background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.lok-stat-card:hover .lok-stat-icon {
+    transform: scale(1.08);
+    background: var(--itb-slate);
+    color: var(--itb-mint);
 }
 
 /* Status Badges */
@@ -355,19 +520,19 @@ body {
 .lok-badge-disetujui {
     background: var(--status-approved-bg);
     color: var(--status-approved);
-    border: 1px solid rgba(21, 128, 61, 0.22);
+    border: 1px solid rgba(21, 128, 61, 0.24);
 }
 
 .lok-badge-menunggu {
     background: var(--status-pending-bg);
     color: var(--status-pending);
-    border: 1px solid rgba(180, 83, 9, 0.22);
+    border: 1px solid rgba(180, 83, 9, 0.24);
 }
 
 .lok-badge-ditolak {
     background: var(--status-rejected-bg);
     color: var(--status-rejected);
-    border: 1px solid rgba(185, 28, 28, 0.22);
+    border: 1px solid rgba(185, 28, 28, 0.24);
 }
 
 .lok-badge-prodi {
@@ -377,136 +542,135 @@ body {
 }
 
 .lok-badge-tech {
-    background: #F1F6F5;
+    background: #F0F6F4;
     color: var(--itb-slate);
     border: 1px solid var(--border-subtle);
     font-family: var(--bs-font-monospace);
     font-size: 0.72rem;
-    padding: 0.2rem 0.5rem;
+    padding: 0.22rem 0.52rem;
     border-radius: 4px;
+    transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.lok-badge-tech:hover {
+    background: var(--itb-mint);
+    border-color: var(--itb-cerulean);
+    color: var(--itb-midnight);
 }
 
 /* ==========================================================================
-   Public Navbar & Active Sliding Underline
-   ========================================================================== */
-.lok-navbar {
-    background-color: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border-subtle);
-    transition: box-shadow var(--duration-base) ease;
-}
-
-.lok-navbar.is-scrolled {
-    box-shadow: 0 8px 24px -18px rgba(11, 19, 38, 0.22);
-}
-
-.lok-nav-link {
-    position: relative;
-    color: var(--text-secondary) !important;
-    font-weight: 600;
-    font-size: 0.9rem;
-    padding: 0.5rem 0.85rem !important;
-    transition: color var(--duration-fast) ease;
-}
-
-.lok-nav-link::after {
-    content: "";
-    position: absolute;
-    left: 0.85rem;
-    right: 0.85rem;
-    bottom: 0.15rem;
-    height: 2px;
-    background-color: var(--itb-cerulean);
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform var(--duration-base) var(--ease-out-expo);
-}
-
-.lok-nav-link:hover,
-.lok-nav-link.active {
-    color: var(--itb-midnight) !important;
-}
-
-.lok-nav-link:hover::after,
-.lok-nav-link.active::after {
-    transform: scaleX(1);
-}
-
-/* ==========================================================================
-   Dashboard Shell & Sidebar (#0B1326 Deep Midnight)
+   Unified Collapsible Sidebar Shell (#0B1326 Deep Midnight)
    ========================================================================== */
 .lok-shell {
     display: flex;
     min-height: 100vh;
+    position: relative;
+    z-index: 1;
 }
 
 .lok-sidebar {
-    width: 264px;
+    width: var(--sidebar-width);
     background-color: var(--itb-midnight);
+    background-image:
+        linear-gradient(180deg, rgba(43, 73, 99, 0.24) 0%, transparent 32%),
+        linear-gradient(to right, rgba(91, 147, 164, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(91, 147, 164, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
     color: #DCE7EC;
-    border-right: 1px solid rgba(91, 147, 164, 0.18);
+    border-right: 1px solid rgba(91, 147, 164, 0.22);
     display: flex;
     flex-direction: column;
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
+    overflow: hidden;
     flex-shrink: 0;
     z-index: 1020;
+    transition: width var(--duration-base) var(--ease-out-expo);
 }
 
 .lok-sidebar-section {
     font-family: var(--bs-font-monospace);
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgba(208, 235, 226, 0.55);
-    padding: 0.85rem 1.15rem 0.35rem;
+    letter-spacing: 0.11em;
+    color: rgba(208, 235, 226, 0.52);
+    padding: 0.9rem 1.15rem 0.35rem;
+    white-space: nowrap;
 }
 
 .lok-sidebar-link {
     display: flex;
     align-items: center;
-    gap: 0.72rem;
-    padding: 0.62rem 1rem;
-    margin: 0.14rem 0.7rem;
-    border-radius: 7px;
+    gap: 0.78rem;
+    padding: 0.64rem 1rem;
+    margin: 0.16rem 0.72rem;
+    border-radius: 8px;
     color: #CBD9E1;
     text-decoration: none;
     font-weight: 500;
     font-size: 0.89rem;
+    white-space: nowrap;
     position: relative;
     transition:
         background-color var(--duration-fast) var(--ease-out-expo),
         color var(--duration-fast) var(--ease-out-expo),
-        transform var(--duration-fast) var(--ease-out-expo);
+        transform var(--duration-fast) var(--ease-out-expo),
+        padding var(--duration-base) var(--ease-out-expo);
 }
 
 .lok-sidebar-link i {
-    font-size: 1.05rem;
+    font-size: 1.08rem;
     color: var(--itb-cerulean);
+    flex-shrink: 0;
     transition: color var(--duration-fast) ease, transform var(--duration-fast) ease;
 }
 
 .lok-sidebar-link:hover {
-    background-color: rgba(43, 73, 99, 0.55);
+    background-color: rgba(43, 73, 99, 0.62);
     color: #FFFFFF;
-    transform: translateX(2px);
+    transform: translateX(3px);
 }
 
 .lok-sidebar-link:hover i {
     color: var(--itb-mint);
+    transform: scale(1.08);
 }
 
 .lok-sidebar-link.active {
-    background-color: var(--itb-slate);
+    background: linear-gradient(90deg, var(--itb-slate) 0%, rgba(43, 73, 99, 0.86) 100%);
     color: #FFFFFF;
     font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--itb-mint);
+    box-shadow: inset 3px 0 0 var(--itb-mint), 0 6px 14px -8px rgba(0, 0, 0, 0.45);
 }
 
 .lok-sidebar-link.active i {
     color: var(--itb-mint);
+}
+
+/* Desktop Collapsed Rail Mode */
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop {
+    width: var(--sidebar-collapsed-width);
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-label {
+    display: none !important;
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-header {
+    justify-content: center !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link {
+    justify-content: center;
+    padding: 0.68rem 0;
+    margin: 0.22rem 0.65rem;
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
+    transform: scale(1.05);
 }
 
 .lok-main {
@@ -514,15 +678,22 @@ body {
     min-width: 0;
     display: flex;
     flex-direction: column;
+    position: relative;
 }
 
 .lok-topbar {
-    background: var(--bg-surface);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-subtle);
-    padding: 0.85rem 1.5rem;
+    padding: 0.78rem 1.5rem;
     position: sticky;
     top: 0;
     z-index: 1010;
+    transition: box-shadow var(--duration-base) ease;
+}
+
+.lok-topbar.is-scrolled {
+    box-shadow: 0 10px 26px -18px rgba(11, 19, 38, 0.26);
 }
 
 /* ==========================================================================
@@ -532,11 +703,11 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.38rem 0.85rem;
+    padding: 0.4rem 0.88rem;
     border-radius: 6px;
     font-size: 0.83rem;
     font-weight: 600;
-    background: var(--bg-surface);
+    background: rgba(255, 255, 255, 0.92);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     cursor: pointer;
@@ -548,12 +719,14 @@ body {
     border-color: var(--itb-cerulean);
     color: var(--itb-midnight);
     background: var(--itb-mint-soft);
+    transform: translateY(-1px);
 }
 
 .lok-filter-pill.active {
     background: var(--itb-slate);
     border-color: var(--itb-slate);
     color: #FFFFFF;
+    box-shadow: 0 6px 14px -8px rgba(11, 19, 38, 0.4);
 }
 
 .lok-avatar {
@@ -568,6 +741,11 @@ body {
     overflow: hidden;
     flex-shrink: 0;
     border: 2px solid var(--bg-surface);
+    transition: transform var(--duration-base) var(--ease-out-expo);
+}
+
+.lok-card-interactive:hover .lok-avatar {
+    transform: scale(1.05);
 }
 
 .lok-avatar img {
@@ -577,7 +755,7 @@ body {
 }
 
 .lok-profile-banner {
-    height: 170px;
+    height: 175px;
     border-radius: 10px 10px 0 0;
     overflow: hidden;
 }
@@ -592,7 +770,7 @@ body {
    Skill Meter, Analytics Bars & Timeline
    ========================================================================== */
 .lok-progress-track {
-    height: 7px;
+    height: 8px;
     border-radius: 4px;
     background: var(--bg-subtle);
     overflow: hidden;
@@ -603,7 +781,7 @@ body {
     border-radius: 4px;
     background: linear-gradient(90deg, var(--itb-slate), var(--itb-cerulean));
     width: 0;
-    transition: width 680ms var(--ease-out-expo);
+    transition: width 760ms var(--ease-out-expo);
 }
 
 .lok-timeline {
@@ -639,12 +817,13 @@ body {
     border-radius: 50%;
     background: var(--bg-surface);
     border: 2.5px solid var(--itb-cerulean);
-    transition: transform var(--duration-fast) ease, background-color var(--duration-fast) ease;
+    transition: transform var(--duration-fast) ease, background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
 
 .lok-timeline-item:hover .lok-timeline-dot {
-    transform: scale(1.25);
+    transform: scale(1.28);
     background: var(--itb-mint);
+    box-shadow: 0 0 0 4px rgba(91, 147, 164, 0.22);
 }
 
 /* ==========================================================================
@@ -667,7 +846,7 @@ body {
 }
 
 .lok-dropzone.is-dragover {
-    transform: scale(1.008);
+    transform: scale(1.01);
 }
 
 /* ==========================================================================
@@ -681,19 +860,23 @@ body {
     letter-spacing: 0.06em;
     font-weight: 700;
     border-bottom: 1px solid var(--border-subtle);
-    padding: 0.78rem 1rem;
+    padding: 0.8rem 1rem;
     white-space: nowrap;
 }
 
 .lok-table tbody td {
-    padding: 0.85rem 1rem;
+    padding: 0.86rem 1rem;
     vertical-align: middle;
     border-bottom: 1px solid var(--border-subtle);
-    transition: background-color var(--duration-fast) ease;
+    transition: background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
 
 .lok-table tbody tr:hover td {
     background-color: var(--itb-mint-soft);
+}
+
+.lok-table tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 var(--itb-cerulean);
 }
 
 .pagination .page-link {
@@ -712,12 +895,12 @@ body {
 }
 
 /* ==========================================================================
-   Skeleton Shimmer (Loading State) & Toast Notification
+   Skeleton Shimmer & Toast Notification
    ========================================================================== */
 .lok-skeleton {
-    background: linear-gradient(90deg, #E7F0EE 25%, #F4F9F8 50%, #E7F0EE 75%);
+    background: linear-gradient(90deg, #E2EEEC 25%, #F4FAF8 50%, #E2EEEC 75%);
     background-size: 200% 100%;
-    animation: lok-shimmer 1.4s ease-in-out infinite;
+    animation: lok-shimmer 1.35s ease-in-out infinite;
     border-radius: 6px;
 }
 
@@ -740,16 +923,16 @@ body {
 .lok-toast-item {
     background: var(--itb-midnight);
     color: #FFFFFF;
-    border: 1px solid rgba(91, 147, 164, 0.4);
+    border: 1px solid rgba(91, 147, 164, 0.45);
     border-left: 3px solid var(--itb-mint);
     border-radius: 8px;
-    padding: 0.8rem 1rem;
-    box-shadow: 0 14px 32px -12px rgba(11, 19, 38, 0.42);
+    padding: 0.82rem 1rem;
+    box-shadow: 0 16px 34px -12px rgba(11, 19, 38, 0.48);
     display: flex;
     align-items: center;
     gap: 0.65rem;
     font-size: 0.875rem;
-    animation: lok-toast-in 240ms var(--ease-out-expo) forwards;
+    animation: lok-toast-in 260ms var(--ease-out-expo) forwards;
 }
 
 .lok-toast-item.is-error {
@@ -757,7 +940,7 @@ body {
 }
 
 @keyframes lok-toast-in {
-    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -766,10 +949,10 @@ body {
    ========================================================================== */
 .js-ready [data-reveal] {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
     transition:
-        opacity 380ms var(--ease-out-expo),
-        transform 420ms var(--ease-out-expo);
+        opacity 420ms var(--ease-out-expo),
+        transform 480ms var(--ease-out-expo);
 }
 
 .js-ready [data-reveal].is-visible {
@@ -785,7 +968,7 @@ body {
 .lok-ring-value {
     stroke: var(--itb-cerulean);
     stroke-linecap: round;
-    transition: stroke-dashoffset 820ms var(--ease-out-expo);
+    transition: stroke-dashoffset 880ms var(--ease-out-expo);
 }
 
 /* Responsive Adjustments */
@@ -795,7 +978,7 @@ body {
     }
 
     .lok-topbar {
-        padding: 0.75rem 1rem;
+        padding: 0.72rem 1rem;
     }
 }
 
@@ -813,6 +996,10 @@ body {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    .lok-bg-canvas {
+        display: none;
     }
 
     .js-ready [data-reveal] {

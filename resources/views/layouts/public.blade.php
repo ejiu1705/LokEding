@@ -8,110 +8,135 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>document.documentElement.classList.add('js-ready');</script>
+    <script>
+        document.documentElement.classList.add('js-ready');
+        if (localStorage.getItem('lokSidebarCollapsed') === '1') {
+            document.documentElement.classList.add('lok-sidebar-is-collapsed');
+        }
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="d-flex flex-column min-vh-100">
-    <div class="lok-blueprint-accent-bar"></div>
+<body class="lok-interactive-body">
+    {{-- Kanvas Geometris Interaktif Latar Belakang [Tambahan di Luar Modul] --}}
+    <canvas id="lokBgCanvas" class="lok-bg-canvas" aria-hidden="true"></canvas>
 
-    <nav class="navbar navbar-expand-lg sticky-top lok-navbar py-2">
-        <div class="container">
-            <a class="navbar-brand py-1" href="{{ route('home') }}">
-                <x-brand-mark :size="34" />
-            </a>
+    <div class="lok-shell">
+        {{-- Desktop Collapsible Sidebar (Menggantikan Navbar Atas) --}}
+        <aside class="lok-sidebar lok-sidebar-desktop" id="lokDesktopSidebar" aria-label="Menu Navigasi Utama">
+            @include('partials.sidebar-nav')
+        </aside>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#lokPublicNav"
-                    aria-controls="lokPublicNav" aria-expanded="false" aria-label="Buka menu navigasi">
-                <i class="bi bi-list fs-3" style="color: var(--itb-midnight);"></i>
-            </button>
+        {{-- Mobile/Tablet Offcanvas Drawer (< 992px) --}}
+        <div class="offcanvas offcanvas-start border-0 p-0" tabindex="-1" id="lokMobileSidebar"
+             aria-labelledby="lokMobileSidebarLabel" style="width: 274px; background: var(--itb-midnight);">
+            <div class="visually-hidden" id="lokMobileSidebarLabel">Navigasi LokEding ITB</div>
+            @include('partials.sidebar-nav')
+        </div>
 
-            <div class="collapse navbar-collapse" id="lokPublicNav">
-                <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
-                    <li class="nav-item">
-                        <a class="nav-link lok-nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
-                            Beranda
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link lok-nav-link {{ request()->routeIs('direktori.*') ? 'active' : '' }}" href="{{ route('direktori.index') }}">
-                            Direktori Mahasiswa
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link lok-nav-link {{ request()->routeIs('api.explorer') ? 'active' : '' }}" href="{{ route('api.explorer') }}">
-                            REST API v1
-                        </a>
-                    </li>
-                </ul>
+        {{-- Area Konten Utama --}}
+        <div class="lok-main">
+            <div class="lok-blueprint-accent-bar"></div>
 
-                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+            {{-- Slim Contextual Topbar (Kontrol Sidebar + Quick Search + Status Sesi) --}}
+            <header class="lok-topbar d-flex align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    {{-- Tombol Drawer Mobile --}}
+                    <button class="btn btn-outline-slate btn-sm d-lg-none" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#lokMobileSidebar"
+                            aria-controls="lokMobileSidebar" aria-label="Buka menu navigasi">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+
+                    {{-- Tombol Lipat/Bentang Sidebar Desktop --}}
+                    <button class="btn btn-outline-slate btn-sm d-none d-lg-inline-flex align-items-center justify-content-center"
+                            type="button" id="lokSidebarToggle" title="Lipat / Bentangkan Sidebar" aria-label="Lipat atau bentangkan sidebar">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+
+                    {{-- Pencarian Cepat Direktori --}}
+                    <form method="GET" action="{{ route('direktori.index') }}" class="d-none d-md-flex align-items-center" style="width: 310px;">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0 text-secondary">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" name="cari" value="{{ request()->routeIs('direktori.*') ? request('cari') : '' }}"
+                                   placeholder="Cari NIM, nama, atau keahlian ITB..."
+                                   class="form-control border-start-0 bg-white">
+                        </div>
+                    </form>
+
+                    {{-- Mobile Brand Ringkas --}}
+                    <a href="{{ route('home') }}" class="d-md-none text-decoration-none">
+                        <x-brand-mark :size="28" />
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="lok-reg-tag-light d-none d-xl-inline-flex">
+                        <span class="lok-live-dot"></span>
+                        <span>ITB BANGKALAN · LIVE</span>
+                    </span>
                     @auth
                         <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-3">
                             <i class="bi bi-grid-1x2 me-1"></i>Dashboard
                         </a>
-                        <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-slate btn-sm px-3">
-                                <i class="bi bi-box-arrow-right me-1"></i>Keluar
-                            </button>
-                        </form>
                     @else
                         <a href="{{ route('login') }}" class="btn btn-outline-slate btn-sm px-3">Masuk</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm px-3">
-                            <i class="bi bi-person-plus me-1"></i>Daftar Mahasiswa
+                        <a href="{{ route('register') }}" class="btn btn-primary btn-sm px-3 d-none d-sm-inline-flex align-items-center gap-1">
+                            <i class="bi bi-person-plus"></i><span>Daftar</span>
                         </a>
                     @endauth
                 </div>
-            </div>
-        </div>
-    </nav>
+            </header>
 
-    <main class="flex-grow-1">
-        @yield('content')
-    </main>
+            <main class="flex-grow-1 position-relative">
+                @yield('content')
+            </main>
 
-    <footer class="mt-5 text-white" style="background: var(--itb-midnight); border-top: 3px solid var(--itb-cerulean);">
-        <div class="container py-5">
-            <div class="row g-4 align-items-start">
-                <div class="col-lg-5">
-                    <x-brand-mark :light="true" :size="36" />
-                    <p class="small mt-3 mb-2" style="color: rgba(208, 235, 226, 0.78); max-width: 420px;">
-                        Sistem Manajemen Sertifikat &amp; Portofolio Terverifikasi Mahasiswa Institut Teknologi Bangkalan (ITB), Bangkalan, Madura, Jawa Timur.
-                    </p>
-                    <div class="font-mono-tabular small" style="color: var(--itb-cerulean); font-size: 0.75rem;">
-                        Jl. Raya Telang Teknologi No. 17, Kamal, Bangkalan 69162
+            <footer class="mt-5 text-white position-relative" style="background: var(--itb-midnight); border-top: 3px solid var(--itb-cerulean);">
+                <div class="container-fluid px-4 py-5" style="max-width: 1320px;">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-lg-5">
+                            <x-brand-mark :light="true" :size="38" />
+                            <p class="small mt-3 mb-2" style="color: rgba(208, 235, 226, 0.78); max-width: 420px;">
+                                Sistem Manajemen Sertifikat &amp; Portofolio Terverifikasi Mahasiswa Institut Teknologi Bangkalan (ITB), Bangkalan, Madura, Jawa Timur.
+                            </p>
+                            <div class="font-mono-tabular small" style="color: var(--itb-cerulean); font-size: 0.75rem;">
+                                Jl. Raya Telang Teknologi No. 17, Kamal, Bangkalan 69162
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="font-mono-tabular text-uppercase small fw-semibold mb-2" style="color: var(--itb-mint); font-size: 0.72rem;">
+                                Navigasi Cepat
+                            </div>
+                            <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                                <li><a href="{{ route('home') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Beranda Kampus</a></li>
+                                <li><a href="{{ route('direktori.index') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Direktori Mahasiswa</a></li>
+                                <li><a href="{{ route('api.explorer') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Klien REST API v1</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="font-mono-tabular text-uppercase small fw-semibold mb-2" style="color: var(--itb-mint); font-size: 0.72rem;">
+                                Layanan Kemahasiswaan BAAK
+                            </div>
+                            <div class="small" style="color: rgba(255,255,255,0.78);">
+                                Seluruh sertifikat pada profil publik telah melalui pemeriksaan nomor dokumen dan berkas resmi oleh staf verifikator BAAK ITB.
+                            </div>
+                            <div class="mt-2 font-mono-tabular" style="font-size: 0.74rem; color: var(--itb-mint);">
+                                baak@itb-bangkalan.ac.id
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-top mt-4 pt-3 d-flex flex-wrap justify-content-between gap-2 small"
+                         style="border-color: rgba(91, 147, 164, 0.24) !important; color: rgba(208, 235, 226, 0.64);">
+                        <span>&copy; {{ date('Y') }} LokEding — Institut Teknologi Bangkalan.</span>
+                        <span class="font-mono-tabular">Laravel 13 · Bootstrap 5.3 · OWASP Guarded</span>
                     </div>
                 </div>
-                <div class="col-sm-6 col-lg-3">
-                    <div class="font-mono-tabular text-uppercase small fw-semibold mb-2" style="color: var(--itb-mint); font-size: 0.72rem;">
-                        Navigasi Cepat
-                    </div>
-                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                        <li><a href="{{ route('home') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.78);">Beranda Kampus</a></li>
-                        <li><a href="{{ route('direktori.index') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.78);">Direktori Mahasiswa</a></li>
-                        <li><a href="{{ route('api.explorer') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.78);">Klien REST API v1</a></li>
-                    </ul>
-                </div>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="font-mono-tabular text-uppercase small fw-semibold mb-2" style="color: var(--itb-mint); font-size: 0.72rem;">
-                        Layanan Kemahasiswaan BAAK
-                    </div>
-                    <div class="small" style="color: rgba(255,255,255,0.76);">
-                        Seluruh sertifikat pada profil publik telah melalui pemeriksaan nomor dokumen dan berkas resmi oleh staf verifikator BAAK ITB.
-                    </div>
-                    <div class="mt-2 font-mono-tabular" style="font-size: 0.74rem; color: var(--itb-mint);">
-                        baak@itb-bangkalan.ac.id
-                    </div>
-                </div>
-            </div>
-            <div class="border-top mt-4 pt-3 d-flex flex-wrap justify-content-between gap-2 small"
-                 style="border-color: rgba(91, 147, 164, 0.24) !important; color: rgba(208, 235, 226, 0.62);">
-                <span>&copy; {{ date('Y') }} LokEding — Institut Teknologi Bangkalan.</span>
-                <span class="font-mono-tabular">Laravel 13 · Bootstrap 5.3 · OWASP Guarded</span>
-            </div>
+            </footer>
         </div>
-    </footer>
+    </div>
 
     @include('partials.cert-preview-modal')
     @stack('scripts')
