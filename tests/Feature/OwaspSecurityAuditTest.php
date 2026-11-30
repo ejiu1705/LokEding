@@ -25,7 +25,7 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_xss_mengescape_tag_script_pada_blade(): void
     {
-        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
         $payloadXss = "<script>alert('XSS')</script>";
 
         $this->actingAs($mhsA)->post(route('mahasiswa.keahlian.store'), [
@@ -41,7 +41,7 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_url_injection_menolak_skema_javascript(): void
     {
-        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
 
         $this->actingAs($mhsA)->post(route('mahasiswa.portofolio.store'), [
             'judul' => 'Uji Skema URL Berbahaya',
@@ -64,8 +64,8 @@ class OwaspSecurityAuditTest extends TestCase
     public function test_anti_mass_assignment_tidak_bisa_memalsukan_status_verifikasi_atau_pemilik(): void
     {
         Storage::fake('public');
-        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
-        $mhsB = Mahasiswa::where('nim', '220411100102')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
         $kategori = Kategori::firstOrFail();
 
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
@@ -75,7 +75,6 @@ class OwaspSecurityAuditTest extends TestCase
             'nomor_sertifikat' => 'MASS-ASSIGN-001',
             'tanggal_terbit' => '2026-10-20',
             'file_sertifikat' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
-            // Input liar yang harus diabaikan oleh Form Request & Model
             'status_verifikasi' => 'disetujui',
             'mahasiswa_id' => $mhsB->id,
         ])->assertRedirect(route('mahasiswa.sertifikat.index'));
@@ -87,8 +86,8 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_idor_mahasiswa_a_ditolak_403_mengakses_data_mahasiswa_b(): void
     {
-        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
-        $mhsB = Mahasiswa::where('nim', '220411100102')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
         $sertifikatB = Sertifikat::where('mahasiswa_id', $mhsB->id)->firstOrFail();
         $portofolioB = Portofolio::where('mahasiswa_id', $mhsB->id)->firstOrFail();
 
@@ -97,7 +96,6 @@ class OwaspSecurityAuditTest extends TestCase
         $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.edit', $portofolioB))->assertForbidden();
         $this->actingAs($mhsA)->delete(route('mahasiswa.portofolio.destroy', $portofolioB))->assertForbidden();
 
-        // Uji juga via API Sanctum (403 Forbidden)
         $tokenA = $mhsA->createToken('idor-test')->plainTextToken;
         $this->withHeader('Authorization', "Bearer {$tokenA}")
             ->deleteJson("/api/v1/sertifikat/{$sertifikatB->id}")
@@ -107,8 +105,8 @@ class OwaspSecurityAuditTest extends TestCase
     public function test_anti_idor_dosen_a_ditolak_403_membuka_bimbingan_dosen_b(): void
     {
         $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
-        // Siti Aisyah (220411100102) adalah mahasiswa bimbingan Dosen B
-        $mhsBimbinganDosenB = Mahasiswa::where('nim', '220411100102')->firstOrFail();
+        // Rahmad Bagus Setyawan (250411100102) adalah mahasiswa bimbingan Dosen B
+        $mhsBimbinganDosenB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
 
         $this->actingAs($dosenA)
             ->get(route('dosen.bimbingan.show', $mhsBimbinganDosenB))
@@ -124,7 +122,7 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_bfla_mahasiswa_ditolak_403_mengakses_rute_admin_dan_dosen(): void
     {
-        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
 
         $this->actingAs($mhsA)->get(route('admin.dashboard'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.verifikasi.index'))->assertForbidden();
@@ -137,10 +135,9 @@ class OwaspSecurityAuditTest extends TestCase
     public function test_keamanan_upload_file_menolak_php_dan_ukuran_lebih_dari_2mb(): void
     {
         Storage::fake('public');
-        $mhsA = User::where('email', 'dimas.pratama@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
         $kategori = Kategori::firstOrFail();
 
-        // 1. Tolak file berbahaya .php
         $shellFile = UploadedFile::fake()->create('exploit.php', 10, 'application/x-httpd-php');
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,
@@ -151,7 +148,6 @@ class OwaspSecurityAuditTest extends TestCase
             'file_sertifikat' => $shellFile,
         ])->assertSessionHasErrors('file_sertifikat');
 
-        // 2. Tolak file PDF > 2 MB (2500 KB)
         $oversizePdf = UploadedFile::fake()->create('besar.pdf', 2500, 'application/pdf');
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,

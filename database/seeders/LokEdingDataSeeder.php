@@ -23,45 +23,45 @@ class LokEdingDataSeeder extends Seeder
         $mahasiswas = Mahasiswa::with(['user', 'dosen'])->get()->keyBy('nim');
 
         $sertifikatSeed = [
-            // Dimas Pratama Putra (Mahasiswa A — punya disetujui, menunggu, dan ditolak)
+            // 1. Fahrul Rhezi (250411100101 — Mahasiswa A, punya disetujui, menunggu, ditolak)
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'kategori' => 'sertifikasi-profesi',
                 'judul' => 'Junior Web Developer — Skema Sertifikasi BNSP',
                 'penyelenggara' => 'LSP Teknologi Digital Indonesia & BNSP',
                 'nomor' => 'BNSP-JWD-2025-00841',
-                'terbit' => '2025-05-14',
-                'kedaluwarsa' => '2028-05-14',
+                'terbit' => '2025-09-14',
+                'kedaluwarsa' => '2028-09-14',
                 'status' => Sertifikat::STATUS_DISETUJUI,
                 'catatan' => 'Nomor registrasi BNSP cocok dengan dokumen PDF yang diunggah.',
                 'tautan' => 'https://bnsp.go.id/verifikasi/BNSP-JWD-2025-00841',
             ],
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'kategori' => 'kompetisi-lomba',
                 'judul' => 'Juara 2 Pengembangan Perangkat Lunak — GEMASTIK Wilayah Jawa Timur',
                 'penyelenggara' => 'Balai Pengembangan Talenta Indonesia (BPTI)',
-                'nomor' => 'BPTI-GEM-2025-0412',
-                'terbit' => '2025-10-20',
+                'nomor' => 'BPTI-GEM-2026-0412',
+                'terbit' => '2026-05-20',
                 'kedaluwarsa' => null,
                 'status' => Sertifikat::STATUS_DISETUJUI,
                 'catatan' => 'Terverifikasi melalui SK pemenang tingkat regional Jawa Timur.',
-                'tautan' => 'https://pusatprestasinasional.kemdikbud.go.id/gemastik/2025',
+                'tautan' => 'https://pusatprestasinasional.kemdikbud.go.id/gemastik/2026',
             ],
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'kategori' => 'magang-industri',
                 'judul' => 'Penyelesaian Magang MSIB — Backend Engineer Laravel',
                 'penyelenggara' => 'PT Pelabuhan Digital Nusantara Surabaya',
                 'nomor' => 'PDN-MSIB-2026-119',
-                'terbit' => '2026-07-30',
+                'terbit' => '2026-09-30',
                 'kedaluwarsa' => null,
                 'status' => Sertifikat::STATUS_MENUNGGU,
                 'catatan' => null,
                 'tautan' => null,
             ],
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'kategori' => 'seminar-workshop',
                 'judul' => 'Workshop Keamanan Aplikasi Web OWASP Top 10',
                 'penyelenggara' => 'HMTI Institut Teknologi Bangkalan',
@@ -73,33 +73,33 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // Siti Aisyah Rahmawati (Mahasiswa B)
+            // 2. Rahmad Bagus Setyawan (250411100102 — Mahasiswa B)
             [
-                'nim' => '220411100102',
+                'nim' => '250411100102',
                 'kategori' => 'sertifikasi-profesi',
                 'judul' => 'Associate System Analyst — Kompetensi Tata Kelola TI',
                 'penyelenggara' => 'LSP Informatika Nusantara',
                 'nomor' => 'LSP-ASA-2025-0192',
-                'terbit' => '2025-08-18',
-                'kedaluwarsa' => '2028-08-18',
+                'terbit' => '2025-11-18',
+                'kedaluwarsa' => '2028-11-18',
                 'status' => Sertifikat::STATUS_DISETUJUI,
                 'catatan' => 'Dokumen sertifikat sah dan sesuai data prodi Sistem Informasi.',
                 'tautan' => 'https://kredensial.itb-bangkalan.ac.id/verify/LSP-ASA-2025-0192',
             ],
             [
-                'nim' => '220411100102',
+                'nim' => '250411100102',
                 'kategori' => 'organisasi-kepanitiaan',
-                'judul' => 'Sekretaris Umum Himpunan Mahasiswa Sistem Informasi ITB',
+                'judul' => 'Koordinator Divisi Riset Himpunan Mahasiswa Sistem Informasi ITB',
                 'penyelenggara' => 'BEM & Kemahasiswaan Institut Teknologi Bangkalan',
-                'nomor' => 'ITB-SK-HMSI-2025-08',
-                'terbit' => '2025-12-15',
+                'nomor' => 'ITB-SK-HMSI-2026-08',
+                'terbit' => '2026-06-15',
                 'kedaluwarsa' => null,
                 'status' => Sertifikat::STATUS_DISETUJUI,
-                'catatan' => 'Sesuai SK kepengurusan BAAK periode 2024/2025.',
+                'catatan' => 'Sesuai SK kepengurusan BAAK periode 2025/2026.',
                 'tautan' => null,
             ],
             [
-                'nim' => '220411100102',
+                'nim' => '250411100102',
                 'kategori' => 'seminar-workshop',
                 'judul' => 'Simposium Transformasi Digital Layanan Publik Madura',
                 'penyelenggara' => 'Diskominfo Kabupaten Bangkalan & ITB',
@@ -111,35 +111,9 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // Achmad Fauzi Hidayat
+            // 3. Risma Putri Murdiono (250411100103)
             [
-                'nim' => '220411100103',
-                'kategori' => 'sertifikasi-profesi',
-                'judul' => 'AWS Certified Cloud Practitioner (CLF-C02)',
-                'penyelenggara' => 'Amazon Web Services Training & Certification',
-                'nomor' => 'AWS-CLF-2025-88310',
-                'terbit' => '2025-11-02',
-                'kedaluwarsa' => '2028-11-02',
-                'status' => Sertifikat::STATUS_DISETUJUI,
-                'catatan' => 'Tautan kredensial resmi AWS aktif dan tervalidasi.',
-                'tautan' => 'https://cp.certmetrics.com/amazon/en/public/verify/credential',
-            ],
-            [
-                'nim' => '220411100103',
-                'kategori' => 'kompetisi-lomba',
-                'judul' => 'Finalis Nasional Hackathon Inovasi Maritim Indonesia',
-                'penyelenggara' => 'Kementerian Kelautan & Perikanan RI',
-                'nomor' => 'KKP-HACK-2026-077',
-                'terbit' => '2026-04-22',
-                'kedaluwarsa' => null,
-                'status' => Sertifikat::STATUS_DISETUJUI,
-                'catatan' => 'Tervalidasi bersama surat tugas dari Wakil Rektor III ITB.',
-                'tautan' => null,
-            ],
-
-            // Nadia Putri Kusuma
-            [
-                'nim' => '230411100104',
+                'nim' => '250411100103',
                 'kategori' => 'kompetisi-lomba',
                 'judul' => 'Juara 1 Desain Pengalaman Pengguna (UX Challenge) Jatim',
                 'penyelenggara' => 'Asosiasi Perguruan Tinggi Informatika Jawa Timur',
@@ -151,7 +125,7 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
             [
-                'nim' => '230411100104',
+                'nim' => '250411100103',
                 'kategori' => 'seminar-workshop',
                 'judul' => 'Pelatihan Aksesibilitas Web WCAG 2.2 AA',
                 'penyelenggara' => 'Pusat Riset Interaksi Manusia-Komputer ITB',
@@ -163,9 +137,35 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // Mochamad Rizal Alfarizi
+            // 4. Muhammad Faisal Arifin (250411100104)
             [
-                'nim' => '230411100105',
+                'nim' => '250411100104',
+                'kategori' => 'sertifikasi-profesi',
+                'judul' => 'AWS Certified Cloud Practitioner (CLF-C02)',
+                'penyelenggara' => 'Amazon Web Services Training & Certification',
+                'nomor' => 'AWS-CLF-2026-88310',
+                'terbit' => '2026-01-12',
+                'kedaluwarsa' => '2029-01-12',
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Tautan kredensial resmi AWS aktif dan tervalidasi.',
+                'tautan' => 'https://cp.certmetrics.com/amazon/en/public/verify/credential',
+            ],
+            [
+                'nim' => '250411100104',
+                'kategori' => 'kompetisi-lomba',
+                'judul' => 'Finalis Nasional Hackathon Inovasi Maritim Indonesia',
+                'penyelenggara' => 'Kementerian Kelautan & Perikanan RI',
+                'nomor' => 'KKP-HACK-2026-077',
+                'terbit' => '2026-04-22',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Tervalidasi bersama surat tugas dari Wakil Rektor III ITB.',
+                'tautan' => null,
+            ],
+
+            // 5. Mustofa (250411100105)
+            [
+                'nim' => '250411100105',
                 'kategori' => 'kompetisi-lomba',
                 'judul' => 'Pendanaan PKM Karsa Cipta — Sensor Tambak Pintar',
                 'penyelenggara' => 'Direktorat Belmawa Kemdiktisaintek',
@@ -177,35 +177,35 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
             [
-                'nim' => '230411100105',
+                'nim' => '250411100105',
                 'kategori' => 'sertifikasi-profesi',
                 'judul' => 'Cisco Certified Network Associate (CCNA) — Introduction to Networks',
                 'penyelenggara' => 'Cisco Networking Academy ITB',
                 'nomor' => 'CSCO-ITB-2025-664',
-                'terbit' => '2025-09-28',
+                'terbit' => '2025-11-28',
                 'kedaluwarsa' => null,
                 'status' => Sertifikat::STATUS_DISETUJUI,
                 'catatan' => 'Diterbitkan oleh akademi mitra resmi kampus.',
                 'tautan' => null,
             ],
 
-            // Rina Oktaviani Sari
+            // 6. Muhammad Maulana Ramadhan (250411100106)
             [
-                'nim' => '230411100106',
+                'nim' => '250411100106',
                 'kategori' => 'magang-industri',
-                'judul' => 'Kerja Praktik Analisis Mutu & Rantai Pasok Manufaktur',
+                'judul' => 'Kunjungan & Praktik Analisis Mutu Rantai Pasok Manufaktur',
                 'penyelenggara' => 'PT Semen Nusantara Gresik',
                 'nomor' => 'SNG-KP-2026-312',
                 'terbit' => '2026-08-29',
                 'kedaluwarsa' => null,
                 'status' => Sertifikat::STATUS_DISETUJUI,
-                'catatan' => 'Surat keterangan kerja praktik bertanda tangan manajer QA valid.',
+                'catatan' => 'Surat keterangan praktik industri bertanda tangan manajer QA valid.',
                 'tautan' => null,
             ],
 
-            // Bagus Prasetyo Wibowo
+            // 7. Wildan Firdaus (250411100107)
             [
-                'nim' => '240411100107',
+                'nim' => '250411100107',
                 'kategori' => 'seminar-workshop',
                 'judul' => 'Bootcamp Administrasi Linux Server & Hardening Nginx',
                 'penyelenggara' => 'Unit Pelaksana Teknis TIK ITB',
@@ -217,7 +217,7 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
             [
-                'nim' => '240411100107',
+                'nim' => '250411100107',
                 'kategori' => 'kompetisi-lomba',
                 'judul' => 'Peserta Capture The Flag (CTF) Cyber Jawara Regional',
                 'penyelenggara' => 'CSIRT Akademik Indonesia',
@@ -229,9 +229,9 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // Laila Nurul Fajriah
+            // 8. Miftahul Ulum (250411100108)
             [
-                'nim' => '240411100108',
+                'nim' => '250411100108',
                 'kategori' => 'organisasi-kepanitiaan',
                 'judul' => 'Koordinator Divisi Acara Dies Natalis Institut Teknologi Bangkalan',
                 'penyelenggara' => 'Panitia Dies Natalis ITB 2026',
@@ -240,6 +240,32 @@ class LokEdingDataSeeder extends Seeder
                 'kedaluwarsa' => null,
                 'status' => Sertifikat::STATUS_DISETUJUI,
                 'catatan' => 'Terverifikasi oleh Biro Kemahasiswaan ITB.',
+                'tautan' => null,
+            ],
+
+            // 9. Akbar Imam Maulana (250411100109)
+            [
+                'nim' => '250411100109',
+                'kategori' => 'sertifikasi-profesi',
+                'judul' => 'Sertifikasi Pengembangan RESTful API & Integrasi Mobile',
+                'penyelenggara' => 'Dicoding & Pusat Pelatihan TIK ITB',
+                'nomor' => 'ITB-API-2026-419',
+                'terbit' => '2026-07-14',
+                'kedaluwarsa' => '2029-07-14',
+                'status' => Sertifikat::STATUS_DISETUJUI,
+                'catatan' => 'Sertifikat kompetensi lulus ujian praktik API tervalidasi.',
+                'tautan' => 'https://kredensial.itb-bangkalan.ac.id/verify/ITB-API-2026-419',
+            ],
+            [
+                'nim' => '250411100109',
+                'kategori' => 'organisasi-kepanitiaan',
+                'judul' => 'Anggota Divisi Teknologi Informasi BEM Institut Teknologi Bangkalan',
+                'penyelenggara' => 'BEM Institut Teknologi Bangkalan',
+                'nomor' => 'ITB-BEM-2026-112',
+                'terbit' => '2026-10-02',
+                'kedaluwarsa' => null,
+                'status' => Sertifikat::STATUS_MENUNGGU,
+                'catatan' => null,
                 'tautan' => null,
             ],
         ];
@@ -282,87 +308,96 @@ class LokEdingDataSeeder extends Seeder
             }
         }
 
-        // Portofolio Karya Mahasiswa
+        // Portofolio Karya Mahasiswa (semua 9 mahasiswa)
         $portofolios = [
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'judul' => 'SiKapal Madura — Portal Jadwal & Logistik Pelabuhan Kamal',
                 'deskripsi' => 'Sistem pemantauan jadwal penyeberangan, antrean kendaraan logistik, dan notifikasi cuaca maritim berbasis RESTful API Laravel 13.',
                 'teknologi' => 'Laravel 13, MySQL, Bootstrap 5, Sanctum API',
                 'tautan_demo' => 'https://sikapal-demo.itb-bangkalan.ac.id',
-                'tautan_repo' => 'https://github.com/dimaspratama-itb/sikapal-madura',
+                'tautan_repo' => 'https://github.com/fahrulrhezi-itb/sikapal-madura',
                 'tahun' => 2026,
             ],
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'judul' => 'ArsipLab ITB — Inventaris & Peminjaman Perangkat Laboratorium',
                 'deskripsi' => 'Aplikasi web manajemen peminjaman modul praktikum dan perangkat jaringan dengan pelacakan status pengembalian serta laporan per semester.',
-                'teknologi' => 'PHP 8.4, Laravel, Eloquent ORM, Chart',
+                'teknologi' => 'PHP 8.4, Laravel, Eloquent ORM, Bootstrap 5',
                 'tautan_demo' => 'https://arsiplab.itb-bangkalan.ac.id',
-                'tautan_repo' => 'https://github.com/dimaspratama-itb/arsiplab-itb',
+                'tautan_repo' => 'https://github.com/fahrulrhezi-itb/arsiplab-itb',
                 'tahun' => 2025,
             ],
             [
-                'nim' => '220411100102',
+                'nim' => '250411100102',
                 'judul' => 'Dashboard Layanan Perizinan UMKM Kabupaten Bangkalan',
                 'deskripsi' => 'Purwarupa sistem pelacakan berkas izin usaha mikro dan analisis waktu penyelesaian layanan per kecamatan.',
                 'teknologi' => 'Laravel, PostgreSQL, SQL Analytics, Bootstrap 5',
                 'tautan_demo' => 'https://umkm-bangkalan.itb-bangkalan.ac.id',
-                'tautan_repo' => 'https://github.com/sitiaisyah-itb/umkm-bangkalan',
+                'tautan_repo' => 'https://github.com/rahmadbagus-itb/umkm-bangkalan',
                 'tahun' => 2026,
             ],
             [
-                'nim' => '220411100103',
-                'judul' => 'E-Riset LPPM — Pengajuan & Review Proposal Hibah Internal',
-                'deskripsi' => 'Platform pengelolaan hibah penelitian dosen dan mahasiswa dengan alur review berlapis, rubrik penilaian otomatis, dan riwayat revisi.',
-                'teknologi' => 'Laravel 13, Spatie RBAC, PHPUnit, Docker',
-                'tautan_demo' => 'https://eriset.itb-bangkalan.ac.id',
-                'tautan_repo' => 'https://github.com/fauzihidayat-rpl/eriset-lppm',
-                'tahun' => 2026,
-            ],
-            [
-                'nim' => '230411100104',
+                'nim' => '250411100103',
                 'judul' => 'Sistem Desain Akademik Aksesibel (ITB Design Tokens)',
                 'deskripsi' => 'Dokumentasi komponen antarmuka responsif berkontras WCAG AAA untuk aplikasi akademik kampus dengan dukungan keyboard penuh.',
                 'teknologi' => 'HTML5, CSS Custom Properties, Bootstrap 5, Figma',
                 'tautan_demo' => 'https://design.itb-bangkalan.ac.id',
-                'tautan_repo' => 'https://github.com/nadiakusuma-itb/itb-design-tokens',
+                'tautan_repo' => 'https://github.com/rismaputri-rpl/itb-design-tokens',
                 'tahun' => 2026,
             ],
             [
-                'nim' => '230411100105',
+                'nim' => '250411100104',
+                'judul' => 'E-Riset LPPM — Pengajuan & Review Proposal Hibah Internal',
+                'deskripsi' => 'Platform pengelolaan hibah penelitian dosen dan mahasiswa dengan alur review berlapis, rubrik penilaian otomatis, dan riwayat revisi.',
+                'teknologi' => 'Laravel 13, Spatie RBAC, PHPUnit, Docker',
+                'tautan_demo' => 'https://eriset.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/faisalarifin-itb/eriset-lppm',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '250411100105',
                 'judul' => 'AquaSense Bangkalan — Monitoring Salinitas & pH Tambak IoT',
                 'deskripsi' => 'Perangkat sensor terhubung Wi-Fi/LoRa yang mengirim telemetri salinitas, suhu, dan pH air tambak secara berkala ke API Laravel.',
                 'teknologi' => 'ESP32, C++, MQTT, Laravel API, MySQL',
                 'tautan_demo' => null,
-                'tautan_repo' => 'https://github.com/rizalalfarizi-iot/aquasense-bangkalan',
+                'tautan_repo' => 'https://github.com/mustofa-iot-itb/aquasense-bangkalan',
                 'tahun' => 2026,
             ],
             [
-                'nim' => '230411100106',
+                'nim' => '250411100106',
                 'judul' => 'BatikTrack — Pencatatan Persediaan & Mutu Sentra Batik Tanjung Bumi',
                 'deskripsi' => 'Sistem informasi pengelolaan bahan baku kain, pewarna alami, dan jadwal pengiriman pengrajin batik lokal Bangkalan.',
                 'teknologi' => 'SQL, Excel Macro, Laravel, Statistical QC',
                 'tautan_demo' => null,
-                'tautan_repo' => null,
-                'tahun' => 2025,
+                'tautan_repo' => 'https://github.com/maulanaramadhan-tin/batik-track',
+                'tahun' => 2026,
             ],
             [
-                'nim' => '240411100107',
+                'nim' => '250411100107',
                 'judul' => 'AuditHeader — Utilitas Pemeriksa Security Header HTTP Kampus',
                 'deskripsi' => 'Skrip otomasi untuk memindai kepatuhan header keamanan HTTP (CSP, HSTS, X-Frame-Options) pada subdomain layanan kampus.',
                 'teknologi' => 'PHP 8.4, Bash, Nginx, OWASP Checklist',
                 'tautan_demo' => null,
-                'tautan_repo' => 'https://github.com/baguswibowo-sec/audit-header',
+                'tautan_repo' => 'https://github.com/wildanfirdaus-sec/audit-header',
                 'tahun' => 2026,
             ],
             [
-                'nim' => '240411100108',
+                'nim' => '250411100108',
                 'judul' => 'Katalog Skripsi & Tugas Akhir Berbasis Indeks Topik',
                 'deskripsi' => 'Aplikasi repositori metadata tugas akhir mahasiswa Sistem Informasi lengkap dengan filter dosen pembimbing dan tahun lulus.',
                 'teknologi' => 'Laravel 13, MySQL, Eloquent Scope, Bootstrap 5',
                 'tautan_demo' => null,
-                'tautan_repo' => 'https://github.com/lailafajriah-sif/katalog-ta',
+                'tautan_repo' => 'https://github.com/miftahululum-sif/katalog-ta',
+                'tahun' => 2026,
+            ],
+            [
+                'nim' => '250411100109',
+                'judul' => 'ITB-Connect — Klien Informasi Jadwal & Pengumuman Kampus',
+                'deskripsi' => 'Aplikasi web progresif dan gateway REST API untuk menyinkronkan jadwal kuliah, kalender akademik, dan pengumuman BAAK.',
+                'teknologi' => 'Laravel Sanctum, Fetch API, Bootstrap 5, MySQL',
+                'tautan_demo' => 'https://connect.itb-bangkalan.ac.id',
+                'tautan_repo' => 'https://github.com/akbarimam-itb/itb-connect',
                 'tahun' => 2026,
             ],
         ];
@@ -381,53 +416,58 @@ class LokEdingDataSeeder extends Seeder
             );
         }
 
-        // Keahlian Mahasiswa
+        // Keahlian Mahasiswa (semua 9 mahasiswa)
         $keahlians = [
-            '220411100101' => [
+            '250411100101' => [
                 ['Laravel 13 & PHP 8', 'Mahir'],
                 ['Perancangan Basis Data MySQL', 'Mahir'],
                 ['RESTful API & Sanctum', 'Mahir'],
                 ['Keamanan Aplikasi Web OWASP', 'Menengah'],
                 ['Docker & Linux Dasar', 'Dasar'],
             ],
-            '220411100102' => [
+            '250411100102' => [
                 ['Analisis Proses Bisnis (BPMN)', 'Mahir'],
                 ['SQL & Pemodelan Data', 'Mahir'],
                 ['Tata Kelola TI (COBIT)', 'Menengah'],
                 ['Visualisasi Data KPI', 'Menengah'],
             ],
-            '220411100103' => [
-                ['Laravel & Arsitektur MVC', 'Mahir'],
-                ['Automated Testing PHPUnit', 'Mahir'],
-                ['AWS Cloud & Deployment', 'Menengah'],
-                ['PostgreSQL & Query Tuning', 'Menengah'],
-            ],
-            '230411100104' => [
+            '250411100103' => [
                 ['UI/UX Research & Prototyping', 'Mahir'],
                 ['HTML5, CSS3 & Bootstrap 5', 'Mahir'],
                 ['Aksesibilitas Web WCAG', 'Menengah'],
                 ['JavaScript ES6 Fetch API', 'Menengah'],
             ],
-            '230411100105' => [
+            '250411100104' => [
+                ['Laravel & Arsitektur MVC', 'Mahir'],
+                ['Automated Testing PHPUnit', 'Mahir'],
+                ['AWS Cloud & Deployment', 'Menengah'],
+                ['PostgreSQL & Query Tuning', 'Menengah'],
+            ],
+            '250411100105' => [
                 ['Mikrokontroler ESP32 & C++', 'Mahir'],
                 ['Protokol IoT MQTT', 'Menengah'],
                 ['Jaringan Komputer Cisco', 'Menengah'],
                 ['Integrasi Backend API', 'Dasar'],
             ],
-            '230411100106' => [
+            '250411100106' => [
                 ['Manajemen Rantai Pasok', 'Mahir'],
                 ['Pengendalian Mutu Statistik', 'Mahir'],
                 ['Simulasi Sistem Industri', 'Menengah'],
             ],
-            '240411100107' => [
+            '250411100107' => [
                 ['Administrasi Server Linux', 'Menengah'],
                 ['Pengujian Keamanan Web', 'Menengah'],
                 ['Git & CI/CD Pipeline', 'Menengah'],
             ],
-            '240411100108' => [
+            '250411100108' => [
                 ['Perancangan ERD & Normalisasi', 'Mahir'],
                 ['Query SQL & Pelaporan', 'Menengah'],
                 ['Laravel Blade & Bootstrap', 'Dasar'],
+            ],
+            '250411100109' => [
+                ['RESTful API & JSON Resource', 'Mahir'],
+                ['JavaScript ES6 & Fetch API', 'Menengah'],
+                ['Laravel 13 & Sanctum', 'Menengah'],
             ],
         ];
 
@@ -444,43 +484,34 @@ class LokEdingDataSeeder extends Seeder
         // Pengalaman & Pencapaian Mahasiswa
         $pengalamans = [
             [
-                'nim' => '220411100101',
-                'judul_posisi' => 'Asisten Praktikum Pemrograman Berbasis Web Lanjut',
+                'nim' => '250411100101',
+                'judul_posisi' => 'Asisten Praktikum Pemrograman Berbasis Web',
                 'organisasi' => 'Laboratorium Rekayasa Perangkat Lunak — ITB',
                 'jenis' => 'Asisten',
-                'mulai' => '2025-09-01',
-                'selesai' => '2026-06-30',
-                'deskripsi' => 'Membimbing 60 praktikan pada materi Eloquent ORM, Form Request Validation, Sanctum API, dan praktik pengamanan aplikasi web.',
+                'mulai' => '2026-02-01',
+                'selesai' => '2026-07-31',
+                'deskripsi' => 'Membimbing praktikan pada materi Eloquent ORM, Form Request Validation, Sanctum API, dan praktik pengamanan aplikasi web.',
             ],
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'judul_posisi' => 'Backend Developer Intern (MSIB)',
                 'organisasi' => 'PT Pelabuhan Digital Nusantara Surabaya',
                 'jenis' => 'Magang',
-                'mulai' => '2026-02-01',
-                'selesai' => '2026-07-31',
+                'mulai' => '2026-06-01',
+                'selesai' => '2026-09-30',
                 'deskripsi' => 'Mengembangkan modul integrasi manifest kapal dan optimasi query eager loading pada sistem internal operasional.',
             ],
             [
-                'nim' => '220411100102',
-                'judul_posisi' => 'Sekretaris Umum',
+                'nim' => '250411100102',
+                'judul_posisi' => 'Koordinator Divisi Riset & Analisis',
                 'organisasi' => 'Himpunan Mahasiswa Sistem Informasi (HMSI) ITB',
                 'jenis' => 'Organisasi',
-                'mulai' => '2024-11-01',
-                'selesai' => '2025-11-30',
-                'deskripsi' => 'Mengelola tata persuratan, dokumentasi program kerja himpunan, serta koordinasi kegiatan seminar nasional prodi.',
-            ],
-            [
-                'nim' => '220411100103',
-                'judul_posisi' => 'Koordinator Riset Mahasiswa',
-                'organisasi' => 'Komunitas Pengembang Perangkat Lunak ITB',
-                'jenis' => 'Organisasi',
-                'mulai' => '2025-01-15',
+                'mulai' => '2025-10-01',
                 'selesai' => null,
-                'deskripsi' => 'Menyelenggarakan sesi bedah kode rutin setiap dua pekan dan membina tim kompetisi GEMASTIK serta hackathon.',
+                'deskripsi' => 'Mengelola kajian transformasi digital kampus, dokumentasi program kerja himpunan, serta koordinasi seminar prodi.',
             ],
             [
-                'nim' => '230411100104',
+                'nim' => '250411100103',
                 'judul_posisi' => 'Ketua Divisi Desain & Publikasi',
                 'organisasi' => 'ITB Tech Festival 2026',
                 'jenis' => 'Kepanitiaan',
@@ -489,7 +520,16 @@ class LokEdingDataSeeder extends Seeder
                 'deskripsi' => 'Merancang identitas visual acara teknologi tahunan kampus yang dihadiri lebih dari 450 peserta lintas perguruan tinggi.',
             ],
             [
-                'nim' => '230411100105',
+                'nim' => '250411100104',
+                'judul_posisi' => 'Koordinator Riset Perangkat Lunak',
+                'organisasi' => 'Komunitas Pengembang Perangkat Lunak ITB',
+                'jenis' => 'Organisasi',
+                'mulai' => '2025-11-15',
+                'selesai' => null,
+                'deskripsi' => 'Menyelenggarakan sesi bedah kode rutin setiap dua pekan dan membina tim kompetisi GEMASTIK serta hackathon.',
+            ],
+            [
+                'nim' => '250411100105',
                 'judul_posisi' => 'Ketua Tim PKM Karsa Cipta',
                 'organisasi' => 'LPPM Institut Teknologi Bangkalan',
                 'jenis' => 'Penghargaan',
@@ -498,13 +538,22 @@ class LokEdingDataSeeder extends Seeder
                 'deskripsi' => 'Memimpin tim lintas prodi merancang alat telemetri kualitas air tambak udang untuk mitra petambak di Kecamatan Klampis.',
             ],
             [
-                'nim' => '230411100106',
-                'judul_posisi' => 'Peserta Kerja Praktik Quality Assurance',
+                'nim' => '250411100106',
+                'judul_posisi' => 'Peserta Praktik Quality Assurance',
                 'organisasi' => 'PT Semen Nusantara Gresik',
                 'jenis' => 'Magang',
                 'mulai' => '2026-06-15',
                 'selesai' => '2026-08-28',
                 'deskripsi' => 'Melakukan pemetaan variasi mutu lini pengemasan dan menyusun usulan perbaikan standar inspeksi harian.',
+            ],
+            [
+                'nim' => '250411100109',
+                'judul_posisi' => 'Staf Divisi Teknologi Informasi',
+                'organisasi' => 'BEM Institut Teknologi Bangkalan',
+                'jenis' => 'Organisasi',
+                'mulai' => '2026-01-20',
+                'selesai' => null,
+                'deskripsi' => 'Mengelola pemeliharaan situs informasi organisasi dan integrasi formulir pendaftaran kegiatan mahasiswa.',
             ],
         ];
 
@@ -525,20 +574,20 @@ class LokEdingDataSeeder extends Seeder
             );
         }
 
-        // Catatan Pembimbing Awal (Dosen A & B ke Mahasiswa bimbingan)
+        // Catatan Pembimbing Awal
         $catatanSeed = [
             [
-                'nim' => '220411100101',
+                'nim' => '250411100101',
                 'kategori' => 'Apresiasi',
-                'isi' => 'Dokumentasi sertifikasi BNSP dan prestasi GEMASTIK sudah sangat kuat. Segera perbaiki unggahan sertifikat workshop OWASP yang tertunda agar seluruh portofolio akademik lengkap menjelang yudisium.',
+                'isi' => 'Dokumentasi sertifikasi BNSP dan prestasi GEMASTIK sudah sangat kuat. Segera perbaiki unggahan sertifikat workshop OWASP yang tertunda agar seluruh portofolio akademik lengkap.',
             ],
             [
-                'nim' => '220411100103',
+                'nim' => '250411100103',
                 'kategori' => 'Rekomendasi',
-                'isi' => 'Direkomendasikan mendaftar program asisten riset hibah LPPM semester depan mengingat konsistensi kontribusi portofolio dan sertifikasi AWS.',
+                'isi' => 'Direkomendasikan mendaftar program asisten riset hibah LPPM semester depan mengingat konsistensi kontribusi desain sistem aksesibel dan prestasi UX.',
             ],
             [
-                'nim' => '220411100102',
+                'nim' => '250411100102',
                 'kategori' => 'Rekomendasi',
                 'isi' => 'Tambahkan satu studi kasus analisis sistem informasi beserta diagram BPMN pada menu Portofolio untuk memperkuat profil publik saat melamar magang industri.',
             ],
@@ -572,10 +621,6 @@ class LokEdingDataSeeder extends Seeder
         string $nomor,
         string $tanggalTerbit
     ): void {
-        if (Storage::disk('public')->exists($relativePath)) {
-            return;
-        }
-
         $clean = static fn (string $text): string => str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', ' ', $text) ?? '');
 
         $lines = [
@@ -587,7 +632,7 @@ class LokEdingDataSeeder extends Seeder
             'BT /F1 11 Tf 0.816 0.922 0.886 rg 50 530 Td (ARSIP DOKUMEN SERTIFIKAT MAHASISWA TERVERIFIKASI) Tj ET',
             'BT /F2 15 Tf 0.043 0.075 0.149 rg 65 425 Td (DIBERIKAN KEPADA:) Tj ET',
             'BT /F2 20 Tf 0.169 0.286 0.388 rg 65 392 Td ('.$clean($namaMahasiswa).') Tj ET',
-            'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 368 Td (NIM: '.$clean($nim).') Tj ET',
+            'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 368 Td (NIM: '.$clean($nim).' | Angkatan 2025) Tj ET',
             'BT /F2 13 Tf 0.043 0.075 0.149 rg 65 322 Td (ATAS PENCAPAIAN / PARTISIPASI:) Tj ET',
             'BT /F2 14 Tf 0.169 0.286 0.388 rg 65 296 Td ('.$clean(substr($judul, 0, 62)).') Tj ET',
             'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 256 Td (Penyelenggara: '.$clean(substr($penyelenggara, 0, 58)).') Tj ET',

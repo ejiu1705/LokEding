@@ -70,8 +70,15 @@ Akses aplikasi di `http://127.0.0.1:8000`.
 | **Admin Kampus** | `admin@itb-bangkalan.ac.id` | `password` | Kelola master data & verifikasi sertifikat |
 | **Dosen Pembimbing A** | `dosen.a@itb-bangkalan.ac.id` | `password` | Pembimbing Mahasiswa A (uji IDOR dosen) |
 | **Dosen Pembimbing B** | `dosen.b@itb-bangkalan.ac.id` | `password` | Pembimbing Mahasiswa B (uji IDOR dosen) |
-| **Mahasiswa A** | `dimas.pratama@student.itb-bangkalan.ac.id` | `password` | Pemilik data A (NIM `220411100101`, uji IDOR) |
-| **Mahasiswa B** | `siti.aisyah@student.itb-bangkalan.ac.id` | `password` | Pemilik data B (NIM `220411100102`, uji IDOR) |
+| **Mahasiswa A (Fahrul Rhezi)** | `fahrul.rhezi@student.itb-bangkalan.ac.id` | `password` | NIM `250411100101` (Angkatan 2025, Dosen A) |
+| **Mahasiswa B (Rahmad Bagus Setyawan)** | `rahmad.bagus@student.itb-bangkalan.ac.id` | `password` | NIM `250411100102` (Angkatan 2025, Dosen B) |
+| **Risma Putri Murdiono** | `risma.putri@student.itb-bangkalan.ac.id` | `password` | NIM `250411100103` (Angkatan 2025, Dosen A) |
+| **Muhammad Faisal Arifin** | `faisal.arifin@student.itb-bangkalan.ac.id` | `password` | NIM `250411100104` (Angkatan 2025, Dosen B) |
+| **Mustofa** | `mustofa@student.itb-bangkalan.ac.id` | `password` | NIM `250411100105` (Angkatan 2025, Dosen A) |
+| **Muhammad Maulana Ramadhan** | `maulana.ramadhan@student.itb-bangkalan.ac.id` | `password` | NIM `250411100106` (Angkatan 2025, Dosen B) |
+| **Wildan Firdaus** | `wildan.firdaus@student.itb-bangkalan.ac.id` | `password` | NIM `250411100107` (Angkatan 2025, Dosen A) |
+| **Miftahul Ulum** | `miftahul.ulum@student.itb-bangkalan.ac.id` | `password` | NIM `250411100108` (Angkatan 2025, Dosen B) |
+| **Akbar Imam Maulana** | `akbar.imam@student.itb-bangkalan.ac.id` | `password` | NIM `250411100109` (Angkatan 2025, Dosen A) |
 
 ---
 

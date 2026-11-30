@@ -90,12 +90,12 @@
                     <i class="bi bi-mortarboard"></i>Dosen B
                 </button>
                 <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Mahasiswa A (Dimas)" data-demo-email="dimas.pratama@student.itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-person"></i>Mahasiswa A
+                        data-demo-fill data-demo-role="Mahasiswa A (Fahrul Rhezi)" data-demo-email="fahrul.rhezi@student.itb-bangkalan.ac.id" data-demo-password="password">
+                    <i class="bi bi-person"></i>Fahrul Rhezi
                 </button>
                 <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Mahasiswa B (Siti)" data-demo-email="siti.aisyah@student.itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-person"></i>Mahasiswa B
+                        data-demo-fill data-demo-role="Mahasiswa B (Rahmad Bagus)" data-demo-email="rahmad.bagus@student.itb-bangkalan.ac.id" data-demo-password="password">
+                    <i class="bi bi-person"></i>Rahmad Bagus
                 </button>
             </div>
         </div>

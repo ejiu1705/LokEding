@@ -29,8 +29,8 @@
                     <button type="button" class="btn btn-outline-slate btn-sm text-start font-mono-tabular" data-api-get="/api/v1/mahasiswa">
                         <span class="badge bg-success me-2">GET</span>/api/v1/mahasiswa
                     </button>
-                    <button type="button" class="btn btn-outline-slate btn-sm text-start font-mono-tabular" data-api-get="/api/v1/mahasiswa/220411100101">
-                        <span class="badge bg-success me-2">GET</span>/api/v1/mahasiswa/220411100101
+                    <button type="button" class="btn btn-outline-slate btn-sm text-start font-mono-tabular" data-api-get="/api/v1/mahasiswa/250411100101">
+                        <span class="badge bg-success me-2">GET</span>/api/v1/mahasiswa/250411100101
                     </button>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                 <form id="apiLoginForm" class="mb-3">
                     <div class="mb-2">
                         <label for="apiEmail" class="form-label small">Email Mahasiswa / Civitas</label>
-                        <input id="apiEmail" type="email" value="dimas.pratama@student.itb-bangkalan.ac.id" class="form-control form-control-sm" required>
+                        <input id="apiEmail" type="email" value="fahrul.rhezi@student.itb-bangkalan.ac.id" class="form-control form-control-sm" required>
                     </div>
                     <div class="mb-3">
                         <label for="apiPass" class="form-label small">Kata Sandi</label>
