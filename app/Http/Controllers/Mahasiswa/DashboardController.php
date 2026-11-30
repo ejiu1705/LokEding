@@ -37,6 +37,14 @@ class DashboardController extends Controller
             ->limit(4)
             ->get();
 
+        // Tandai catatan pembimbing yang belum dibaca sebagai sudah dibaca setelah dibuka di dashboard
+        $catatanBelumDibacaIds = $catatanPembimbing->whereNull('dibaca_pada')->pluck('id');
+        if ($catatanBelumDibacaIds->isNotEmpty()) {
+            $mahasiswa->catatanPembimbings()
+                ->whereIn('id', $catatanBelumDibacaIds)
+                ->update(['dibaca_pada' => now()]);
+        }
+
         $kelengkapan = $mahasiswa->ringkasanKelengkapan(
             $mahasiswa->sertifikats_count,
             $mahasiswa->portofolios_count,
@@ -48,6 +56,7 @@ class DashboardController extends Controller
             'mahasiswa',
             'sertifikatTerbaru',
             'catatanPembimbing',
+            'catatanBelumDibacaIds',
             'kelengkapan'
         ));
     }

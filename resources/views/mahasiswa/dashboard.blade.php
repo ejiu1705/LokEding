@@ -175,7 +175,12 @@
                         @foreach ($catatanPembimbing as $catatan)
                             <div class="p-3 rounded-3 border" style="background: var(--bg-canvas); border-color: var(--border-subtle) !important;">
                                 <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                                    <span class="lok-badge lok-badge-prodi">{{ $catatan->kategori_catatan }}</span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="lok-badge lok-badge-prodi">{{ $catatan->kategori_catatan }}</span>
+                                        @if (isset($catatanBelumDibacaIds) && $catatanBelumDibacaIds->contains($catatan->id))
+                                            <span class="lok-badge lok-badge-menunggu">Baru</span>
+                                        @endif
+                                    </div>
                                     <span class="font-mono-tabular text-secondary" style="font-size: 0.72rem;">
                                         {{ $catatan->created_at?->translatedFormat('d M Y, H:i') }}
                                     </span>

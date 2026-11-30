@@ -69,30 +69,46 @@ class LokEdingFeatureTest extends TestCase
         $this->get(route('profil.publik.slug', $fahrul->slug))->assertOk()->assertSee($fahrul->nim);
     }
 
-    public function test_notifikasi_angka_sidebar_tampil_sesuai_peran(): void
+    public function test_notifikasi_angka_sidebar_hanya_muncul_saat_ada_permintaan_dan_hilang_jika_nol(): void
     {
         $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
         $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
         $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
 
+        // 1. Pengunjung publik tidak melihat badge statis apa pun di sidebar
+        $this->get(route('home'))->assertOk()->assertDontSee('lok-nav-badge', false);
+
+        // 2. Saat masih ada sertifikat menunggu, Admin melihat badge notifikasi permintaan
         $jumlahMenunggu = Sertifikat::menunggu()->count();
         $this->assertGreaterThan(0, $jumlahMenunggu);
-
-        // Admin melihat angka permintaan persetujuan pada Verifikasi Sertifikat
         $this->actingAs($admin)->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('lok-nav-badge is-alert', false)
             ->assertSee((string) $jumlahMenunggu);
 
-        // Dosen melihat angka pengajuan menunggu mahasiswa bimbingannya
+        // 3. Setelah seluruh sertifikat menunggu disetujui, badge notifikasi Admin HILANG bersih
+        Sertifikat::menunggu()->update(['status_verifikasi' => Sertifikat::STATUS_DISETUJUI]);
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('lok-nav-badge', false);
+
+        // 4. Dosen A melihat badge alert karena mahasiswa bimbingannya masih punya 1 sertifikat ditolak
         $this->actingAs($dosenA)->get(route('dosen.dashboard'))
             ->assertOk()
-            ->assertSee('lok-nav-badge is-pending', false);
-
-        // Mahasiswa A (punya 1 sertifikat ditolak & 1 catatan) melihat badge alert
-        $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))
-            ->assertOk()
             ->assertSee('lok-nav-badge is-alert', false);
+
+        // 5. Mahasiswa A memiliki catatan belum dibaca -> badge muncul saat pertama akses halaman lain,
+        //    lalu otomatis hilang setelah membuka Dashboard Saya
+        $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.index'))
+            ->assertOk()
+            ->assertSee('lok-nav-badge is-info', false)
+            ->assertSee('lok-nav-badge is-alert', false);
+
+        // Membuka dashboard menandai catatan sudah dibaca
+        $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.portofolio.index'))
+            ->assertOk()
+            ->assertDontSee('lok-nav-badge is-info', false);
     }
 
     public function test_registrasi_mahasiswa_baru_dan_login_berbasis_peran(): void

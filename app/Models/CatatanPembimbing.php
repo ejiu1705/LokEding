@@ -26,6 +26,16 @@ class CatatanPembimbing extends Model
         'isi_catatan',
     ];
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'dibaca_pada' => 'datetime',
+        ];
+    }
+
     public function mahasiswa(): BelongsTo
     {
         return $this->belongsTo(Mahasiswa::class);

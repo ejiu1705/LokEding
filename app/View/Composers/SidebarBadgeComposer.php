@@ -3,17 +3,15 @@
 namespace App\View\Composers;
 
 use App\Models\Dosen;
-use App\Models\Kategori;
 use App\Models\Mahasiswa;
-use App\Models\ProgramStudi;
 use App\Models\Sertifikat;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
- * Menyediakan angka notifikasi real-time pada setiap menu sidebar sesuai peran & fungsinya
- * tanpa memicu N+1 Lazy Loading (di-cache per request menggunakan once()).
+ * Menghitung angka notifikasi aksi/permintaan tertunda pada sidebar sesuai peran & fungsi.
+ * Hanya bernilai > 0 jika benar-benar ada permintaan persetujuan, revisi, perwalian kosong,
+ * atau catatan pembimbing baru yang belum dibaca (hilang otomatis saat semua sudah beres).
  */
 class SidebarBadgeComposer
 {
@@ -29,23 +27,22 @@ class SidebarBadgeComposer
     private function hitungNotifikasi(): array
     {
         $data = [
-            'direktori_total' => Mahasiswa::count(),
-            'admin_menunggu' => 0,
-            'admin_kategori' => 0,
-            'admin_prodi' => 0,
+            // Admin
+            'admin_verifikasi_menunggu' => 0,
             'admin_tanpa_dosen' => 0,
-            'admin_pengguna' => 0,
+            'admin_total_permintaan' => 0,
+
+            // Dosen
+            'dosen_bimbingan_perhatian' => 0,
             'dosen_bimbingan_menunggu' => 0,
-            'dosen_bimbingan_total' => 0,
+            'dosen_bimbingan_ditolak' => 0,
+
+            // Mahasiswa
             'mhs_nim' => null,
-            'mhs_ditolak' => 0,
-            'mhs_menunggu' => 0,
-            'mhs_disetujui' => 0,
-            'mhs_catatan' => 0,
-            'mhs_profil_kurang' => 0,
-            'mhs_portofolio' => 0,
-            'mhs_keahlian' => 0,
-            'mhs_pengalaman' => 0,
+            'mhs_catatan_baru' => 0,
+            'mhs_sertifikat_ditolak' => 0,
+            'mhs_sertifikat_menunggu' => 0,
+            'mhs_profil_belum_lengkap' => 0,
         ];
 
         $user = Auth::user();
@@ -54,20 +51,27 @@ class SidebarBadgeComposer
         }
 
         if ($user->hasRole('admin')) {
-            $data['admin_menunggu'] = Sertifikat::menunggu()->count();
-            $data['admin_kategori'] = Kategori::count();
-            $data['admin_prodi'] = ProgramStudi::count();
-            $data['admin_tanpa_dosen'] = Mahasiswa::whereNull('dosen_id')->count();
-            $data['admin_pengguna'] = User::count();
+            $menunggu = Sertifikat::menunggu()->count();
+            $tanpaDosen = Mahasiswa::whereNull('dosen_id')->count();
+
+            $data['admin_verifikasi_menunggu'] = $menunggu;
+            $data['admin_tanpa_dosen'] = $tanpaDosen;
+            $data['admin_total_permintaan'] = $menunggu + $tanpaDosen;
         }
 
         if ($user->hasRole('dosen')) {
             $dosenId = Dosen::where('user_id', $user->id)->value('id');
             if ($dosenId) {
-                $data['dosen_bimbingan_total'] = Mahasiswa::where('dosen_id', $dosenId)->count();
-                $data['dosen_bimbingan_menunggu'] = Sertifikat::menunggu()
+                $menunggu = Sertifikat::menunggu()
                     ->whereHas('mahasiswa', fn ($q) => $q->where('dosen_id', $dosenId))
                     ->count();
+                $ditolak = Sertifikat::ditolak()
+                    ->whereHas('mahasiswa', fn ($q) => $q->where('dosen_id', $dosenId))
+                    ->count();
+
+                $data['dosen_bimbingan_menunggu'] = $menunggu;
+                $data['dosen_bimbingan_ditolak'] = $ditolak;
+                $data['dosen_bimbingan_perhatian'] = $menunggu + $ditolak;
             }
         }
 
@@ -75,13 +79,12 @@ class SidebarBadgeComposer
             $mhs = Mahasiswa::where('user_id', $user->id)
                 ->withCount([
                     'sertifikats',
-                    'sertifikats as disetujui_count' => fn ($q) => $q->where('status_verifikasi', Sertifikat::STATUS_DISETUJUI),
                     'sertifikats as menunggu_count' => fn ($q) => $q->where('status_verifikasi', Sertifikat::STATUS_MENUNGGU),
                     'sertifikats as ditolak_count' => fn ($q) => $q->where('status_verifikasi', Sertifikat::STATUS_DITOLAK),
                     'portofolios',
                     'keahlians',
                     'pengalamans',
-                    'catatanPembimbings',
+                    'catatanPembimbings as catatan_belum_dibaca_count' => fn ($q) => $q->whereNull('dibaca_pada'),
                 ])
                 ->first();
 
@@ -94,14 +97,10 @@ class SidebarBadgeComposer
                 );
 
                 $data['mhs_nim'] = $mhs->nim;
-                $data['mhs_disetujui'] = $mhs->disetujui_count;
-                $data['mhs_menunggu'] = $mhs->menunggu_count;
-                $data['mhs_ditolak'] = $mhs->ditolak_count;
-                $data['mhs_catatan'] = $mhs->catatan_pembimbings_count;
-                $data['mhs_profil_kurang'] = collect($kelengkapan['item'])->where('selesai', false)->count();
-                $data['mhs_portofolio'] = $mhs->portofolios_count;
-                $data['mhs_keahlian'] = $mhs->keahlians_count;
-                $data['mhs_pengalaman'] = $mhs->pengalamans_count;
+                $data['mhs_catatan_baru'] = $mhs->catatan_belum_dibaca_count;
+                $data['mhs_sertifikat_ditolak'] = $mhs->ditolak_count;
+                $data['mhs_sertifikat_menunggu'] = $mhs->menunggu_count;
+                $data['mhs_profil_belum_lengkap'] = collect($kelengkapan['item'])->where('selesai', false)->count();
             }
         }
 

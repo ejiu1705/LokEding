@@ -722,13 +722,13 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link {
     margin: 0.22rem 0.65rem;
 }
 
-html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-neutral,
-html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-info {
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-neutral {
     display: none !important;
 }
 
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-alert,
-html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-pending {
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-pending,
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-info {
     position: absolute;
     top: 4px;
     right: 9px;
