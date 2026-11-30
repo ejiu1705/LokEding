@@ -99,11 +99,13 @@ class Mahasiswa extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $q) use ($kataKunci): void {
-            $q->where('nim', 'like', "%{$kataKunci}%")
-                ->orWhere('headline', 'like', "%{$kataKunci}%")
-                ->orWhereHas('user', fn (Builder $u) => $u->where('name', 'like', "%{$kataKunci}%"))
-                ->orWhereHas('keahlians', fn (Builder $k) => $k->where('nama_keahlian', 'like', "%{$kataKunci}%"));
+        $like = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        return $query->where(function (Builder $q) use ($kataKunci, $like): void {
+            $q->where('nim', $like, "%{$kataKunci}%")
+                ->orWhere('headline', $like, "%{$kataKunci}%")
+                ->orWhereHas('user', fn (Builder $u) => $u->where('name', $like, "%{$kataKunci}%"))
+                ->orWhereHas('keahlians', fn (Builder $k) => $k->where('nama_keahlian', $like, "%{$kataKunci}%"));
         });
     }
 
@@ -123,7 +125,9 @@ class Mahasiswa extends Model
             return $query;
         }
 
-        return $query->whereHas('keahlians', fn (Builder $q) => $q->where('nama_keahlian', 'like', "%{$keahlian}%"));
+        $like = $query->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        return $query->whereHas('keahlians', fn (Builder $q) => $q->where('nama_keahlian', $like, "%{$keahlian}%"));
     }
 
     public function inisial(): string
@@ -144,7 +148,7 @@ class Mahasiswa extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->foto_profil);
+        return url('/media/'.ltrim($this->foto_profil, '/'));
     }
 
     /**

@@ -153,7 +153,7 @@
                                 @endif
                             </div>
 
-                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                            <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                                 <div class="d-flex gap-3 font-mono-tabular small">
                                     <span style="color: var(--status-approved);" title="Sertifikat Terverifikasi">
                                         <i class="bi bi-patch-check-fill me-1"></i>{{ $mhs->sertifikat_disetujui_count }}
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         </div>
                         <div class="d-flex flex-wrap gap-1 mb-3">${skills}</div>
-                        <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                        <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="d-flex gap-3 font-mono-tabular small">
                                 <span style="color: var(--status-approved);"><i class="bi bi-patch-check-fill me-1"></i>${esc(mhs.jumlah_sertifikat_disetujui ?? 0)}</span>
                                 <span style="color: var(--itb-slate);"><i class="bi bi-kanban me-1"></i>${esc(mhs.jumlah_portofolio ?? 0)}</span>

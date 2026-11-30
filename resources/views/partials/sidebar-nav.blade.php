@@ -201,7 +201,7 @@
     {{-- Footer Akun Sidebar --}}
     <div class="p-3 border-top flex-shrink-0" style="border-color: rgba(91, 147, 164, 0.22) !important;">
         @auth
-            <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2 mb-2 lok-sidebar-footer-user">
                 <div class="lok-avatar" style="width: 36px; height: 36px; font-size: 0.8rem;">
                     {{ mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 2)) }}
                 </div>

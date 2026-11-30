@@ -101,7 +101,7 @@ class Sertifikat extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->file_path);
+        return url('/media/'.ltrim($this->file_path, '/'));
     }
 
     public function isPdf(): bool

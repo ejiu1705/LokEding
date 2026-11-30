@@ -24,15 +24,16 @@ class PenggunaController extends Controller
 
         $cari = trim((string) $request->query('cari', ''));
         $role = $request->query('role', '');
+        $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $users = User::with(['roles', 'mahasiswa.programStudi', 'mahasiswa.dosen.user', 'dosen.programStudi'])
             ->when($role !== '' && in_array($role, ['admin', 'dosen', 'mahasiswa'], true), fn ($q) => $q->role($role))
-            ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('name', 'like', "%{$cari}%")
-                        ->orWhere('email', 'like', "%{$cari}%")
-                        ->orWhereHas('mahasiswa', fn ($m) => $m->where('nim', 'like', "%{$cari}%"))
-                        ->orWhereHas('dosen', fn ($d) => $d->where('nidn', 'like', "%{$cari}%"));
+            ->when($cari !== '', function ($q) use ($cari, $like): void {
+                $q->where(function ($sub) use ($cari, $like): void {
+                    $sub->where('name', $like, "%{$cari}%")
+                        ->orWhere('email', $like, "%{$cari}%")
+                        ->orWhereHas('mahasiswa', fn ($m) => $m->where('nim', $like, "%{$cari}%"))
+                        ->orWhereHas('dosen', fn ($d) => $d->where('nidn', $like, "%{$cari}%"));
                 });
             })
             ->latest()

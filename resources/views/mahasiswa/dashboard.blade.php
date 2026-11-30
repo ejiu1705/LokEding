@@ -26,7 +26,7 @@
                         {{ $mahasiswa->inisial() }}
                     @endif
                 </div>
-                <div>
+                <div class="min-w-0 flex-grow-1">
                     <div class="lok-reg-tag mb-1">
                         <i class="bi bi-mortarboard-fill"></i>
                         <span>{{ $mahasiswa->programStudi->kode_prodi }} · ANGKATAN {{ $mahasiswa->angkatan }}</span>
@@ -174,7 +174,7 @@
                     <div class="d-flex flex-column gap-3">
                         @foreach ($catatanPembimbing as $catatan)
                             <div class="p-3 rounded-3 border" style="background: var(--bg-canvas); border-color: var(--border-subtle) !important;">
-                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                     <div class="d-flex align-items-center gap-1">
                                         <span class="lok-badge lok-badge-prodi">{{ $catatan->kategori_catatan }}</span>
                                         @if (isset($catatanBelumDibacaIds) && $catatanBelumDibacaIds->contains($catatan->id))

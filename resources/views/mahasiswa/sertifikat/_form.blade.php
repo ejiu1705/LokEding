@@ -64,7 +64,7 @@
 
 <div class="mb-4">
     <label class="form-label">
-        Berkas Sertifikat (PDF, JPG, PNG — Maks. 2 MB)
+        Berkas Sertifikat (PDF, JPG, PNG — Maks. 4 MB)
         @if (! isset($sertifikat))
             <span class="text-danger">*</span>
         @else

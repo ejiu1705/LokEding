@@ -401,6 +401,26 @@ window.LokEding = {
     gsap,
     motionAnimate,
     lenis: null,
+    refreshAnimations() {
+        document.querySelectorAll('[data-reveal]:not(.d-none)').forEach((el) => {
+            if (!el.classList.contains('is-visible')) {
+                gsap.killTweensOf(el);
+                gsap.fromTo(
+                    el,
+                    { autoAlpha: 0, y: 12 },
+                    {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: 0.36,
+                        ease: 'power2.out',
+                        clearProps: 'transform,opacity,visibility',
+                        onComplete: () => el.classList.add('is-visible'),
+                    }
+                );
+            }
+        });
+        ScrollTrigger.refresh();
+    },
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -451,11 +471,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 4. Interactive Drag-and-Drop File Upload Zone [Tambahan di Luar Modul]
+    // 4. Interactive Drag-and-Drop File Upload Zone (maks 4 MB aman Vercel) [Tambahan di Luar Modul]
     document.querySelectorAll('[data-dropzone]').forEach((zone) => {
         const input = zone.querySelector('input[type="file"]');
         const previewBox = zone.querySelector('[data-dropzone-preview]');
-        const maxBytes = Number(zone.getAttribute('data-max-bytes') || 2 * 1024 * 1024);
+        const maxBytes = Number(zone.getAttribute('data-max-bytes') || 4 * 1024 * 1024);
 
         if (!input || !previewBox) return;
 
@@ -587,7 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     frame.src = url;
                     frame.title = title;
                     frame.style.width = '100%';
-                    frame.style.height = '480px';
+                    frame.style.height = 'clamp(320px, 60vh, 480px)';
                     frame.style.border = '0';
                     frame.className = 'rounded';
                     bodyEl.appendChild(frame);

@@ -134,7 +134,7 @@ class OwaspSecurityAuditTest extends TestCase
         $this->actingAs($mhsA)->get(route('dosen.laporan.index'))->assertForbidden();
     }
 
-    public function test_keamanan_upload_file_menolak_php_dan_ukuran_lebih_dari_2mb(): void
+    public function test_keamanan_upload_file_menolak_php_dan_ukuran_lebih_dari_4mb(): void
     {
         Storage::fake('public');
         $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
@@ -150,7 +150,7 @@ class OwaspSecurityAuditTest extends TestCase
             'file_sertifikat' => $shellFile,
         ])->assertSessionHasErrors('file_sertifikat');
 
-        $oversizePdf = UploadedFile::fake()->create('besar.pdf', 2500, 'application/pdf');
+        $oversizePdf = UploadedFile::fake()->create('besar.pdf', 4500, 'application/pdf');
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,
             'judul' => 'Uji Upload Terlalu Besar',
@@ -159,5 +159,26 @@ class OwaspSecurityAuditTest extends TestCase
             'tanggal_terbit' => '2026-10-20',
             'file_sertifikat' => $oversizePdf,
         ])->assertSessionHasErrors('file_sertifikat');
+    }
+
+    public function test_media_controller_menolak_path_traversal_dan_menyediakan_fallback_pdf_vercel(): void
+    {
+        Storage::fake('public');
+
+        // Anti path traversal & folder di luar whitelist harus 404
+        $this->get('/media/sertifikat/../../.env')->assertNotFound();
+        $this->get('/media/sertifikat/..secret.pdf')->assertNotFound();
+        $this->get('/media/private/rahasia.pdf')->assertNotFound();
+
+        // Fallback PDF Vercel untuk file contoh seeder saat /tmp/storage kosong
+        $sampleCert = Sertifikat::whereNotNull('file_path')
+            ->where('file_path', 'like', 'sertifikat/sample-%')
+            ->firstOrFail();
+
+        $res = $this->get('/media/'.$sampleCert->file_path);
+        $res->assertOk();
+        $res->assertHeader('Content-Type', 'application/pdf');
+        $res->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringStartsWith('%PDF-1.4', $res->getContent());
     }
 }

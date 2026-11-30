@@ -33,8 +33,8 @@ class StoreSertifikatRequest extends FormRequest
             'nomor_sertifikat' => ['required', 'string', 'max:100', 'unique:sertifikats,nomor_sertifikat'],
             'tanggal_terbit' => ['required', 'date'],
             'tanggal_kedaluwarsa' => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
-            // [Tambahan di Luar Modul] Validasi ketat MIME & ukuran berkas 2 MB
-            'file_sertifikat' => [$this->expectsJson() ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+            // [Tambahan di Luar Modul] Validasi ketat MIME & ukuran berkas 4 MB (aman di Vercel 4.5 MB)
+            'file_sertifikat' => [$this->expectsJson() ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
             'tautan_kredensial' => ['nullable', 'url:http,https', 'max:255'],
         ];
     }
@@ -54,7 +54,7 @@ class StoreSertifikatRequest extends FormRequest
             'tanggal_kedaluwarsa.after_or_equal' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal terbit.',
             'file_sertifikat.required' => 'Berkas sertifikat (PDF/JPG/PNG) wajib diunggah.',
             'file_sertifikat.mimes' => 'Format berkas hanya boleh PDF, JPG, JPEG, atau PNG.',
-            'file_sertifikat.max' => 'Ukuran berkas sertifikat maksimal 2 MB.',
+            'file_sertifikat.max' => 'Ukuran berkas sertifikat maksimal 4 MB.',
             'tautan_kredensial.url' => 'Tautan kredensial harus berupa URL http:// atau https:// yang valid.',
         ];
     }

@@ -33,7 +33,7 @@ class StorePortofolioRequest extends FormRequest
             'teknologi' => ['required', 'string', 'max:255'],
             'tautan_demo' => ['nullable', 'url:http,https', 'max:255'],
             'tautan_repo' => ['nullable', 'url:http,https', 'max:255'],
-            'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'tahun' => ['required', 'integer', 'min:2018', 'max:'.((int) date('Y') + 1)],
         ];
     }
@@ -50,7 +50,7 @@ class StorePortofolioRequest extends FormRequest
             'tautan_demo.url' => 'Tautan demo harus menggunakan skema http:// atau https://.',
             'tautan_repo.url' => 'Tautan repositori harus menggunakan skema http:// atau https://.',
             'thumbnail_file.image' => 'Thumbnail harus berupa gambar JPG, PNG, atau WEBP.',
-            'thumbnail_file.max' => 'Ukuran thumbnail maksimal 2 MB.',
+            'thumbnail_file.max' => 'Ukuran thumbnail maksimal 4 MB.',
             'tahun.required' => 'Tahun pembuatan karya wajib diisi.',
         ];
     }

@@ -66,7 +66,7 @@
                             @endforeach
                         </div>
 
-                        <div class="pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+                        <div class="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="d-flex gap-1">
                                 @if ($item->tautan_demo)
                                     <a href="{{ $item->tautan_demo }}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">

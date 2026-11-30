@@ -9,6 +9,7 @@ use App\Models\Kategori;
 use App\Models\Sertifikat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -20,14 +21,15 @@ class SertifikatController extends Controller
         $cari = trim((string) $request->query('cari', ''));
         $status = $request->query('status');
         $kategoriId = $request->query('kategori');
+        $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $sertifikats = $mahasiswa->sertifikats()
             ->with(['kategori', 'verifikasiTerakhir.admin'])
-            ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', "%{$cari}%")
-                        ->orWhere('penyelenggara', 'like', "%{$cari}%")
-                        ->orWhere('nomor_sertifikat', 'like', "%{$cari}%");
+            ->when($cari !== '', function ($q) use ($cari, $like): void {
+                $q->where(function ($sub) use ($cari, $like): void {
+                    $sub->where('judul', $like, "%{$cari}%")
+                        ->orWhere('penyelenggara', $like, "%{$cari}%")
+                        ->orWhere('nomor_sertifikat', $like, "%{$cari}%");
                 });
             })
             ->when($status, fn ($q) => $q->status($status))

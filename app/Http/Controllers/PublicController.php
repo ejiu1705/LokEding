@@ -135,7 +135,7 @@ class PublicController extends Controller
         if ($nomor !== '') {
             $hasil = Sertifikat::disetujui()
                 ->with(['mahasiswa.user', 'mahasiswa.programStudi', 'kategori', 'verifikasiTerakhir.admin'])
-                ->where('nomor_sertifikat', $nomor)
+                ->whereRaw('UPPER(nomor_sertifikat) = ?', [$nomor])
                 ->first();
         }
 

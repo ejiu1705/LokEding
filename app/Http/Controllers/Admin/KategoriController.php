@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateKategoriRequest;
 use App\Models\Kategori;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class KategoriController extends Controller
@@ -16,9 +17,10 @@ class KategoriController extends Controller
     {
         $this->authorize('viewAny', Kategori::class);
         $cari = trim((string) $request->query('cari', ''));
+        $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $kategoris = Kategori::withCount('sertifikats')
-            ->when($cari !== '', fn ($q) => $q->where('nama', 'like', "%{$cari}%")->orWhere('deskripsi', 'like', "%{$cari}%"))
+            ->when($cari !== '', fn ($q) => $q->where(fn ($sub) => $sub->where('nama', $like, "%{$cari}%")->orWhere('deskripsi', $like, "%{$cari}%")))
             ->orderBy('nama')
             ->paginate(10)
             ->withQueryString();

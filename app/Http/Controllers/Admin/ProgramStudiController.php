@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateProgramStudiRequest;
 use App\Models\ProgramStudi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProgramStudiController extends Controller
@@ -16,9 +17,10 @@ class ProgramStudiController extends Controller
     {
         $this->authorize('kelola-prodi');
         $cari = trim((string) $request->query('cari', ''));
+        $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $prodis = ProgramStudi::withCount(['mahasiswas', 'dosens'])
-            ->when($cari !== '', fn ($q) => $q->where('nama', 'like', "%{$cari}%")->orWhere('kode_prodi', 'like', "%{$cari}%"))
+            ->when($cari !== '', fn ($q) => $q->where(fn ($sub) => $sub->where('nama', $like, "%{$cari}%")->orWhere('kode_prodi', $like, "%{$cari}%")))
             ->orderBy('kode_prodi')
             ->paginate(10)
             ->withQueryString();

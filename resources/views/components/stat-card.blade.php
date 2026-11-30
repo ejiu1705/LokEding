@@ -9,7 +9,7 @@
 
 <div class="lok-stat-card tone-{{ $tone }} h-100" data-reveal data-reveal-delay="{{ $delay }}">
     <div class="d-flex align-items-start justify-content-between gap-2">
-        <div>
+        <div class="min-w-0">
             <div class="text-secondary small fw-semibold mb-1">{{ $label }}</div>
             <div class="fs-3 fw-bold font-mono-tabular lh-sm text-dark" data-count-to="{{ (int) $value }}">
                 {{ number_format((int) $value, 0, ',', '.') }}

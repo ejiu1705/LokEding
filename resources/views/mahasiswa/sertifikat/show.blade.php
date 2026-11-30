@@ -103,7 +103,7 @@
                     </div>
                 @elseif ($sertifikat->isPdf())
                     <iframe src="{{ $sertifikat->fileUrl() }}" title="{{ $sertifikat->judul }}"
-                            class="w-100 rounded border bg-white" style="height: 460px;"></iframe>
+                            class="w-100 rounded border bg-white" style="height: clamp(340px, 56vh, 460px);"></iframe>
                 @else
                     <img src="{{ $sertifikat->fileUrl() }}" alt="{{ $sertifikat->judul }}"
                          class="img-fluid rounded border d-block mx-auto" style="max-height: 460px;">

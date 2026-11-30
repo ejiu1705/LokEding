@@ -42,7 +42,7 @@
                             </select>
                         </div>
                         <div class="col-md-2 d-grid">
-                            <button type="submit" class="btn btn-primary btn-sm py-2">Cari</button>
+                            <button type="submit" class="btn btn-primary btn-sm" style="min-height: 34px;">Cari</button>
                         </div>
                     </div>
                 </form>
@@ -209,7 +209,7 @@
                                 @endif
                             </div>
 
-                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                            <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                                 <div class="d-flex gap-3 font-mono-tabular small">
                                     <span title="Sertifikat Terverifikasi" style="color: var(--status-approved);">
                                         <i class="bi bi-patch-check-fill me-1"></i>{{ $mhs->sertifikat_disetujui_count }}
@@ -298,7 +298,7 @@
                         <div class="lok-timeline-item">
                             <span class="lok-timeline-dot"></span>
                             <div class="fw-bold small" style="color: var(--itb-midnight);">1. Mahasiswa Mengunggah Bukti</div>
-                            <div class="small text-secondary">Unggah sertifikat PDF/gambar (maks. 2 MB), portofolio, keahlian, dan pengalaman.</div>
+                            <div class="small text-secondary">Unggah sertifikat PDF/gambar (maks. 4 MB), portofolio, keahlian, dan pengalaman.</div>
                         </div>
                         <div class="lok-timeline-item">
                             <span class="lok-timeline-dot"></span>

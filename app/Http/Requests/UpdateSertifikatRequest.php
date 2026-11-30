@@ -41,7 +41,7 @@ class UpdateSertifikatRequest extends FormRequest
             'nomor_sertifikat' => ['required', 'string', 'max:100', Rule::unique('sertifikats', 'nomor_sertifikat')->ignore($sertifikat->id)],
             'tanggal_terbit' => ['required', 'date'],
             'tanggal_kedaluwarsa' => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
-            'file_sertifikat' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+            'file_sertifikat' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
             'tautan_kredensial' => ['nullable', 'url:http,https', 'max:255'],
         ];
     }
@@ -57,7 +57,7 @@ class UpdateSertifikatRequest extends FormRequest
             'nomor_sertifikat.unique' => 'Nomor sertifikat sudah digunakan pada dokumen lain.',
             'tanggal_kedaluwarsa.after_or_equal' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal terbit.',
             'file_sertifikat.mimes' => 'Format berkas hanya boleh PDF, JPG, JPEG, atau PNG.',
-            'file_sertifikat.max' => 'Ukuran berkas sertifikat maksimal 2 MB.',
+            'file_sertifikat.max' => 'Ukuran berkas sertifikat maksimal 4 MB.',
             'tautan_kredensial.url' => 'Tautan kredensial harus berupa URL http:// atau https:// yang valid.',
         ];
     }

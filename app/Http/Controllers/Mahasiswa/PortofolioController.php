@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePortofolioRequest;
 use App\Models\Portofolio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -18,13 +19,14 @@ class PortofolioController extends Controller
         $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
         $cari = trim((string) $request->query('cari', ''));
         $tahun = $request->query('tahun');
+        $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $portofolios = $mahasiswa->portofolios()
-            ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', "%{$cari}%")
-                        ->orWhere('teknologi', 'like', "%{$cari}%")
-                        ->orWhere('deskripsi', 'like', "%{$cari}%");
+            ->when($cari !== '', function ($q) use ($cari, $like): void {
+                $q->where(function ($sub) use ($cari, $like): void {
+                    $sub->where('judul', $like, "%{$cari}%")
+                        ->orWhere('teknologi', $like, "%{$cari}%")
+                        ->orWhere('deskripsi', $like, "%{$cari}%");
                 });
             })
             ->when($tahun, fn ($q) => $q->where('tahun', (int) $tahun))

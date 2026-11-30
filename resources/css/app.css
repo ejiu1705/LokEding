@@ -134,12 +134,11 @@ footer code {
 }
 
 .lok-brand-svg {
-    transition: transform var(--duration-base) var(--ease-out-expo), box-shadow var(--duration-base) ease;
+    transition: box-shadow var(--duration-base) ease;
     border-radius: 8px;
 }
 
 .lok-brand-mark:hover .lok-brand-svg {
-    transform: translateY(-1px) scale(1.04);
     box-shadow: 0 6px 16px -6px rgba(91, 147, 164, 0.55);
 }
 
@@ -278,17 +277,11 @@ footer code {
     font-weight: 600;
     letter-spacing: -0.01em;
     position: relative;
-    overflow: hidden;
     transition:
         background-color var(--duration-fast) var(--ease-out-expo),
         border-color var(--duration-fast) var(--ease-out-expo),
         color var(--duration-fast) var(--ease-out-expo),
-        transform var(--duration-fast) var(--ease-out-expo),
         box-shadow var(--duration-base) var(--ease-out-expo);
-}
-
-.btn:active:not(:disabled) {
-    transform: scale(0.975);
 }
 
 .btn .bi-arrow-right,
@@ -432,12 +425,13 @@ footer code {
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
 }
 
-/* KPI Stat Card with Structural Left Rail & Spotlight */
+/* KPI Stat Card with Structural Left Rail & Spotlight (transform dikelola Motion spring) */
 .lok-stat-card {
     background-color: var(--bg-surface-glass);
     background-image: radial-gradient(
@@ -453,7 +447,6 @@ footer code {
     position: relative;
     overflow: hidden;
     transition:
-        transform var(--duration-base) var(--ease-out-expo),
         border-color var(--duration-base) var(--ease-out-expo),
         box-shadow var(--duration-base) var(--ease-out-expo);
 }
@@ -470,7 +463,6 @@ footer code {
 }
 
 .lok-stat-card:hover {
-    transform: translateY(-3px);
     border-color: var(--itb-cerulean);
     box-shadow: 0 12px 26px -16px rgba(11, 19, 38, 0.24);
 }
@@ -731,13 +723,17 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-alert,
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-pending,
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-info {
     position: absolute;
-    top: 4px;
-    right: 9px;
+    top: 2px;
+    right: 5px;
     margin-left: 0;
     min-width: 17px;
     height: 17px;
     padding: 0 4px;
     font-size: 0.6rem;
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-footer-user {
+    justify-content: center;
 }
 
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
@@ -852,7 +848,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     border-radius: 4px;
     background: linear-gradient(90deg, var(--itb-slate), var(--itb-cerulean));
     width: 0;
-    transition: width 760ms var(--ease-out-expo);
 }
 
 .lok-timeline {
@@ -1035,24 +1030,25 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
 .lok-ring-value {
     stroke: var(--itb-cerulean);
     stroke-linecap: round;
-    transition: stroke-dashoffset 880ms var(--ease-out-expo);
 }
 
 /* Topbar Notification Bell Counter */
 .lok-topbar-notif-dot {
     position: absolute;
-    top: -5px;
+    top: -6px;
     right: -6px;
-    min-width: 18px;
-    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
     padding: 0 4px;
     border-radius: 999px;
     font-family: var(--bs-font-monospace);
     font-variant-numeric: tabular-nums;
     font-size: 0.62rem;
     font-weight: 700;
-    line-height: 18px;
-    text-align: center;
+    line-height: 1;
     border: 2px solid #FFFFFF;
 }
 

@@ -136,7 +136,7 @@
                                     <span class="font-mono-tabular small text-secondary" style="font-size: 0.75rem;">
                                         No. {{ $srt->nomor_sertifikat }}
                                     </span>
-                                    <div class="d-flex gap-2">
+                                    <div class="d-flex flex-wrap gap-2">
                                         @if ($srt->tautan_kredensial)
                                             <a href="{{ $srt->tautan_kredensial }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-slate btn-sm">
                                                 <i class="bi bi-box-arrow-up-right me-1"></i>Kredensial
@@ -356,6 +356,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const show = target === 'semua' || name === target;
                 panel.classList.toggle('d-none', !show);
             });
+            window.LokEding?.refreshAnimations?.();
         });
     });
 });

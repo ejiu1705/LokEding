@@ -24,18 +24,19 @@ class VerifikasiController extends Controller
         $status = $request->query('status', '');
         $kategoriId = $request->query('kategori');
         $prodiId = $request->query('prodi');
+        $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $sertifikats = Sertifikat::with(['mahasiswa.user', 'mahasiswa.programStudi', 'kategori', 'verifikasiTerakhir.admin'])
             ->when($status !== '', fn ($q) => $q->status($status))
             ->when($kategoriId, fn ($q) => $q->where('kategori_id', (int) $kategoriId))
             ->when($prodiId, fn ($q) => $q->whereHas('mahasiswa', fn ($m) => $m->where('program_studi_id', (int) $prodiId)))
-            ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', "%{$cari}%")
-                        ->orWhere('nomor_sertifikat', 'like', "%{$cari}%")
-                        ->orWhere('penyelenggara', 'like', "%{$cari}%")
-                        ->orWhereHas('mahasiswa', fn ($m) => $m->where('nim', 'like', "%{$cari}%")
-                            ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$cari}%")));
+            ->when($cari !== '', function ($q) use ($cari, $like): void {
+                $q->where(function ($sub) use ($cari, $like): void {
+                    $sub->where('judul', $like, "%{$cari}%")
+                        ->orWhere('nomor_sertifikat', $like, "%{$cari}%")
+                        ->orWhere('penyelenggara', $like, "%{$cari}%")
+                        ->orWhereHas('mahasiswa', fn ($m) => $m->where('nim', $like, "%{$cari}%")
+                            ->orWhereHas('user', fn ($u) => $u->where('name', $like, "%{$cari}%")));
                 });
             })
             ->orderByRaw("CASE status_verifikasi WHEN 'menunggu' THEN 1 WHEN 'ditolak' THEN 2 ELSE 3 END")

@@ -39,7 +39,7 @@
             <div class="lok-blueprint-accent-bar"></div>
 
             {{-- Slim Contextual Topbar (Kontrol Sidebar + Quick Search + Status Sesi) --}}
-            <header class="lok-topbar d-flex align-items-center justify-content-between gap-3">
+            <header class="lok-topbar d-flex align-items-center justify-content-between gap-2 gap-sm-3">
                 <div class="d-flex align-items-center gap-2 min-w-0">
                     {{-- Tombol Drawer Mobile --}}
                     <button class="btn btn-outline-slate btn-sm d-lg-none" type="button"
@@ -68,7 +68,7 @@
 
                     {{-- Mobile Brand Ringkas --}}
                     <a href="{{ route('home') }}" class="d-md-none text-decoration-none">
-                        <x-brand-mark :size="28" />
+                        <x-brand-mark :size="26" />
                     </a>
                 </div>
 
@@ -79,12 +79,12 @@
                     </span>
                     @include('partials.topbar-notif')
                     @auth
-                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-3">
+                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-2 px-sm-3">
                             <i class="bi bi-grid-1x2 me-1"></i>Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-3">
-                            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk Civitas
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-2 px-sm-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk<span class="d-none d-sm-inline"> Civitas</span>
                         </a>
                     @endauth
                 </div>

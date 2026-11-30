@@ -51,7 +51,7 @@
 @if ($sertifikats->isEmpty())
     <x-empty-state icon="bi-award"
                    title="Belum ada sertifikat ditemukan"
-                   description="Unggah berkas sertifikat PDF atau gambar (maks. 2 MB) untuk masuk antrean verifikasi resmi BAAK ITB."
+                   description="Unggah berkas sertifikat PDF atau gambar (maks. 4 MB) untuk masuk antrean verifikasi resmi BAAK ITB."
                    :actionUrl="route('mahasiswa.sertifikat.create')"
                    actionLabel="Unggah Sertifikat" />
 @else
@@ -82,7 +82,7 @@
                         </div>
                     @endif
 
-                    <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+                    <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div class="d-flex gap-1">
                             @if ($sertifikat->fileUrl())
                                 <button type="button" class="btn btn-mint btn-sm"

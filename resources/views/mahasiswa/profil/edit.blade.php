@@ -80,7 +80,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label">Foto Profil <span class="text-secondary fw-normal">(JPG/PNG/WEBP, maks 2 MB)</span></label>
+                    <label class="form-label">Foto Profil <span class="text-secondary fw-normal">(JPG/PNG/WEBP, maks 4 MB)</span></label>
                     <div class="lok-dropzone" data-dropzone>
                         <input type="file" name="foto_profil" accept=".jpg,.jpeg,.png,.webp" class="d-none">
                         <i class="bi bi-person-bounding-box fs-3 d-block mb-1" style="color: var(--itb-cerulean);"></i>

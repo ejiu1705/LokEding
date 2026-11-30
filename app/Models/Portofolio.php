@@ -57,6 +57,6 @@ class Portofolio extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->thumbnail);
+        return url('/media/'.ltrim($this->thumbnail, '/'));
     }
 }

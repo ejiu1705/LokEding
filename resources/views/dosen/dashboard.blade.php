@@ -104,33 +104,33 @@
                     @endif
 
                     <div class="row g-2 text-center mb-3">
-                        <div class="col-3">
-                            <div class="p-2 rounded border" style="background: var(--bg-canvas);">
+                        <div class="col-6 col-sm-3">
+                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
                                 <div class="fw-bold font-mono-tabular" style="color: var(--status-approved);">{{ $mhs->disetujui_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary">Disetujui</div>
+                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Disetujui</div>
                             </div>
                         </div>
-                        <div class="col-3">
-                            <div class="p-2 rounded border" style="background: var(--bg-canvas);">
+                        <div class="col-6 col-sm-3">
+                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
                                 <div class="fw-bold font-mono-tabular" style="color: var(--status-pending);">{{ $mhs->menunggu_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary">Menunggu</div>
+                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Menunggu</div>
                             </div>
                         </div>
-                        <div class="col-3">
-                            <div class="p-2 rounded border" style="background: var(--bg-canvas);">
+                        <div class="col-6 col-sm-3">
+                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
                                 <div class="fw-bold font-mono-tabular" style="color: var(--itb-slate);">{{ $mhs->portofolios_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary">Portofolio</div>
+                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Portofolio</div>
                             </div>
                         </div>
-                        <div class="col-3">
-                            <div class="p-2 rounded border" style="background: var(--bg-canvas);">
+                        <div class="col-6 col-sm-3">
+                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
                                 <div class="fw-bold font-mono-tabular" style="color: var(--itb-cerulean-dark);">{{ $mhs->keahlians_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary">Keahlian</div>
+                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Keahlian</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                    <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <a href="{{ route('profil.publik.nim', $mhs->nim) }}" target="_blank" rel="noopener" class="btn btn-outline-slate btn-sm">
                             <i class="bi bi-box-arrow-up-right me-1"></i>Profil Publik
                         </a>

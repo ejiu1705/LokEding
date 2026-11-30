@@ -70,7 +70,7 @@
                             <h2 class="h4 fw-bold mb-1" style="color: var(--itb-midnight);">{{ $hasil->judul }}</h2>
                             <div class="small text-secondary">{{ $hasil->penyelenggara }}</div>
                         </div>
-                        <span class="lok-badge-tech fw-bold fs-6">{{ $hasil->nomor_sertifikat }}</span>
+                        <span class="lok-badge-tech fw-bold fs-6 text-break">{{ $hasil->nomor_sertifikat }}</span>
                     </div>
 
                     <dl class="row small g-2 border-top pt-3 mb-4">

@@ -120,7 +120,7 @@
                 @foreach ($distribusiKategori as $kat)
                     @php $pct = (int) round(($kat->sertifikats_count / $maxKat) * 100); @endphp
                     <div>
-                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 small mb-1">
                             <span class="fw-semibold" style="color: var(--itb-midnight);">{{ $kat->nama }}</span>
                             <span class="font-mono-tabular text-secondary">
                                 <strong>{{ $kat->sertifikats_count }}</strong> total · {{ $kat->disetujui_count }} sah
@@ -152,7 +152,7 @@
                 @foreach ($distribusiProdi as $prodi)
                     @php $pct = (int) round(($prodi->mahasiswas_count / $maxMhs) * 100); @endphp
                     <div>
-                        <div class="d-flex justify-content-between small mb-1">
+                        <div class="d-flex flex-wrap justify-content-between gap-1 small mb-1">
                             <span>
                                 <span class="lok-badge-tech me-1">{{ $prodi->kode_prodi }}</span>
                                 <span class="fw-semibold" style="color: var(--itb-midnight);">{{ $prodi->nama }}</span>
@@ -179,7 +179,7 @@
                     @foreach ($aktivitasVerifikasi as $log)
                         <div class="lok-timeline-item">
                             <span class="lok-timeline-dot"></span>
-                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                                 <x-status-badge :status="$log->status" />
                                 <span class="font-mono-tabular text-secondary" style="font-size: 0.72rem;">
                                     {{ $log->diverifikasi_pada?->translatedFormat('d M Y, H:i') }}

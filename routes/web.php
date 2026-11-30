@@ -14,6 +14,7 @@ use App\Http\Controllers\Mahasiswa\PengalamanController;
 use App\Http\Controllers\Mahasiswa\PortofolioController;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\Mahasiswa\SertifikatController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
@@ -101,3 +102,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('prodi', ProgramStudiController::class)->middleware('can:kelola-prodi');
         Route::resource('pengguna', PenggunaController::class)->middleware('can:kelola-pengguna');
     });
+
+// =========================================================================
+// 6. Penyajian Media Storage Aman untuk Lokal & Vercel Serverless (Modul VII)
+//    Menggunakan prefix /media agar tidak bentrok dengan rute internal storage.local Laravel 13
+// =========================================================================
+Route::get('/media/{path}', [MediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('media.show');
