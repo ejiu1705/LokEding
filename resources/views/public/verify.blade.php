@@ -21,7 +21,7 @@
                        class="flex-1 rounded-2xl bg-[#FDF6DC] text-[#4C2500] px-4 py-3 text-sm font-mono font-bold border-2 border-[#F2AA00]">
                 <button type="submit"
                         class="rounded-2xl bg-[#F2AA00] hover:bg-[#CD7000] text-[#4C2500] hover:text-[#FDF6DC] px-6 py-3 text-sm font-extrabold cursor-pointer transition">
-                    Cek Keaslian →
+                    Cek Keaslian
                 </button>
             </form>
         </div>
@@ -42,7 +42,7 @@
                 <div class="rounded-3xl border-2 border-red-700 bg-red-950 text-[#FDF6DC] p-7 mb-7 shadow-xl">
                     <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-red-800">
                         <div>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold font-semibold tracking-normal">
                                 <x-icon name="exclamation" class="w-4 h-4" />
                                 <span>DICABUT / TIDAK BERLAKU (REVOKED)</span>
                             </span>
@@ -87,20 +87,20 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-5 text-xs">
                         <div class="rounded-2xl bg-[#FDF6DC] border border-[#4C2500]/15 p-4 space-y-1.5">
-                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#CD7000]">Pemilik Kredensial</p>
+                            <p class="text-[10px] font-extrabold font-semibold tracking-normal text-[#CD7000]">Pemilik Kredensial</p>
                             <p class="text-sm font-extrabold text-[#4C2500]">{{ $credential->student?->name }}</p>
                             <p>NIM: <span class="font-mono font-bold">{{ $credential->student?->studentProfile?->nim }}</span></p>
                             <p>{{ $credential->student?->studentProfile?->prodi_name }} — {{ $credential->student?->studentProfile?->faculty_name }}</p>
                             @if($credential->student?->studentProfile?->is_public_enabled)
                                 <a href="{{ route('portfolio.show', $credential->student->studentProfile->public_slug) }}"
                                    class="inline-block mt-1 font-bold text-[#CD7000] underline">
-                                    Lihat Public E-Portfolio ({{ '@' . $credential->student->studentProfile->public_slug }}) →
+                                    Lihat Public E-Portfolio ({{ '@' . $credential->student->studentProfile->public_slug }})
                                 </a>
                             @endif
                         </div>
 
                         <div class="rounded-2xl bg-[#4C2500] text-[#F9E7A9] p-4 space-y-1.5 font-mono text-[11px]">
-                            <p class="text-[10px] font-sans font-extrabold uppercase tracking-wider text-[#F2AA00]">Bukti Kriptografi</p>
+                            <p class="text-[10px] font-sans font-extrabold font-semibold tracking-normal text-[#F2AA00]">Bukti Kriptografi</p>
                             <p>Algo: {{ $credential->signature_algo }}</p>
                             <p>Digest: {{ $verification['fingerprint'] }}</p>
                             <p>Issued: {{ $credential->issued_at?->format('Y-m-d H:i') }} WIB</p>

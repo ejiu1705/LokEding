@@ -9,7 +9,7 @@
                 <img src="{{ asset('images/whoibuzz-mark.png') }}" alt="WhoI.Buzz" class="h-9 w-auto object-contain">
             </div>
 
-            <span class="mt-4 inline-block px-3 py-1 rounded-full bg-[#F2AA00] text-[#4C2500] text-[11px] font-extrabold uppercase tracking-wider">
+            <span class="mt-4 inline-block px-3 py-1 rounded-full bg-[#F2AA00] text-[#4C2500] text-[11px] font-extrabold font-semibold tracking-normal">
                 Verifikasi Logout
             </span>
 

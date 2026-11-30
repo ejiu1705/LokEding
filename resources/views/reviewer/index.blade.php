@@ -25,7 +25,7 @@
             </a>
             <div class="rounded-2xl bg-[#FDF6DC]/10 border border-[#F2AA00]/35 px-4 py-2 text-center">
                 <p class="text-xl font-extrabold text-[#F2AA00]">{{ $pendingQueue->count() }}</p>
-                <p class="text-[10px] uppercase tracking-wider text-[#F9E7A9]">Antrean</p>
+                <p class="text-[10px] font-semibold tracking-normal text-[#F9E7A9]">Antrean</p>
             </div>
         </div>
     </section>
@@ -133,7 +133,7 @@
                             </div>
                         @else
                             <div class="rounded-xl bg-[#4C2500]/8 p-2.5 text-[11px] text-[#4C2500]/80">
-                                Tidak ada tautan verifikasi eksternal → direkomendasikan sebagai <strong>Tier 3 (Administratively Reviewed)</strong>.
+                                Tidak ada tautan verifikasi eksternal direkomendasikan sebagai <strong>Tier 3 (Administratively Reviewed)</strong>.
                             </div>
                         @endif
                     </div>

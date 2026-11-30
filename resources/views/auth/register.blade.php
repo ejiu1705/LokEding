@@ -10,11 +10,11 @@
                     <img src="{{ asset('images/whoibuzz-logo.png') }}" alt="WHOI.BUZZ" class="h-11 w-auto object-contain">
                 </div>
                 <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#CD7000]">Pendaftaran Akun</span>
+                    <span class="text-[10px] font-extrabold font-semibold tracking-normal text-[#CD7000]">Pendaftaran Akun</span>
                     <h1 class="text-xl font-extrabold text-[#4C2500]">Daftar Akun WhoI.Buzz</h1>
                 </div>
             </div>
-            <a href="{{ route('login') }}" class="text-xs font-bold text-[#CD7000] hover:underline">Sudah punya akun? Masuk →</a>
+            <a href="{{ route('login') }}" class="text-xs font-bold text-[#CD7000] hover:underline">Sudah punya akun? Masuk</a>
         </div>
 
         <form method="POST" action="{{ route('register.post') }}" class="mt-6 space-y-4">
@@ -87,7 +87,7 @@
 
             <button type="submit"
                     class="w-full rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F2AA00] hover:text-[#FDF6DC] py-3 text-sm font-extrabold transition cursor-pointer shadow-md">
-                Daftar &amp; Masuk ke Dashboard →
+                Daftar &amp; Masuk ke Dashboard
             </button>
         </form>
     </div>

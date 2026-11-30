@@ -71,7 +71,7 @@
                 </p>
 
                 <div class="mt-4 space-y-2">
-                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#CD7000]">Checklist Kategori Wajib Kurikulum</p>
+                    <p class="text-[11px] font-extrabold font-semibold tracking-normal text-[#CD7000]">Checklist Kategori Wajib Kurikulum</p>
                     @foreach($mandatoryCategories as $mc)
                         <div class="flex items-center justify-between rounded-xl bg-[#FDF6DC]/80 border border-[#4C2500]/10 px-3 py-2 text-xs">
                             <span class="font-semibold text-[#4C2500]">{{ $mc['category']->name_id }}</span>
@@ -91,7 +91,7 @@
             {{-- Issued SKPI Credentials List --}}
             @if($credentials->where('type', 'skpi')->isNotEmpty())
                 <div class="mt-5 pt-4 border-t border-[#4C2500]/15">
-                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#4C2500] mb-2">Dokumen SKPI Resmi Anda</p>
+                    <p class="text-[11px] font-extrabold font-semibold tracking-normal text-[#4C2500] mb-2">Dokumen SKPI Resmi Anda</p>
                     @foreach($credentials->where('type', 'skpi')->take(2) as $skpi)
                         <div class="flex items-center justify-between gap-2 rounded-xl bg-[#4C2500] text-[#F9E7A9] px-3.5 py-2.5 text-xs mb-1.5">
                             <span class="font-mono font-bold">{{ $skpi->registration_number }}</span>
@@ -137,7 +137,7 @@
                             <div class="mt-1.5 flex items-center justify-between text-[11px] text-[#4C2500]/80">
                                 <span>{{ $notif->created_at->diffForHumans() }}</span>
                                 @if($notif->action_url)
-                                    <a href="{{ $notif->action_url }}" class="font-bold text-[#CD7000] underline">Buka →</a>
+                                    <a href="{{ $notif->action_url }}" class="font-bold text-[#CD7000] underline">Buka</a>
                                 @endif
                             </div>
                         </div>
@@ -154,7 +154,7 @@
         <div class="lg:col-span-7 honey-card rounded-3xl p-6">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#4C2500]/15">
                 <div>
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#CD7000]">Pengajuan Capaian SKPI</span>
+                    <span class="text-[11px] font-extrabold font-semibold tracking-normal text-[#CD7000]">Pengajuan Capaian SKPI</span>
                     <h2 class="text-lg font-extrabold text-[#4C2500]">Unggah Sertifikat Baru</h2>
                 </div>
                 <div class="flex items-center gap-1.5 text-[11px] font-extrabold">
@@ -198,7 +198,7 @@
                         </button>
                         <button type="button" data-next-step="2"
                                 class="rounded-xl bg-[#4C2500]/10 hover:bg-[#4C2500]/20 text-[#4C2500] px-4 py-2.5 text-xs font-bold transition cursor-pointer">
-                            Isi Manual →
+                            Isi Manual
                         </button>
                     </div>
                 </div>
@@ -249,7 +249,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-[#4C2500] mb-1">URL Verifikasi Eksternal (Opsional → Tier 2)</label>
+                            <label class="block text-xs font-bold text-[#4C2500] mb-1">URL Verifikasi Eksternal (Opsional Tier 2)</label>
                             <input type="url" name="external_verify_url" id="field-verify-url"
                                    placeholder="https://credly.com/badges/... atau dicoding.com/..."
                                    class="w-full rounded-xl bg-[#FDF6DC] border border-[#4C2500]/25 px-3 py-2 text-xs text-[#4C2500]">
@@ -258,7 +258,7 @@
 
                     <div class="flex items-center justify-between pt-2">
                         <button type="button" data-prev-step="1" class="rounded-xl bg-[#4C2500]/10 px-4 py-2 text-xs font-bold text-[#4C2500] cursor-pointer">← Kembali</button>
-                        <button type="button" data-next-step="3" class="rounded-xl bg-[#4C2500] text-[#F9E7A9] px-5 py-2 text-xs font-extrabold cursor-pointer">Lanjut ke Konfirmasi →</button>
+                        <button type="button" data-next-step="3" class="rounded-xl bg-[#4C2500] text-[#F9E7A9] px-5 py-2 text-xs font-extrabold cursor-pointer">Lanjut ke Konfirmasi</button>
                     </div>
                 </div>
 
@@ -284,7 +284,7 @@
                             </button>
                             <button type="submit" name="submit_mode" value="submitted"
                                     class="rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F9E7A9] hover:text-[#FDF6DC] px-5 py-2.5 text-xs font-extrabold cursor-pointer shadow">
-                                Ajukan Validasi Dosen PA →
+                                Ajukan Validasi Dosen PA
                             </button>
                         </div>
                     </div>
@@ -294,7 +294,7 @@
 
         {{-- Privacy-by-Default (UU PDP) Control Center --}}
         <div class="lg:col-span-5 honey-card rounded-3xl p-6">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#CD7000]">UU PDP • Privacy-by-Default</span>
+            <span class="text-[11px] font-extrabold font-semibold tracking-normal text-[#CD7000]">UU PDP • Privacy-by-Default</span>
             <h2 class="text-lg font-extrabold text-[#4C2500]">Kendali Privasi & Public E-Portfolio</h2>
 
             <form method="POST" action="{{ route('mahasiswa.privacy.update') }}" class="mt-4 space-y-3">

@@ -53,7 +53,7 @@
 
         {{-- Bilingual Achievements Table --}}
         <section class="mt-6">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#4C2500] mb-2">
+            <h2 class="text-xs font-extrabold font-semibold tracking-normal text-[#4C2500] mb-2">
                 Rekam Jejak Kompetensi Tervalidasi / Verified Competency & Achievement Record
             </h2>
             <table class="w-full text-left text-xs border-collapse border border-[#4C2500]/30">

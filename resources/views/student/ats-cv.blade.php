@@ -37,13 +37,13 @@
 
         {{-- Professional Summary --}}
         <section class="mt-6">
-            <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#4C2500] border-b border-neutral-300 pb-1">Professional Summary</h2>
+            <h2 class="text-xs font-extrabold font-semibold tracking-normal text-[#4C2500] border-b border-neutral-300 pb-1">Professional Summary</h2>
             <p class="mt-2 text-xs leading-relaxed text-neutral-800">{{ $profile->bio }}</p>
         </section>
 
         {{-- Core Competencies --}}
         <section class="mt-6">
-            <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#4C2500] border-b border-neutral-300 pb-1">Verified Core Skills</h2>
+            <h2 class="text-xs font-extrabold font-semibold tracking-normal text-[#4C2500] border-b border-neutral-300 pb-1">Verified Core Skills</h2>
             <p class="mt-2 text-xs text-neutral-800 leading-relaxed">
                 {{ implode(' • ', $profile->skills_json ?? []) }}
             </p>
@@ -51,7 +51,7 @@
 
         {{-- Verified Credentials & Achievements --}}
         <section class="mt-6">
-            <h2 class="text-xs font-extrabold uppercase tracking-widest text-[#4C2500] border-b border-neutral-300 pb-1">
+            <h2 class="text-xs font-extrabold font-semibold tracking-normal text-[#4C2500] border-b border-neutral-300 pb-1">
                 Campus-Verified Achievements & Certifications ({{ $activities->sum('awarded_points') }} SKPI Points)
             </h2>
             <div class="mt-3 space-y-3.5">

@@ -14,7 +14,7 @@
         </p>
         <div class="mt-6 flex flex-wrap justify-center gap-2.5">
             <a href="{{ route('talent.index') }}" class="rounded-xl bg-[#4C2500] text-[#F9E7A9] px-5 py-2.5 text-xs font-extrabold">
-                Lihat Talent Pool Publik →
+                Lihat Talent Pool Publik
             </a>
             <a href="{{ route('home') }}" class="rounded-xl bg-[#FDF6DC] border border-[#4C2500]/20 text-[#4C2500] px-5 py-2.5 text-xs font-bold">
                 Kembali ke Beranda

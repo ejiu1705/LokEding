@@ -25,7 +25,7 @@
             </select>
             <button type="submit"
                     class="md:col-span-2 rounded-2xl bg-[#F2AA00] hover:bg-[#CD7000] text-[#4C2500] hover:text-[#FDF6DC] font-extrabold text-sm px-5 py-3 cursor-pointer transition">
-                Cari AI →
+                Cari AI
             </button>
         </form>
 
@@ -58,7 +58,7 @@
                         </div>
                         <div class="rounded-2xl bg-[#4C2500] text-[#F2AA00] px-3.5 py-2 text-center shrink-0">
                             <p class="text-lg font-extrabold leading-none">{{ $row['similarity'] }}%</p>
-                            <p class="text-[9px] uppercase tracking-wider text-[#F9E7A9] mt-0.5">Vector Match</p>
+                            <p class="text-[9px] font-semibold tracking-normal text-[#F9E7A9] mt-0.5">Vector Match</p>
                         </div>
                     </div>
 
@@ -88,7 +88,7 @@
                     <span class="text-xs text-[#4C2500]/70">{{ $p->user->activities->count() }} Kredensial Publik Tervalidasi</span>
                     <a href="{{ route('portfolio.show', $p->public_slug) }}"
                        class="rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F9E7A9] hover:text-[#FDF6DC] px-4 py-2 text-xs font-extrabold transition">
-                        Buka E-Portfolio →
+                        Buka E-Portfolio
                     </a>
                 </div>
             </div>

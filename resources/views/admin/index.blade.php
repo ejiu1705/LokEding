@@ -59,7 +59,7 @@
                 <div>
                     <x-trust-badge :tier="1" />
                     <h2 class="mt-2 text-lg font-extrabold text-[#4C2500]">Auto-Claim Sertifikat Internal Kampus</h2>
-                    <p class="text-xs text-[#4C2500]/75">Impor daftar NIM peserta lulus acara kampus → langsung masuk ke portofolio mahasiswa dengan QR Ed25519 tanpa perlu unggah manual.</p>
+                    <p class="text-xs text-[#4C2500]/75">Impor daftar NIM peserta lulus acara kampus langsung masuk ke portofolio mahasiswa dengan QR Ed25519 tanpa perlu unggah manual.</p>
                 </div>
             </div>
 

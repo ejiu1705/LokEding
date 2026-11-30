@@ -46,7 +46,7 @@
 
                 <button type="submit"
                         class="w-full rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F2AA00] hover:text-[#FDF6DC] py-3 text-sm font-extrabold transition cursor-pointer shadow-md">
-                    Masuk →
+                    Masuk
                 </button>
             </form>
 

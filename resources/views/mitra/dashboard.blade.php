@@ -46,7 +46,7 @@
                 @endforeach
             </select>
             <button type="submit" class="md:col-span-2 rounded-2xl bg-[#F2AA00] hover:bg-[#CD7000] text-[#4C2500] hover:text-[#FDF6DC] font-extrabold text-sm py-3 cursor-pointer transition">
-                Cari Talenta →
+                Cari Talenta
             </button>
         </form>
     </section>
@@ -76,7 +76,7 @@
                         <span class="text-xs font-extrabold text-[#4C2500]">{{ $row['approved_points'] }} Poin SKPI</span>
                         <a href="{{ route('portfolio.show', $p->public_slug) }}" target="_blank"
                            class="rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F9E7A9] px-4 py-2 text-xs font-extrabold transition">
-                            Buka Portofolio →
+                            Buka Portofolio
                         </a>
                     </div>
                 </div>
@@ -94,7 +94,7 @@
                     <input type="text" name="code" required placeholder="WB-SKPI-2026-NADIA1"
                            class="w-full rounded-xl bg-[#FDF6DC] border border-[#4C2500]/25 px-3 py-2.5 text-xs font-mono font-bold">
                     <button type="submit" class="w-full rounded-xl bg-[#4C2500] hover:bg-[#CD7000] text-[#F2AA00] hover:text-[#FDF6DC] py-2.5 text-xs font-extrabold cursor-pointer">
-                        Verifikasi Kriptografi →
+                        Verifikasi Kriptografi
                     </button>
                 </form>
             </div>
