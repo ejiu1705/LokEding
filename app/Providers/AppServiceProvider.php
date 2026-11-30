@@ -15,6 +15,7 @@ use App\Policies\MahasiswaPolicy;
 use App\Policies\PengalamanPolicy;
 use App\Policies\PortofolioPolicy;
 use App\Policies\SertifikatPolicy;
+use App\View\Composers\SidebarBadgeComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -62,5 +64,8 @@ class AppServiceProvider extends ServiceProvider
         // Modul V & VI: Pembatasan percobaan login & endpoint API publik
         RateLimiter::for('login-attempt', fn (Request $request) => Limit::perMinute(10)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
         RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+
+        // Notifikasi angka dinamis untuk setiap menu sidebar sesuai peran & fungsinya
+        View::composer('partials.sidebar-nav', SidebarBadgeComposer::class);
     }
 }

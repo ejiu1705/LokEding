@@ -51,9 +51,12 @@ class LokEdingFeatureTest extends TestCase
 
     public function test_halaman_publik_dan_profil_hanya_menampilkan_sertifikat_disetujui(): void
     {
-        $this->get(route('home'))->assertOk()->assertSee('Direktori Sertifikat Terverifikasi');
+        $home = $this->get(route('home'))->assertOk()->assertSee('Direktori Sertifikat Terverifikasi');
+        $home->assertDontSee('REST API v1');
+        $home->assertDontSee('Coba API v1');
+
+        $this->get(route('login'))->assertOk()->assertDontSee('Akun Uji Lokal');
         $this->get(route('direktori.index'))->assertOk()->assertSee('Fahrul Rhezi');
-        $this->get(route('api.explorer'))->assertOk()->assertSee('/api/v1/mahasiswa');
 
         $fahrul = Mahasiswa::where('nim', '250411100101')->firstOrFail();
 
@@ -64,6 +67,32 @@ class LokEdingFeatureTest extends TestCase
         $res->assertDontSee('Workshop Keamanan Aplikasi Web OWASP Top 10');
 
         $this->get(route('profil.publik.slug', $fahrul->slug))->assertOk()->assertSee($fahrul->nim);
+    }
+
+    public function test_notifikasi_angka_sidebar_tampil_sesuai_peran(): void
+    {
+        $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+
+        $jumlahMenunggu = Sertifikat::menunggu()->count();
+        $this->assertGreaterThan(0, $jumlahMenunggu);
+
+        // Admin melihat angka permintaan persetujuan pada Verifikasi Sertifikat
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('lok-nav-badge is-alert', false)
+            ->assertSee((string) $jumlahMenunggu);
+
+        // Dosen melihat angka pengajuan menunggu mahasiswa bimbingannya
+        $this->actingAs($dosenA)->get(route('dosen.dashboard'))
+            ->assertOk()
+            ->assertSee('lok-nav-badge is-pending', false);
+
+        // Mahasiswa A (punya 1 sertifikat ditolak & 1 catatan) melihat badge alert
+        $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))
+            ->assertOk()
+            ->assertSee('lok-nav-badge is-alert', false);
     }
 
     public function test_registrasi_mahasiswa_baru_dan_login_berbasis_peran(): void

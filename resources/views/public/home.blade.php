@@ -111,9 +111,9 @@
 
                     <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2"
                          style="border-color: rgba(208, 235, 226, 0.16) !important;">
-                        <span class="small" style="color: rgba(255,255,255,0.78);">Integrasi data publik via JSON API?</span>
-                        <a href="{{ route('api.explorer') }}" class="btn btn-mint btn-sm">
-                            <i class="bi bi-braces me-1"></i>Coba API v1
+                        <span class="small" style="color: rgba(255,255,255,0.78);">Seluruh data tervalidasi oleh BAAK ITB.</span>
+                        <a href="{{ route('direktori.index') }}" class="btn btn-mint btn-sm">
+                            <i class="bi bi-people me-1"></i>Jelajahi Direktori
                         </a>
                     </div>
                 </div>
@@ -185,7 +185,7 @@
                                         {{ $mhs->inisial() }}
                                     @endif
                                 </div>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-grow-1">
                                     <h3 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
                                         <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="text-decoration-none" style="color: inherit;">
                                             {{ $mhs->user->name }}
@@ -245,7 +245,7 @@
                     <div class="d-flex flex-column gap-2">
                         @foreach ($sertifikatTerverifikasi as $srt)
                             <div class="lok-card lok-card-interactive p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-grow-1">
                                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                         <span class="lok-badge lok-badge-prodi">{{ $srt->kategori->nama }}</span>
                                         <span class="font-mono-tabular small text-secondary" style="font-size: 0.72rem;">

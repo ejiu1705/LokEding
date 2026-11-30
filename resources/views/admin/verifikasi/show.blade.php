@@ -94,7 +94,7 @@
                 <dd class="col-7 mb-0">{{ $sertifikat->mahasiswa->dosen?->user?->name ?? '-' }}</dd>
 
                 <dt class="col-5 text-secondary">Nomor Dokumen</dt>
-                <dd class="col-7 font-mono-tabular fw-bold mb-0">{{ $sertifikat->nomor_sertifikat }}</dd>
+                <dd class="col-7 font-mono-tabular fw-bold text-break mb-0">{{ $sertifikat->nomor_sertifikat }}</dd>
 
                 <dt class="col-5 text-secondary">Tanggal Terbit</dt>
                 <dd class="col-7 font-mono-tabular mb-0">{{ $sertifikat->tanggal_terbit?->translatedFormat('d F Y') }}</dd>

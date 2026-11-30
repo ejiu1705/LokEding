@@ -67,38 +67,5 @@
             Daftar di sini
         </a>
     </div>
-
-    @if (filter_var(env('SHOW_DEMO_ACCOUNTS', config('app.debug')), FILTER_VALIDATE_BOOLEAN))
-        <div class="mt-4 p-3 rounded-3 border" style="background: var(--bg-canvas); border-color: var(--border-subtle) !important;">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="font-mono-tabular fw-bold text-uppercase" style="font-size: 0.7rem; color: var(--itb-slate);">
-                    <i class="bi bi-terminal me-1"></i>Akun Uji Lokal (Klik untuk Isi)
-                </span>
-                <span class="badge bg-white text-secondary border font-mono-tabular" style="font-size: 0.68rem;">pw: password</span>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Admin BAAK" data-demo-email="admin@itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-shield-lock"></i>Admin
-                </button>
-                <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Dosen Wali A" data-demo-email="dosen.a@itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-mortarboard"></i>Dosen A
-                </button>
-                <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Dosen Wali B" data-demo-email="dosen.b@itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-mortarboard"></i>Dosen B
-                </button>
-                <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Mahasiswa A (Fahrul Rhezi)" data-demo-email="fahrul.rhezi@student.itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-person"></i>Fahrul Rhezi
-                </button>
-                <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.75rem;"
-                        data-demo-fill data-demo-role="Mahasiswa B (Rahmad Bagus)" data-demo-email="rahmad.bagus@student.itb-bangkalan.ac.id" data-demo-password="password">
-                    <i class="bi bi-person"></i>Rahmad Bagus
-                </button>
-            </div>
-        </div>
-    @endif
 </div>
 @endsection

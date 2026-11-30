@@ -38,8 +38,8 @@
         <div class="lok-main">
             <div class="lok-blueprint-accent-bar"></div>
 
-            <header class="lok-topbar d-flex align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-2 min-w-0">
+            <header class="lok-topbar d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3">
+                <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
                     <button class="btn btn-outline-slate btn-sm d-lg-none" type="button"
                             data-bs-toggle="offcanvas" data-bs-target="#lokMobileSidebar"
                             aria-controls="lokMobileSidebar" aria-label="Buka sidebar">

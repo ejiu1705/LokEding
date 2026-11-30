@@ -471,21 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 10. Quick-fill demo credentials on Login page
-    document.querySelectorAll('[data-demo-fill]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const emailInput = document.getElementById('email');
-            const passInput = document.getElementById('password');
-            if (emailInput && passInput) {
-                emailInput.value = btn.getAttribute('data-demo-email') || '';
-                passInput.value = btn.getAttribute('data-demo-password') || 'password';
-                emailInput.focus();
-                showToast(`Kredensial uji ${btn.getAttribute('data-demo-role') || ''} terisi.`, 'success');
-            }
-        });
-    });
-
-    // 11. Flash toast
+    // 10. Flash toast
     const flashMeta = document.getElementById('lokFlashToast');
     if (flashMeta) {
         const msg = flashMeta.getAttribute('data-message');

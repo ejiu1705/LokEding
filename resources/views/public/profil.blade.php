@@ -28,7 +28,7 @@
                             @endif
                         </div>
                     </div>
-                    <div class="pt-2">
+                    <div class="pt-2 min-w-0 flex-grow-1">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                             <h1 class="h3 fw-bold mb-0" style="color: var(--itb-midnight);">{{ $mahasiswa->user->name }}</h1>
                             @if ($mahasiswa->sertifikatDisetujui->isNotEmpty())

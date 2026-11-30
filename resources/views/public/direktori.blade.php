@@ -10,7 +10,7 @@
                 <span class="lok-reg-tag mb-2">DIREKTORI PUBLIK ITB</span>
                 <h1 class="h2 fw-bold text-white mb-1">Direktori &amp; Pencarian Mahasiswa ITB</h1>
                 <p class="small mb-0" style="color: rgba(208, 235, 226, 0.84);">
-                    Filter mahasiswa Institut Teknologi Bangkalan berdasarkan nama, NIM, program studi, atau keahlian. Pencarian mendukung pembaruan dinamis via REST API <code>/api/v1/mahasiswa</code>.
+                    Filter mahasiswa Institut Teknologi Bangkalan berdasarkan nama, NIM, program studi, atau keahlian secara langsung.
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
@@ -129,7 +129,7 @@
                                         {{ $mhs->inisial() }}
                                     @endif
                                 </div>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-grow-1">
                                     <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
                                         <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="text-decoration-none" style="color: inherit;">
                                             {{ $mhs->user->name }}
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderHasil(json) {
         const items = json.data || [];
         const meta = json.meta || { total: items.length, current_page: 1, last_page: 1 };
-        metaEl.textContent = `Menampilkan ${meta.total} mahasiswa terdaftar (via API v1)`;
+        metaEl.textContent = `Menampilkan ${meta.total} mahasiswa terdaftar`;
 
         if (items.length === 0) {
             container.innerHTML = `
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
                         <div class="d-flex align-items-start gap-3 mb-3">
                             <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">${avatar}</div>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-grow-1">
                                 <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
                                     <a href="${esc(mhs.profil_url)}" class="text-decoration-none" style="color: inherit;">${esc(mhs.nama)}</a>
                                 </h2>

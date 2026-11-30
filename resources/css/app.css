@@ -52,7 +52,7 @@
     --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     /* Dimensi & Motion */
-    --sidebar-width: 268px;
+    --sidebar-width: 276px;
     --sidebar-collapsed-width: 78px;
     --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     --duration-fast: 170ms;
@@ -648,6 +648,59 @@ footer code {
     color: var(--itb-mint);
 }
 
+/* Scroll Container Sidebar agar Footer Tidak Terpotong di Layar Pendek */
+.lok-sidebar-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Badge Angka Notifikasi Dinamis Sidebar */
+.lok-nav-badge {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-family: var(--bs-font-monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.lok-sidebar-link:hover .lok-nav-badge {
+    transform: scale(1.06);
+}
+
+.lok-nav-badge.is-alert {
+    background-color: #DC2626;
+    color: #FFFFFF;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.28);
+}
+
+.lok-nav-badge.is-pending {
+    background-color: #F59E0B;
+    color: #0B1326;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24);
+}
+
+.lok-nav-badge.is-info {
+    background-color: var(--itb-mint);
+    color: var(--itb-midnight);
+}
+
+.lok-nav-badge.is-neutral {
+    background-color: rgba(208, 235, 226, 0.14);
+    color: var(--itb-mint);
+    border: 1px solid rgba(208, 235, 226, 0.2);
+}
+
 /* Desktop Collapsed Rail Mode */
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop {
     width: var(--sidebar-collapsed-width);
@@ -667,6 +720,23 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link {
     justify-content: center;
     padding: 0.68rem 0;
     margin: 0.22rem 0.65rem;
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-neutral,
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-info {
+    display: none !important;
+}
+
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-alert,
+html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-pending {
+    position: absolute;
+    top: 4px;
+    right: 9px;
+    margin-left: 0;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 0.6rem;
 }
 
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {

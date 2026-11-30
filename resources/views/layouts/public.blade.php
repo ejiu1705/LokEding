@@ -113,7 +113,7 @@
                             <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
                                 <li><a href="{{ route('home') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Beranda Kampus</a></li>
                                 <li><a href="{{ route('direktori.index') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Direktori Mahasiswa</a></li>
-                                <li><a href="{{ route('api.explorer') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Klien REST API v1</a></li>
+                                <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Portal Civitas ITB</a></li>
                             </ul>
                         </div>
                         <div class="col-sm-6 col-lg-4">
