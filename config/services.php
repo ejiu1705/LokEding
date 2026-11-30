@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'supabase' => [
+        'url' => rtrim((string) env('SUPABASE_URL', ''), '/'),
+        'secret_key' => env('SUPABASE_SECRET_KEY', env('SUPABASE_SERVICE_ROLE_KEY')),
+        'bucket' => env('SUPABASE_STORAGE_BUCKET', 'lokeding-media'),
+    ],
+
 ];

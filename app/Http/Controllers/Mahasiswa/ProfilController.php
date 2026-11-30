@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfilMahasiswaRequest;
 use App\Models\ProgramStudi;
+use App\Services\MediaStorageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
 {
+    public function __construct(private readonly MediaStorageService $media) {}
     public function edit(Request $request): View
     {
         $mahasiswa = $request->user()->mahasiswa()->with(['user', 'programStudi', 'dosen.user'])->firstOrFail();
@@ -34,10 +35,8 @@ class ProfilController extends Controller
 
         // [Tambahan di Luar Modul] Unggah foto profil dengan nama acak & hapus foto lama
         if ($request->hasFile('foto_profil')) {
-            if ($mahasiswa->foto_profil) {
-                Storage::disk('public')->delete($mahasiswa->foto_profil);
-            }
-            $mahasiswa->foto_profil = $request->file('foto_profil')->store('foto-profil', 'public');
+            $this->media->delete($mahasiswa->foto_profil);
+            $mahasiswa->foto_profil = $this->media->store($request->file('foto_profil'), 'foto-profil');
         }
 
         $mahasiswa->fill([

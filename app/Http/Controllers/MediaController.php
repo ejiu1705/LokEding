@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sertifikat;
+use App\Services\MediaStorageService;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -10,12 +11,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * [Tambahan di Luar Modul]
- * Penyajian berkas media aman untuk lingkungan Vercel Serverless (tanpa symlink public/storage).
- * Melindungi dari path traversal dan menyediakan fallback PDF dinamis untuk data contoh seeder.
+ * Penyajian berkas media aman untuk lingkungan lokal & Vercel Serverless.
+ * Mendukung penyimpanan lokal, Supabase Storage (permanen di Vercel),
+ * proteksi path traversal, serta fallback PDF dinamis untuk data contoh seeder.
  */
 class MediaController extends Controller
 {
-    public function show(string $path): Response|BinaryFileResponse|StreamedResponse
+    public function show(string $path, MediaStorageService $media): Response|BinaryFileResponse|StreamedResponse
     {
         $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
 
@@ -33,6 +35,17 @@ class MediaController extends Controller
 
             return Storage::disk('public')->response($cleanPath, null, [
                 'Content-Type' => $mime,
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+
+        // Ambil berkas permanen dari Supabase Storage jika dikonfigurasi (produksi Vercel)
+        $remote = $media->fetchFromSupabase($cleanPath);
+        if ($remote !== null) {
+            return response($remote['body'], 200, [
+                'Content-Type' => $remote['mime'],
+                'Content-Disposition' => 'inline; filename="'.basename($cleanPath).'"',
                 'X-Content-Type-Options' => 'nosniff',
                 'Cache-Control' => 'public, max-age=86400',
             ]);

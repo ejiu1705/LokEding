@@ -7,15 +7,16 @@ use App\Http\Requests\StoreSertifikatRequest;
 use App\Http\Requests\UpdateSertifikatRequest;
 use App\Http\Resources\V1\SertifikatResource;
 use App\Models\Sertifikat;
+use App\Services\MediaStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
-use Illuminate\Support\Facades\Storage;
 
 #[Middleware('auth:sanctum')]
 class SertifikatController extends Controller
 {
+    public function __construct(private readonly MediaStorageService $media) {}
     public function index(Request $request): AnonymousResourceCollection|JsonResponse
     {
         $mahasiswa = $request->user()->mahasiswa;
@@ -42,7 +43,7 @@ class SertifikatController extends Controller
         $data = $request->validated();
 
         $filePath = $request->hasFile('file_sertifikat')
-            ? $request->file('file_sertifikat')->store('sertifikat', 'public')
+            ? $this->media->store($request->file('file_sertifikat'), 'sertifikat')
             : null;
 
         $sertifikat = new Sertifikat([
@@ -82,10 +83,8 @@ class SertifikatController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('file_sertifikat')) {
-            if ($sertifikat->file_path) {
-                Storage::disk('public')->delete($sertifikat->file_path);
-            }
-            $sertifikat->file_path = $request->file('file_sertifikat')->store('sertifikat', 'public');
+            $this->media->delete($sertifikat->file_path);
+            $sertifikat->file_path = $this->media->store($request->file('file_sertifikat'), 'sertifikat');
         }
 
         $sertifikat->fill([
@@ -116,9 +115,7 @@ class SertifikatController extends Controller
     {
         $this->authorize('delete', $sertifikat);
 
-        if ($sertifikat->file_path) {
-            Storage::disk('public')->delete($sertifikat->file_path);
-        }
+        $this->media->delete($sertifikat->file_path);
 
         $sertifikat->delete();
 

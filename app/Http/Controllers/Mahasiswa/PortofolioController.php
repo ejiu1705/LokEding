@@ -6,14 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePortofolioRequest;
 use App\Http\Requests\UpdatePortofolioRequest;
 use App\Models\Portofolio;
+use App\Services\MediaStorageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PortofolioController extends Controller
 {
+    public function __construct(private readonly MediaStorageService $media) {}
     public function index(Request $request): View
     {
         $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
@@ -52,7 +53,7 @@ class PortofolioController extends Controller
         $data = $request->validated();
 
         $thumbnailPath = $request->hasFile('thumbnail_file')
-            ? $request->file('thumbnail_file')->store('portofolio', 'public')
+            ? $this->media->store($request->file('thumbnail_file'), 'portofolio')
             : null;
 
         $mahasiswa->portofolios()->create([
@@ -91,10 +92,8 @@ class PortofolioController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('thumbnail_file')) {
-            if ($portofolio->thumbnail) {
-                Storage::disk('public')->delete($portofolio->thumbnail);
-            }
-            $portofolio->thumbnail = $request->file('thumbnail_file')->store('portofolio', 'public');
+            $this->media->delete($portofolio->thumbnail);
+            $portofolio->thumbnail = $this->media->store($request->file('thumbnail_file'), 'portofolio');
         }
 
         $portofolio->fill([
@@ -116,9 +115,7 @@ class PortofolioController extends Controller
     {
         $this->authorize('delete', $portofolio);
 
-        if ($portofolio->thumbnail) {
-            Storage::disk('public')->delete($portofolio->thumbnail);
-        }
+        $this->media->delete($portofolio->thumbnail);
 
         $portofolio->delete();
 

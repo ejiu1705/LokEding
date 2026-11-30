@@ -7,9 +7,11 @@ use App\Models\Mahasiswa;
 use App\Models\Portofolio;
 use App\Models\Sertifikat;
 use App\Models\User;
+use App\Services\MediaStorageService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -180,5 +182,43 @@ class OwaspSecurityAuditTest extends TestCase
         $res->assertHeader('Content-Type', 'application/pdf');
         $res->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertStringStartsWith('%PDF-1.4', $res->getContent());
+    }
+
+    public function test_supabase_storage_upload_proxy_dan_hapus_berjalan_aman(): void
+    {
+        Storage::fake('public');
+
+        config()->set('services.supabase.url', 'https://example.supabase.co');
+        config()->set('services.supabase.secret_key', 'sb_secret_test_key_lokeding');
+        config()->set('services.supabase.bucket', 'lokeding-media');
+
+        $fakePdfBytes = "%PDF-1.4\n%LokEdingSupabaseTest\n%%EOF";
+
+        Http::fake([
+            'https://example.supabase.co/storage/v1/object/lokeding-media/sertifikat/*' => Http::sequence()
+                ->push(['Key' => 'lokeding-media/sertifikat/mock.pdf'], 200)
+                ->push($fakePdfBytes, 200, ['Content-Type' => 'application/pdf']),
+            'https://example.supabase.co/storage/v1/object/lokeding-media' => Http::response([], 200),
+        ]);
+
+        $service = app(MediaStorageService::class);
+        $this->assertTrue($service->isSupabaseEnabled());
+
+        $uploaded = UploadedFile::fake()->create('sertif-uji.pdf', 120, 'application/pdf');
+        $storedPath = $service->store($uploaded, 'sertifikat');
+
+        $this->assertMatchesRegularExpression('#^sertifikat/[A-Za-z0-9]{40}\.pdf$#', $storedPath);
+
+        // Proxy baca melalui /media/{path} saat disk lokal kosong (skenario cold start Vercel)
+        $res = $this->get('/media/'.$storedPath);
+        $res->assertOk();
+        $res->assertHeader('Content-Type', 'application/pdf');
+        $res->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertSame($fakePdfBytes, $res->getContent());
+
+        // Hapus objek dari Supabase Storage
+        $service->delete($storedPath);
+
+        Http::assertSentCount(3);
     }
 }
