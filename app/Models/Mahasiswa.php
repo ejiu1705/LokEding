@@ -16,22 +16,73 @@ class Mahasiswa extends Model
 
     /**
      * Daftar platform media sosial resmi yang didukung selain GitHub, LinkedIn, dan Website.
+     * Field `domains` membatasi domain resmi agar tautan wajib cocok dengan platform yang dipilih
+     * (kosong pada `lainnya` untuk mengizinkan tautan bebas berprotokol http/https).
      *
-     * @var array<string, array{label: string, icon: string, placeholder: string}>
+     * @var array<string, array{label: string, icon: string, placeholder: string, domains: list<string>}>
      */
     public const SOSMED_PLATFORMS = [
-        'instagram' => ['label' => 'Instagram', 'icon' => 'bi-instagram', 'placeholder' => 'https://instagram.com/username'],
-        'x' => ['label' => 'X (Twitter)', 'icon' => 'bi-twitter-x', 'placeholder' => 'https://x.com/username'],
-        'tiktok' => ['label' => 'TikTok', 'icon' => 'bi-tiktok', 'placeholder' => 'https://tiktok.com/@username'],
-        'youtube' => ['label' => 'YouTube', 'icon' => 'bi-youtube', 'placeholder' => 'https://youtube.com/@channel'],
-        'dribbble' => ['label' => 'Dribbble', 'icon' => 'bi-dribbble', 'placeholder' => 'https://dribbble.com/username'],
-        'behance' => ['label' => 'Behance', 'icon' => 'bi-behance', 'placeholder' => 'https://behance.net/username'],
-        'medium' => ['label' => 'Medium / Blog', 'icon' => 'bi-medium', 'placeholder' => 'https://medium.com/@username'],
-        'facebook' => ['label' => 'Facebook', 'icon' => 'bi-facebook', 'placeholder' => 'https://facebook.com/username'],
-        'telegram' => ['label' => 'Telegram', 'icon' => 'bi-telegram', 'placeholder' => 'https://t.me/username'],
-        'kaggle' => ['label' => 'Kaggle / Riset', 'icon' => 'bi-bar-chart-line', 'placeholder' => 'https://kaggle.com/username'],
-        'lainnya' => ['label' => 'Tautan Lainnya', 'icon' => 'bi-link-45deg', 'placeholder' => 'https://tautan-anda.id'],
+        'instagram' => ['label' => 'Instagram', 'icon' => 'bi-instagram', 'placeholder' => 'https://instagram.com/username', 'domains' => ['instagram.com', 'instagr.am']],
+        'x' => ['label' => 'X (Twitter)', 'icon' => 'bi-twitter-x', 'placeholder' => 'https://x.com/username', 'domains' => ['x.com', 'twitter.com']],
+        'tiktok' => ['label' => 'TikTok', 'icon' => 'bi-tiktok', 'placeholder' => 'https://tiktok.com/@username', 'domains' => ['tiktok.com']],
+        'youtube' => ['label' => 'YouTube', 'icon' => 'bi-youtube', 'placeholder' => 'https://youtube.com/@channel', 'domains' => ['youtube.com', 'youtu.be']],
+        'dribbble' => ['label' => 'Dribbble', 'icon' => 'bi-dribbble', 'placeholder' => 'https://dribbble.com/username', 'domains' => ['dribbble.com']],
+        'behance' => ['label' => 'Behance', 'icon' => 'bi-behance', 'placeholder' => 'https://behance.net/username', 'domains' => ['behance.net']],
+        'medium' => ['label' => 'Medium / Blog', 'icon' => 'bi-medium', 'placeholder' => 'https://medium.com/@username', 'domains' => ['medium.com']],
+        'facebook' => ['label' => 'Facebook', 'icon' => 'bi-facebook', 'placeholder' => 'https://facebook.com/username', 'domains' => ['facebook.com', 'fb.com', 'fb.me']],
+        'telegram' => ['label' => 'Telegram', 'icon' => 'bi-telegram', 'placeholder' => 'https://t.me/username', 'domains' => ['t.me', 'telegram.me', 'telegram.org']],
+        'kaggle' => ['label' => 'Kaggle / Riset', 'icon' => 'bi-bar-chart-line', 'placeholder' => 'https://kaggle.com/username', 'domains' => ['kaggle.com']],
+        'lainnya' => ['label' => 'Tautan Lainnya', 'icon' => 'bi-link-45deg', 'placeholder' => 'https://tautan-anda.id', 'domains' => []],
     ];
+
+    /**
+     * Domain resmi untuk field tautan utama (GitHub & LinkedIn).
+     *
+     * @var array<string, list<string>>
+     */
+    public const PRIMARY_LINK_DOMAINS = [
+        'github' => ['github.com'],
+        'linkedin' => ['linkedin.com', 'lnkd.in'],
+    ];
+
+    /**
+     * Memeriksa apakah host URL cocok secara ketat (domain utama atau subdomain sah)
+     * dengan daftar domain resmi platform. Mencegah pemalsuan seperti fakeinstagram.com.
+     *
+     * @param  list<string>  $allowedDomains
+     */
+    public static function urlCocokDomain(string $url, array $allowedDomains): bool
+    {
+        if ($allowedDomains === []) {
+            return true;
+        }
+
+        $host = parse_url(trim($url), PHP_URL_HOST);
+        if (! is_string($host) || $host === '') {
+            return false;
+        }
+
+        $normalizedHost = rtrim(strtolower($host), '.');
+
+        foreach ($allowedDomains as $domain) {
+            $d = strtolower($domain);
+            if ($normalizedHost === $d || str_ends_with($normalizedHost, '.'.$d)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function urlSesuaiPlatform(string $platform, string $url): bool
+    {
+        $meta = self::SOSMED_PLATFORMS[$platform] ?? null;
+        if ($meta === null) {
+            return false;
+        }
+
+        return self::urlCocokDomain($url, $meta['domains']);
+    }
 
     /**
      * Kolom user_id dan dosen_id tidak dimasukkan ke $fillable bebas mahasiswa

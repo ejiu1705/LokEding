@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Mahasiswa;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateProfilMahasiswaRequest extends FormRequest
 {
@@ -70,13 +71,73 @@ class UpdateProfilMahasiswaRequest extends FormRequest
             'hapus_foto' => ['boolean'],
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9\-]+$/', Rule::unique('mahasiswas', 'slug')->ignore($mahasiswa->id)],
             'foto_profil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'tautan_github' => ['nullable', 'url:http,https', 'max:255'],
-            'tautan_linkedin' => ['nullable', 'url:http,https', 'max:255'],
+            'tautan_github' => [
+                'nullable',
+                'url:http,https',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (is_string($value) && $value !== '' && ! Mahasiswa::urlCocokDomain($value, Mahasiswa::PRIMARY_LINK_DOMAINS['github'])) {
+                        $fail('Tautan GitHub harus berasal dari domain resmi github.com.');
+                    }
+                },
+            ],
+            'tautan_linkedin' => [
+                'nullable',
+                'url:http,https',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (is_string($value) && $value !== '' && ! Mahasiswa::urlCocokDomain($value, Mahasiswa::PRIMARY_LINK_DOMAINS['linkedin'])) {
+                        $fail('Tautan LinkedIn harus berasal dari domain resmi linkedin.com.');
+                    }
+                },
+            ],
             'tautan_website' => ['nullable', 'url:http,https', 'max:255'],
             'sosial_media' => ['nullable', 'array', 'max:8'],
             'sosial_media.*.platform' => ['required', 'string', Rule::in($platformKeys)],
             'sosial_media.*.label' => ['nullable', 'string', 'max:40'],
             'sosial_media.*.url' => ['required', 'url:http,https', 'max:255'],
+        ];
+    }
+
+    /**
+     * Validasi lanjutan: pastikan setiap URL media sosial cocok dengan domain resmi platform yang dipilih.
+     *
+     * @return array<int, \Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $rows = $this->input('sosial_media', []);
+                if (! is_array($rows)) {
+                    return;
+                }
+
+                foreach ($rows as $idx => $row) {
+                    if (! is_array($row)) {
+                        continue;
+                    }
+
+                    $platform = (string) ($row['platform'] ?? '');
+                    $url = (string) ($row['url'] ?? '');
+                    if ($url === '' || $validator->errors()->has("sosial_media.{$idx}.url")) {
+                        continue;
+                    }
+
+                    $meta = Mahasiswa::SOSMED_PLATFORMS[$platform] ?? null;
+                    if ($meta === null) {
+                        continue;
+                    }
+
+                    if (! Mahasiswa::urlSesuaiPlatform($platform, $url)) {
+                        $daftarDomain = implode(', ', $meta['domains']);
+                        $validator->errors()->add(
+                            "sosial_media.{$idx}.url",
+                            "Tautan tidak sesuai dengan platform {$meta['label']}. Gunakan domain resmi: {$daftarDomain}."
+                        );
+                    }
+                }
+            },
         ];
     }
 

@@ -346,6 +346,41 @@ class LokEdingFeatureTest extends TestCase
         $this->getJson('/api/v1/mahasiswa/'.$mhs->nim)
             ->assertOk()
             ->assertJsonPath('data.no_hp', '081234567890');
+
+        // Tolak link beda platform & domain spoofing (Instagram diisi YouTube / fakeinstagram.com, GitHub diisi GitLab, LinkedIn diisi TikTok)
+        $this->actingAs($mhsUser)->put(route('mahasiswa.profil.update'), [
+            'name' => 'Fahrul Rhezi',
+            'slug' => $mhs->slug,
+            'tautan_github' => 'https://gitlab.com/fahrul',
+            'tautan_linkedin' => 'https://tiktok.com/@fahrul',
+            'sosial_media' => [
+                ['platform' => 'instagram', 'label' => 'IG Salah', 'url' => 'https://youtube.com/@fahrul'],
+                ['platform' => 'instagram', 'label' => 'Spoofing', 'url' => 'https://fakeinstagram.com/fahrul'],
+                ['platform' => 'tiktok', 'label' => 'TikTok Salah', 'url' => 'https://instagram.com/fahrul'],
+            ],
+        ])->assertSessionHasErrors([
+            'tautan_github',
+            'tautan_linkedin',
+            'sosial_media.0.url',
+            'sosial_media.1.url',
+            'sosial_media.2.url',
+        ]);
+
+        // Terima subdomain/alias resmi per platform dan URL bebas khusus pilihan 'lainnya'
+        $this->actingAs($mhsUser)->put(route('mahasiswa.profil.update'), [
+            'name' => 'Fahrul Rhezi',
+            'slug' => $mhs->slug,
+            'tautan_github' => 'https://www.github.com/fahrulrhezi-itb',
+            'tautan_linkedin' => 'https://www.linkedin.com/in/fahrul-rhezi',
+            'sosial_media' => [
+                ['platform' => 'instagram', 'label' => 'IG Resmi', 'url' => 'https://www.instagram.com/fahrul.dev'],
+                ['platform' => 'youtube', 'label' => 'YT Short', 'url' => 'https://youtu.be/dQw4w9WgXcQ'],
+                ['platform' => 'x', 'label' => 'Twitter Lama', 'url' => 'https://twitter.com/fahrul_dev'],
+                ['platform' => 'medium', 'label' => 'Subdomain Medium', 'url' => 'https://fahrul.medium.com/laravel'],
+                ['platform' => 'lainnya', 'label' => 'Blog Bebas', 'url' => 'https://catatan.fahrul.my.id'],
+            ],
+        ])->assertRedirect(route('mahasiswa.profil.edit'))
+            ->assertSessionHasNoErrors();
     }
 
     public function test_crud_mahasiswa_popup_dan_reset_status_jika_sertifikat_disetujui_diedit(): void

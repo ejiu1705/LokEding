@@ -131,20 +131,22 @@
                 {{-- Tautan Utama (GitHub, LinkedIn, Website) --}}
                 <h3 class="h6 fw-bold mb-3 pt-3 border-top" style="color: var(--itb-midnight);">Tautan Utama &amp; Media Sosial (http/https)</h3>
                 <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label for="tautan_github" class="form-label"><i class="bi bi-github me-1"></i>GitHub</label>
-                        <input id="tautan_github" type="url" name="tautan_github" value="{{ old('tautan_github', $mahasiswa->tautan_github) }}"
-                               placeholder="https://github.com/username"
-                               class="form-control @error('tautan_github') is-invalid @enderror">
-                        @error('tautan_github')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="col-md-4">
-                        <label for="tautan_linkedin" class="form-label"><i class="bi bi-linkedin me-1"></i>LinkedIn</label>
-                        <input id="tautan_linkedin" type="url" name="tautan_linkedin" value="{{ old('tautan_linkedin', $mahasiswa->tautan_linkedin) }}"
-                               placeholder="https://linkedin.com/in/username"
-                               class="form-control @error('tautan_linkedin') is-invalid @enderror">
-                        @error('tautan_linkedin')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
+                        <div class="col-md-4">
+                            <label for="tautan_github" class="form-label"><i class="bi bi-github me-1"></i>GitHub</label>
+                            <input id="tautan_github" type="url" name="tautan_github" value="{{ old('tautan_github', $mahasiswa->tautan_github) }}"
+                                   placeholder="https://github.com/username"
+                                   data-primary-domains="github.com" data-primary-label="GitHub"
+                                   class="form-control @error('tautan_github') is-invalid @enderror">
+                            <div class="invalid-feedback" data-client-error>@error('tautan_github'){{ $message }}@enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="tautan_linkedin" class="form-label"><i class="bi bi-linkedin me-1"></i>LinkedIn</label>
+                            <input id="tautan_linkedin" type="url" name="tautan_linkedin" value="{{ old('tautan_linkedin', $mahasiswa->tautan_linkedin) }}"
+                                   placeholder="https://linkedin.com/in/username"
+                                   data-primary-domains="linkedin.com,lnkd.in" data-primary-label="LinkedIn"
+                                   class="form-control @error('tautan_linkedin') is-invalid @enderror">
+                            <div class="invalid-feedback" data-client-error>@error('tautan_linkedin'){{ $message }}@enderror</div>
+                        </div>
                     <div class="col-md-4">
                         <label for="tautan_website" class="form-label"><i class="bi bi-globe me-1"></i>Website Pribadi</label>
                         <input id="tautan_website" type="url" name="tautan_website" value="{{ old('tautan_website', $mahasiswa->tautan_website) }}"
@@ -168,11 +170,15 @@
 
                     <div id="sosmedContainer" class="d-flex flex-column gap-2">
                         @foreach ($sosmedList as $idx => $sm)
+                            @php
+                                $selectedKey = $sm['platform'] ?? 'instagram';
+                                $selectedMeta = $platforms[$selectedKey] ?? $platforms['lainnya'];
+                            @endphp
                             <div class="row g-2 align-items-start sosmed-row bg-white p-2 rounded border mx-0">
                                 <div class="col-md-3">
-                                    <select name="sosial_media[{{ $idx }}][platform]" class="form-select form-select-sm">
+                                    <select name="sosial_media[{{ $idx }}][platform]" class="form-select form-select-sm sosmed-platform-select">
                                         @foreach ($platforms as $key => $meta)
-                                            <option value="{{ $key }}" @selected(($sm['platform'] ?? 'instagram') === $key)>{{ $meta['label'] }}</option>
+                                            <option value="{{ $key }}" @selected($selectedKey === $key)>{{ $meta['label'] }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -182,9 +188,9 @@
                                 </div>
                                 <div class="col-md-5">
                                     <input type="url" name="sosial_media[{{ $idx }}][url]" value="{{ $sm['url'] ?? '' }}"
-                                           placeholder="https://instagram.com/username"
-                                           class="form-control form-control-sm @error("sosial_media.{$idx}.url") is-invalid @enderror">
-                                    @error("sosial_media.{$idx}.url")<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                           placeholder="{{ $selectedMeta['placeholder'] }}"
+                                           class="form-control form-control-sm sosmed-url-input @error("sosial_media.{$idx}.url") is-invalid @enderror">
+                                    <div class="invalid-feedback" data-sosmed-error>@error("sosial_media.{$idx}.url"){{ $message }}@enderror</div>
                                 </div>
                                 <div class="col-md-1 d-grid">
                                     <button type="button" class="btn btn-outline-danger btn-sm remove-sosmed-btn" title="Hapus baris">
@@ -262,10 +268,72 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('sosmedContainer');
     const addBtn = document.getElementById('addSosmedBtn');
     const emptyHint = document.getElementById('sosmedEmptyHint');
-    if (!container || !addBtn) return;
+    const form = container?.closest('form');
+    if (!container || !addBtn || !form) return;
 
     const platforms = @json($platforms);
     let nextIndex = container.querySelectorAll('.sosmed-row').length;
+
+    const hostMatchesDomains = (rawUrl, allowedDomains) => {
+        if (!allowedDomains || allowedDomains.length === 0) return true;
+        try {
+            const parsed = new URL(rawUrl.trim());
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+            const host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+            return allowedDomains.some((d) => {
+                const domain = d.toLowerCase();
+                return host === domain || host.endsWith('.' + domain);
+            });
+        } catch {
+            return false;
+        }
+    };
+
+    const setFieldError = (input, errorEl, message) => {
+        if (message) {
+            input.classList.add('is-invalid');
+            if (errorEl) errorEl.textContent = message;
+            return false;
+        }
+        input.classList.remove('is-invalid');
+        if (errorEl) errorEl.textContent = '';
+        return true;
+    };
+
+    const validatePrimaryInput = (input) => {
+        const val = input.value.trim();
+        const errorEl = input.parentElement?.querySelector('[data-client-error]');
+        if (val === '') return setFieldError(input, errorEl, '');
+        const domains = (input.dataset.primaryDomains || '').split(',').filter(Boolean);
+        const label = input.dataset.primaryLabel || 'Platform';
+        if (!hostMatchesDomains(val, domains)) {
+            return setFieldError(input, errorEl, `Tautan ${label} harus berasal dari domain resmi: ${domains.join(', ')}.`);
+        }
+        return setFieldError(input, errorEl, '');
+    };
+
+    const validateSosmedRow = (row) => {
+        const select = row.querySelector('.sosmed-platform-select');
+        const urlInput = row.querySelector('.sosmed-url-input');
+        const errorEl = row.querySelector('[data-sosmed-error]');
+        if (!select || !urlInput) return true;
+
+        const meta = platforms[select.value] || platforms.lainnya;
+        urlInput.placeholder = meta.placeholder || 'https://...';
+
+        const val = urlInput.value.trim();
+        if (val === '') return setFieldError(urlInput, errorEl, '');
+
+        if (!hostMatchesDomains(val, meta.domains || [])) {
+            const list = (meta.domains || []).join(', ');
+            return setFieldError(
+                urlInput,
+                errorEl,
+                `Tautan tidak sesuai dengan platform ${meta.label}. Gunakan domain resmi: ${list}.`
+            );
+        }
+        return setFieldError(urlInput, errorEl, '');
+    };
 
     const syncHint = () => {
         if (emptyHint) {
@@ -277,23 +345,44 @@ document.addEventListener('DOMContentLoaded', () => {
         .map(([k, v]) => `<option value="${k}">${window.LokEding.esc(v.label)}</option>`)
         .join('');
 
+    form.querySelectorAll('[data-primary-domains]').forEach((input) => {
+        input.addEventListener('input', () => validatePrimaryInput(input));
+        input.addEventListener('blur', () => validatePrimaryInput(input));
+    });
+
+    container.addEventListener('change', (e) => {
+        if (e.target.classList.contains('sosmed-platform-select')) {
+            const row = e.target.closest('.sosmed-row');
+            if (row) validateSosmedRow(row);
+        }
+    });
+
+    container.addEventListener('input', (e) => {
+        if (e.target.classList.contains('sosmed-url-input')) {
+            const row = e.target.closest('.sosmed-row');
+            if (row) validateSosmedRow(row);
+        }
+    });
+
     addBtn.addEventListener('click', () => {
         if (container.querySelectorAll('.sosmed-row').length >= 8) {
             window.LokEding.showToast('Maksimal 8 media sosial tambahan.', 'error');
             return;
         }
         const i = nextIndex++;
+        const firstMeta = platforms.instagram || Object.values(platforms)[0];
         const row = document.createElement('div');
         row.className = 'row g-2 align-items-start sosmed-row bg-white p-2 rounded border mx-0';
         row.innerHTML = `
             <div class="col-md-3">
-                <select name="sosial_media[${i}][platform]" class="form-select form-select-sm">${buildOptions()}</select>
+                <select name="sosial_media[${i}][platform]" class="form-select form-select-sm sosmed-platform-select">${buildOptions()}</select>
             </div>
             <div class="col-md-3">
                 <input type="text" name="sosial_media[${i}][label]" placeholder="Label (opsional)" class="form-control form-control-sm">
             </div>
             <div class="col-md-5">
-                <input type="url" name="sosial_media[${i}][url]" placeholder="https://instagram.com/username" class="form-control form-control-sm">
+                <input type="url" name="sosial_media[${i}][url]" placeholder="${window.LokEding.esc(firstMeta.placeholder)}" class="form-control form-control-sm sosmed-url-input">
+                <div class="invalid-feedback" data-sosmed-error></div>
             </div>
             <div class="col-md-1 d-grid">
                 <button type="button" class="btn btn-outline-danger btn-sm remove-sosmed-btn" title="Hapus baris">
@@ -310,6 +399,30 @@ document.addEventListener('DOMContentLoaded', () => {
         rm.closest('.sosmed-row')?.remove();
         syncHint();
     });
+
+    // Capture-phase guard agar form tidak terkirim & tombol tidak terkunci bila ada tautan tidak cocok platform
+    form.addEventListener('submit', (e) => {
+        let firstInvalid = null;
+
+        form.querySelectorAll('[data-primary-domains]').forEach((input) => {
+            if (!validatePrimaryInput(input) && !firstInvalid) {
+                firstInvalid = input;
+            }
+        });
+
+        container.querySelectorAll('.sosmed-row').forEach((row) => {
+            if (!validateSosmedRow(row) && !firstInvalid) {
+                firstInvalid = row.querySelector('.sosmed-url-input');
+            }
+        });
+
+        if (firstInvalid) {
+            e.preventDefault();
+            firstInvalid.focus();
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.LokEding.showToast('Pastikan setiap tautan media sosial sesuai dengan platform yang dipilih.', 'error');
+        }
+    }, true);
 });
 </script>
 @endpush

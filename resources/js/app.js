@@ -728,6 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. Submit Loading State + Validasi Klien Dropzone (mencegah hidden required macet & upload > 4 MB)
     document.querySelectorAll('form[data-submit-loading]').forEach((form) => {
         form.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
             // Cek berkas wajib atau melebihi batas ukuran pada dropzone
             const zones = form.querySelectorAll('[data-dropzone]');
             for (const zone of zones) {
