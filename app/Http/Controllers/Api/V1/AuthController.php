@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\UserResource;
+use App\Models\Dosen;
+use App\Models\Mahasiswa;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,14 +17,17 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'string', 'max:150'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:80'],
         ]);
 
-        $user = User::with(['roles', 'mahasiswa.programStudi'])
-            ->where('email', strtolower(trim($credentials['email'])))
-            ->first();
+        $identifier = strtolower(trim((string) $credentials['email']));
+        $resolvedEmail = $this->resolveEmail($identifier);
+
+        $user = $resolvedEmail
+            ? User::with(['roles', 'mahasiswa.programStudi'])->where('email', $resolvedEmail)->first()
+            : null;
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
@@ -30,14 +35,36 @@ class AuthController extends Controller
             ]);
         }
 
-        $token = $user->createToken($credentials['device_name'] ?? 'lokeding-api-client')->plainTextToken;
+        $expirationMinutes = (int) config('sanctum.expiration', 10080);
+        $expiresAt = $expirationMinutes > 0 ? now()->addMinutes($expirationMinutes) : null;
+        $token = $user->createToken($credentials['device_name'] ?? 'lokeding-api-client', ['*'], $expiresAt)->plainTextToken;
 
         return response()->json([
             'message' => 'Autentikasi API berhasil.',
             'token_type' => 'Bearer',
             'token' => $token,
+            'expires_at' => $expiresAt?->toIso8601String(),
             'user' => new UserResource($user),
         ], 200);
+    }
+
+    private function resolveEmail(string $identifier): ?string
+    {
+        if (str_contains($identifier, '@')) {
+            return $identifier;
+        }
+
+        $cleanCode = preg_replace('/\s+/', '', $identifier) ?? '';
+        if ($cleanCode === '') {
+            return null;
+        }
+
+        $mhsEmail = Mahasiswa::where('nim', $cleanCode)->with('user:id,email')->first()?->user?->email;
+        if ($mhsEmail) {
+            return $mhsEmail;
+        }
+
+        return Dosen::where('nidn', $cleanCode)->with('user:id,email')->first()?->user?->email;
     }
 
     public function me(Request $request): JsonResponse

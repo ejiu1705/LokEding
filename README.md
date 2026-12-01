@@ -217,7 +217,7 @@ Akses aplikasi di `http://127.0.0.1:8000`.
 
 ## Pengujian Otomatis
 
-Seluruh fitur fungsional, integritas relasi (tanpa N+1 lazy loading), privasi media, Vercel Private Blob / Supabase Storage, serta audit keamanan OWASP (XSS, SQLi, Mass Assignment, IDOR, BFLA, CSV Formula Injection, Upload Security) diuji otomatis melalui **25 test case (438 assertion)**:
+Seluruh fitur fungsional, integritas relasi (tanpa N+1 lazy loading), privasi media, Vercel Private Blob / Supabase Storage, serta audit keamanan OWASP (XSS, SQLi, Mass Assignment, IDOR, BFLA, CSV Formula Injection, Upload Security, Rate-Limit, Session Hardening) diuji otomatis melalui **26 test case (474 assertion)**:
 
 ```bash
 php artisan test

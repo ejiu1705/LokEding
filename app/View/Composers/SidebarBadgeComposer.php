@@ -58,7 +58,9 @@ class SidebarBadgeComposer
 
         if ($user->hasRole('admin')) {
             $menunggu = Sertifikat::menunggu()->count();
-            $tanpaDosen = Mahasiswa::whereNull('dosen_id')->count();
+            $tanpaDosen = Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+                ->whereNull('dosen_id')
+                ->count();
 
             $data['admin_verifikasi_menunggu'] = $menunggu;
             $data['admin_tanpa_dosen'] = $tanpaDosen;

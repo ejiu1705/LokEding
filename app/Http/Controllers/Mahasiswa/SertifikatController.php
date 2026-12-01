@@ -58,26 +58,31 @@ class SertifikatController extends Controller
         $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
         $data = $request->validated();
 
-        // [Tambahan di Luar Modul] Simpan file sertifikat dengan nama hash aman (lokal / Supabase Storage)
+        // [Tambahan di Luar Modul] Unggah atomik: hapus berkas baru jika penyimpanan DB gagal
         $filePath = $request->hasFile('file_sertifikat')
             ? $this->media->store($request->file('file_sertifikat'), 'sertifikat')
             : null;
 
-        $sertifikat = new Sertifikat([
-            'kategori_id' => $data['kategori_id'],
-            'judul' => $data['judul'],
-            'penyelenggara' => $data['penyelenggara'],
-            'nomor_sertifikat' => $data['nomor_sertifikat'],
-            'tanggal_terbit' => $data['tanggal_terbit'],
-            'tanggal_kedaluwarsa' => $data['tanggal_kedaluwarsa'] ?? null,
-            'file_path' => $filePath,
-            'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
-        ]);
+        try {
+            $sertifikat = new Sertifikat([
+                'kategori_id' => $data['kategori_id'],
+                'judul' => $data['judul'],
+                'penyelenggara' => $data['penyelenggara'],
+                'nomor_sertifikat' => $data['nomor_sertifikat'],
+                'tanggal_terbit' => $data['tanggal_terbit'],
+                'tanggal_kedaluwarsa' => $data['tanggal_kedaluwarsa'] ?? null,
+                'file_path' => $filePath,
+                'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
+            ]);
 
-        // Set kepemilikan & status awal secara eksplisit (Anti-Mass Assignment, Modul VI)
-        $sertifikat->mahasiswa_id = $mahasiswa->id;
-        $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
-        $sertifikat->save();
+            // Set kepemilikan & status awal secara eksplisit (Anti-Mass Assignment, Modul VI)
+            $sertifikat->mahasiswa_id = $mahasiswa->id;
+            $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
+            $sertifikat->save();
+        } catch (\Throwable $e) {
+            $this->media->delete($filePath);
+            throw $e;
+        }
 
         return redirect()->route('mahasiswa.sertifikat.index')
             ->with('success', 'Sertifikat berhasil diunggah dan masuk antrean verifikasi BAAK ITB.')
@@ -106,34 +111,49 @@ class SertifikatController extends Controller
         $this->authorize('update', $sertifikat);
         $data = $request->validated();
 
-        if ($request->hasFile('file_sertifikat')) {
-            $this->media->delete($sertifikat->file_path);
-            $sertifikat->file_path = $this->media->store($request->file('file_sertifikat'), 'sertifikat');
+        $oldPath = $sertifikat->file_path;
+        $newPath = $request->hasFile('file_sertifikat')
+            ? $this->media->store($request->file('file_sertifikat'), 'sertifikat')
+            : null;
+
+        try {
+            if ($newPath !== null) {
+                $sertifikat->file_path = $newPath;
+            }
+
+            $sertifikat->fill([
+                'kategori_id' => $data['kategori_id'],
+                'judul' => $data['judul'],
+                'penyelenggara' => $data['penyelenggara'],
+                'nomor_sertifikat' => $data['nomor_sertifikat'],
+                'tanggal_terbit' => $data['tanggal_terbit'],
+                'tanggal_kedaluwarsa' => $data['tanggal_kedaluwarsa'] ?? null,
+                'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
+            ]);
+
+            // Cegah manipulasi metadata setelah disetujui (Integritas Verifikasi):
+            // setiap perubahan pada sertifikat disetujui/ditolak atau penggantian berkas wajib diverifikasi ulang
+            $statusReset = false;
+            if (
+                $sertifikat->status_verifikasi === Sertifikat::STATUS_DITOLAK
+                || $newPath !== null
+                || ($sertifikat->status_verifikasi === Sertifikat::STATUS_DISETUJUI && $sertifikat->isDirty())
+            ) {
+                $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
+                $statusReset = true;
+            }
+
+            $sertifikat->save();
+        } catch (\Throwable $e) {
+            if ($newPath !== null) {
+                $this->media->delete($newPath);
+            }
+            throw $e;
         }
 
-        $sertifikat->fill([
-            'kategori_id' => $data['kategori_id'],
-            'judul' => $data['judul'],
-            'penyelenggara' => $data['penyelenggara'],
-            'nomor_sertifikat' => $data['nomor_sertifikat'],
-            'tanggal_terbit' => $data['tanggal_terbit'],
-            'tanggal_kedaluwarsa' => $data['tanggal_kedaluwarsa'] ?? null,
-            'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
-        ]);
-
-        // Cegah manipulasi metadata setelah disetujui (Integritas Verifikasi):
-        // setiap perubahan pada sertifikat disetujui/ditolak atau penggantian berkas wajib diverifikasi ulang
-        $statusReset = false;
-        if (
-            $sertifikat->status_verifikasi === Sertifikat::STATUS_DITOLAK
-            || $request->hasFile('file_sertifikat')
-            || ($sertifikat->status_verifikasi === Sertifikat::STATUS_DISETUJUI && $sertifikat->isDirty())
-        ) {
-            $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
-            $statusReset = true;
+        if ($newPath !== null && $oldPath) {
+            $this->media->delete($oldPath);
         }
-
-        $sertifikat->save();
 
         $pesan = $statusReset
             ? 'Perubahan sertifikat berhasil disimpan dan diajukan kembali ke antrean verifikasi BAAK ITB.'
@@ -148,9 +168,9 @@ class SertifikatController extends Controller
     {
         $this->authorize('delete', $sertifikat);
 
-        $this->media->delete($sertifikat->file_path);
-
+        $filePath = $sertifikat->file_path;
         $sertifikat->delete();
+        $this->media->delete($filePath);
 
         return redirect()->route('mahasiswa.sertifikat.index')
             ->with('success', 'Sertifikat berhasil dihapus dari arsip Anda.')

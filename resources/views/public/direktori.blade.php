@@ -214,9 +214,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const metaEl = document.getElementById('dirResultMeta');
 
     let timer = null;
+    let activeAbortController = null;
     const esc = (v) => window.LokEding.esc(v);
 
     async function fetchDirektori(page = 1) {
+        if (activeAbortController) {
+            activeAbortController.abort();
+        }
+        const controller = new AbortController();
+        activeAbortController = controller;
+
         const params = new URLSearchParams();
         if (cariInput.value.trim()) params.set('cari', cariInput.value.trim());
         if (prodiSelect.value) params.set('prodi', prodiSelect.value);
@@ -233,19 +240,24 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await fetch(`/api/v1/mahasiswa?${params.toString()}`, {
                 headers: { 'Accept': 'application/json' },
+                signal: controller.signal,
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json();
+            if (activeAbortController !== controller) return;
             renderHasil(json);
             const urlBar = params.toString() ? `/direktori?${params.toString()}` : '/direktori';
             window.history.replaceState({}, '', urlBar);
         } catch (err) {
+            if (err?.name === 'AbortError') return;
             errorText.textContent = `Gagal memuat direktori melalui API (${err.message}).`;
             errorBox.classList.remove('d-none');
             errorBox.classList.add('d-flex');
         } finally {
-            skeleton.classList.add('d-none');
-            container.classList.remove('d-none');
+            if (activeAbortController === controller) {
+                skeleton.classList.add('d-none');
+                container.classList.remove('d-none');
+            }
         }
     }
 

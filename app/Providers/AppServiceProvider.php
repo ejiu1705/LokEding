@@ -61,9 +61,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('kelola-pengguna', fn (User $user): bool => $user->hasRole('admin'));
         Gate::define('lihat-bimbingan', fn (User $user): bool => $user->hasAnyRole(['dosen', 'admin']));
 
-        // Modul V & VI: Pembatasan percobaan login & endpoint API publik
+        // Modul V & VI: Pembatasan percobaan login & endpoint API/media publik
         RateLimiter::for('login-attempt', fn (Request $request) => Limit::perMinute(10)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
         RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('media-access', fn (Request $request) => Limit::perMinute(120)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
 
         // Notifikasi angka dinamis untuk sidebar dan lonceng topbar sesuai peran & fungsinya
         View::composer(['partials.sidebar-nav', 'partials.topbar-notif'], SidebarBadgeComposer::class);

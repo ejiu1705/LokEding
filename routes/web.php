@@ -23,7 +23,9 @@ use Illuminate\Support\Facades\Route;
 // =========================================================================
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/direktori', [PublicController::class, 'direktori'])->name('direktori.index');
-Route::get('/cek-sertifikat', [PublicController::class, 'cekSertifikat'])->name('cek.sertifikat');
+Route::get('/cek-sertifikat', [PublicController::class, 'cekSertifikat'])
+    ->middleware('throttle:api-public')
+    ->name('cek.sertifikat');
 Route::get('/m/{nim}', [PublicController::class, 'profilByNim'])->name('profil.publik.nim');
 Route::get('/profil/{slug}', [PublicController::class, 'profilBySlug'])->name('profil.publik.slug');
 
@@ -116,4 +118,5 @@ Route::middleware(['auth', 'role:admin'])
 // =========================================================================
 Route::get('/media/{path}', [MediaController::class, 'show'])
     ->where('path', '.*')
+    ->middleware('throttle:media-access')
     ->name('media.show');

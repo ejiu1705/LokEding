@@ -45,7 +45,8 @@ class MahasiswaController extends Controller
 
     public function show(string $nim): MahasiswaResource
     {
-        $mahasiswa = Mahasiswa::with([
+        $mahasiswa = Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+            ->with([
             'user',
             'programStudi',
             'dosen.user',

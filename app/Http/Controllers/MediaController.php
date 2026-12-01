@@ -62,6 +62,7 @@ class MediaController extends Controller
         $isPreviewStream = $request->boolean('preview') && ! $isDownload;
         $safeFilename = basename($cleanPath);
         $dispositionHeader = ($isDownload ? 'attachment' : 'inline').'; filename="'.$safeFilename.'"';
+        $mediaCsp = "default-src 'none'; sandbox";
 
         if (Storage::disk('public')->exists($cleanPath)) {
             $mime = Storage::disk('public')->mimeType($cleanPath) ?: 'application/octet-stream';
@@ -71,6 +72,7 @@ class MediaController extends Controller
                 'Content-Type' => $contentType,
                 'Content-Disposition' => $dispositionHeader,
                 'X-Content-Type-Options' => 'nosniff',
+                'Content-Security-Policy' => $mediaCsp,
                 'Cache-Control' => $cacheHeader,
             ]);
         }
@@ -84,6 +86,7 @@ class MediaController extends Controller
                 'Content-Type' => $contentType,
                 'Content-Disposition' => $dispositionHeader,
                 'X-Content-Type-Options' => 'nosniff',
+                'Content-Security-Policy' => $mediaCsp,
                 'Cache-Control' => $cacheHeader,
             ]);
         }
@@ -105,6 +108,7 @@ class MediaController extends Controller
                 'Content-Type' => $isPreviewStream ? 'application/octet-stream' : 'application/pdf',
                 'Content-Disposition' => $dispositionHeader,
                 'X-Content-Type-Options' => 'nosniff',
+                'Content-Security-Policy' => $mediaCsp,
                 'Cache-Control' => $cacheHeader,
             ]);
         }

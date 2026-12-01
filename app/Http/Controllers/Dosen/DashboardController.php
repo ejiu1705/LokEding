@@ -109,7 +109,11 @@ class DashboardController extends Controller
 
         $catatan->update($request->validated());
 
-        return redirect()->route('dosen.bimbingan.show', $catatan->mahasiswa_id)
+        $masihBimbingan = Mahasiswa::where('id', $catatan->mahasiswa_id)
+            ->where('dosen_id', $dosen->id)
+            ->exists();
+
+        return redirect()->route($masihBimbingan ? 'dosen.bimbingan.show' : 'dosen.catatan.index', $masihBimbingan ? $catatan->mahasiswa_id : [])
             ->with('success', 'Catatan pembimbing berhasil diperbarui.')
             ->with('popup_title', 'Catatan Diperbarui');
     }
@@ -120,9 +124,12 @@ class DashboardController extends Controller
         abort_unless($catatan->dosen_id === $dosen->id, 403);
 
         $mahasiswaId = $catatan->mahasiswa_id;
+        $masihBimbingan = Mahasiswa::where('id', $mahasiswaId)
+            ->where('dosen_id', $dosen->id)
+            ->exists();
         $catatan->delete();
 
-        return redirect()->route('dosen.bimbingan.show', $mahasiswaId)
+        return redirect()->route($masihBimbingan ? 'dosen.bimbingan.show' : 'dosen.catatan.index', $masihBimbingan ? $mahasiswaId : [])
             ->with('success', 'Catatan pembimbing berhasil dihapus.');
     }
 
@@ -251,19 +258,34 @@ class DashboardController extends Controller
         $dosen = $user->dosen()->firstOrFail();
         $data = $request->validated();
 
-        $user->update(['name' => $data['name']]);
+        $oldPhoto = $dosen->foto_profil;
+        $newPhoto = $request->hasFile('foto_profil')
+            ? $this->media->store($request->file('foto_profil'), 'foto-dosen')
+            : null;
+        $shouldRemoveOld = ($newPhoto !== null && $oldPhoto) || (! empty($data['hapus_foto']) && $oldPhoto);
 
-        if ($request->hasFile('foto_profil')) {
-            $this->media->delete($dosen->foto_profil);
-            $dosen->foto_profil = $this->media->store($request->file('foto_profil'), 'foto-dosen');
-        } elseif (! empty($data['hapus_foto']) && $dosen->foto_profil) {
-            $this->media->delete($dosen->foto_profil);
-            $dosen->foto_profil = null;
+        try {
+            $user->update(['name' => $data['name']]);
+
+            if ($newPhoto !== null) {
+                $dosen->foto_profil = $newPhoto;
+            } elseif (! empty($data['hapus_foto'])) {
+                $dosen->foto_profil = null;
+            }
+
+            $dosen->jabatan = $data['jabatan'];
+            $dosen->no_hp = $data['no_hp'];
+            $dosen->save();
+        } catch (\Throwable $e) {
+            if ($newPhoto !== null) {
+                $this->media->delete($newPhoto);
+            }
+            throw $e;
         }
 
-        $dosen->jabatan = $data['jabatan'];
-        $dosen->no_hp = $data['no_hp'];
-        $dosen->save();
+        if ($shouldRemoveOld) {
+            $this->media->delete($oldPhoto);
+        }
 
         return redirect()->route('dosen.profil.edit')
             ->with('success', 'Profil dosen pembimbing berhasil diperbarui.')

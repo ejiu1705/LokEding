@@ -22,9 +22,34 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+        $defaultUrl = route($user->dashboardRouteName());
 
-        return redirect()->intended(route($user->dashboardRouteName()))
+        // Cegah redirect()->intended() melempar pengguna ke area peran lain (403 pasca login)
+        $intended = $request->session()->pull('url.intended');
+        if (is_string($intended) && $this->isIntendedAllowedForUser($intended, $user)) {
+            return redirect()->to($intended)
+                ->with('success', "Selamat datang kembali, {$user->name}.");
+        }
+
+        return redirect()->to($defaultUrl)
             ->with('success', "Selamat datang kembali, {$user->name}.");
+    }
+
+    private function isIntendedAllowedForUser(string $url, \App\Models\User $user): bool
+    {
+        $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        if (str_starts_with($path, '/admin')) {
+            return $user->hasRole('admin');
+        }
+        if (str_starts_with($path, '/dosen')) {
+            return $user->hasRole('dosen');
+        }
+        if (str_starts_with($path, '/mahasiswa')) {
+            return $user->hasRole('mahasiswa');
+        }
+
+        return true;
     }
 
     public function destroy(Request $request): RedirectResponse

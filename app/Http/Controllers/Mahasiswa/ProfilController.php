@@ -33,30 +33,44 @@ class ProfilController extends Controller
 
         $data = $request->validated();
 
-        $user->update(['name' => $data['name']]);
+        $oldPhoto = $mahasiswa->foto_profil;
+        $newPhoto = $request->hasFile('foto_profil')
+            ? $this->media->store($request->file('foto_profil'), 'foto-profil')
+            : null;
+        $shouldRemoveOld = ($newPhoto !== null && $oldPhoto) || (! empty($data['hapus_foto']) && $oldPhoto);
 
-        // [Tambahan di Luar Modul] Unggah atau hapus foto profil dengan nama acak aman
-        if ($request->hasFile('foto_profil')) {
-            $this->media->delete($mahasiswa->foto_profil);
-            $mahasiswa->foto_profil = $this->media->store($request->file('foto_profil'), 'foto-profil');
-        } elseif (! empty($data['hapus_foto']) && $mahasiswa->foto_profil) {
-            $this->media->delete($mahasiswa->foto_profil);
-            $mahasiswa->foto_profil = null;
+        try {
+            $user->update(['name' => $data['name']]);
+
+            if ($newPhoto !== null) {
+                $mahasiswa->foto_profil = $newPhoto;
+            } elseif (! empty($data['hapus_foto'])) {
+                $mahasiswa->foto_profil = null;
+            }
+
+            // NIM, Program Studi, & Angkatan dikunci BAAK (tidak ditimpa dari form mahasiswa)
+            $mahasiswa->fill([
+                'headline' => $data['headline'],
+                'bio' => $data['bio'],
+                'no_hp' => $data['no_hp'],
+                'tampilkan_no_hp' => (bool) ($data['tampilkan_no_hp'] ?? false),
+                'slug' => $data['slug'],
+                'tautan_github' => $data['tautan_github'],
+                'tautan_linkedin' => $data['tautan_linkedin'],
+                'tautan_website' => $data['tautan_website'],
+                'sosial_media' => $data['sosial_media'] ?? [],
+            ]);
+            $mahasiswa->save();
+        } catch (\Throwable $e) {
+            if ($newPhoto !== null) {
+                $this->media->delete($newPhoto);
+            }
+            throw $e;
         }
 
-        // NIM, Program Studi, & Angkatan dikunci BAAK (tidak ditimpa dari form mahasiswa)
-        $mahasiswa->fill([
-            'headline' => $data['headline'],
-            'bio' => $data['bio'],
-            'no_hp' => $data['no_hp'],
-            'tampilkan_no_hp' => (bool) ($data['tampilkan_no_hp'] ?? false),
-            'slug' => $data['slug'],
-            'tautan_github' => $data['tautan_github'],
-            'tautan_linkedin' => $data['tautan_linkedin'],
-            'tautan_website' => $data['tautan_website'],
-            'sosial_media' => $data['sosial_media'] ?? [],
-        ]);
-        $mahasiswa->save();
+        if ($shouldRemoveOld) {
+            $this->media->delete($oldPhoto);
+        }
 
         return redirect()->route('mahasiswa.profil.edit')
             ->with('success', 'Profil akademik, kontak, foto profil, dan media sosial Anda berhasil diperbarui.')

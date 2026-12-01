@@ -13,6 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    private ?string $cachedResolvedEmail = null;
+
+    private bool $hasResolvedIdentifier = false;
+
     public function authorize(): bool
     {
         return true;
@@ -51,10 +55,8 @@ class LoginRequest extends FormRequest
 
     public function authenticate(): void
     {
+        $resolvedEmail = $this->resolvedEmail();
         $this->ensureIsNotRateLimited();
-
-        $identifier = (string) $this->input('email');
-        $resolvedEmail = $this->resolveEmailFromIdentifier($identifier);
 
         if (! $resolvedEmail || ! Auth::attempt([
             'email' => $resolvedEmail,
@@ -68,6 +70,16 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+    }
+
+    private function resolvedEmail(): ?string
+    {
+        if (! $this->hasResolvedIdentifier) {
+            $this->cachedResolvedEmail = $this->resolveEmailFromIdentifier((string) $this->input('email'));
+            $this->hasResolvedIdentifier = true;
+        }
+
+        return $this->cachedResolvedEmail;
     }
 
     private function resolveEmailFromIdentifier(string $identifier): ?string
@@ -117,6 +129,8 @@ class LoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower((string) $this->input('email')).'|'.$this->ip());
+        $canonical = $this->resolvedEmail() ?? (string) $this->input('email');
+
+        return Str::transliterate(Str::lower($canonical).'|'.$this->ip());
     }
 }

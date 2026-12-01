@@ -34,7 +34,8 @@ class StoreSertifikatRequest extends FormRequest
             'tanggal_terbit' => ['required', 'date', 'before_or_equal:today'],
             'tanggal_kedaluwarsa' => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
             // [Tambahan di Luar Modul] Validasi ketat MIME & ukuran berkas 4 MB (aman di Vercel 4.5 MB)
-            'file_sertifikat' => [$this->expectsJson() ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
+            // Wajib pada rute web (tidak dapat di-bypass via header Accept: application/json)
+            'file_sertifikat' => [$this->is('api/*') ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
             'tautan_kredensial' => ['nullable', 'url:http,https', 'max:255'],
         ];
     }

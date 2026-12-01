@@ -56,15 +56,20 @@ class PortofolioController extends Controller
             ? $this->media->store($request->file('thumbnail_file'), 'portofolio')
             : null;
 
-        $mahasiswa->portofolios()->create([
-            'judul' => $data['judul'],
-            'deskripsi' => $data['deskripsi'],
-            'teknologi' => $data['teknologi'],
-            'tautan_demo' => $data['tautan_demo'] ?? null,
-            'tautan_repo' => $data['tautan_repo'] ?? null,
-            'thumbnail' => $thumbnailPath,
-            'tahun' => $data['tahun'],
-        ]);
+        try {
+            $mahasiswa->portofolios()->create([
+                'judul' => $data['judul'],
+                'deskripsi' => $data['deskripsi'],
+                'teknologi' => $data['teknologi'],
+                'tautan_demo' => $data['tautan_demo'] ?? null,
+                'tautan_repo' => $data['tautan_repo'] ?? null,
+                'thumbnail' => $thumbnailPath,
+                'tahun' => $data['tahun'],
+            ]);
+        } catch (\Throwable $e) {
+            $this->media->delete($thumbnailPath);
+            throw $e;
+        }
 
         return redirect()->route('mahasiswa.portofolio.index')
             ->with('success', 'Karya portofolio berhasil ditambahkan ke profil Anda.')
@@ -91,23 +96,38 @@ class PortofolioController extends Controller
         $this->authorize('update', $portofolio);
         $data = $request->validated();
 
-        if ($request->hasFile('thumbnail_file')) {
-            $this->media->delete($portofolio->thumbnail);
-            $portofolio->thumbnail = $this->media->store($request->file('thumbnail_file'), 'portofolio');
-        } elseif (! empty($data['hapus_thumbnail']) && $portofolio->thumbnail) {
-            $this->media->delete($portofolio->thumbnail);
-            $portofolio->thumbnail = null;
+        $oldThumbnail = $portofolio->thumbnail;
+        $newThumbnail = $request->hasFile('thumbnail_file')
+            ? $this->media->store($request->file('thumbnail_file'), 'portofolio')
+            : null;
+        $shouldRemoveOld = ($newThumbnail !== null && $oldThumbnail) || (! empty($data['hapus_thumbnail']) && $oldThumbnail);
+
+        try {
+            if ($newThumbnail !== null) {
+                $portofolio->thumbnail = $newThumbnail;
+            } elseif (! empty($data['hapus_thumbnail'])) {
+                $portofolio->thumbnail = null;
+            }
+
+            $portofolio->fill([
+                'judul' => $data['judul'],
+                'deskripsi' => $data['deskripsi'],
+                'teknologi' => $data['teknologi'],
+                'tautan_demo' => $data['tautan_demo'] ?? null,
+                'tautan_repo' => $data['tautan_repo'] ?? null,
+                'tahun' => $data['tahun'],
+            ]);
+            $portofolio->save();
+        } catch (\Throwable $e) {
+            if ($newThumbnail !== null) {
+                $this->media->delete($newThumbnail);
+            }
+            throw $e;
         }
 
-        $portofolio->fill([
-            'judul' => $data['judul'],
-            'deskripsi' => $data['deskripsi'],
-            'teknologi' => $data['teknologi'],
-            'tautan_demo' => $data['tautan_demo'] ?? null,
-            'tautan_repo' => $data['tautan_repo'] ?? null,
-            'tahun' => $data['tahun'],
-        ]);
-        $portofolio->save();
+        if ($shouldRemoveOld) {
+            $this->media->delete($oldThumbnail);
+        }
 
         return redirect()->route('mahasiswa.portofolio.index')
             ->with('success', 'Portofolio karya berhasil diperbarui.')
@@ -118,9 +138,9 @@ class PortofolioController extends Controller
     {
         $this->authorize('delete', $portofolio);
 
-        $this->media->delete($portofolio->thumbnail);
-
+        $thumbnail = $portofolio->thumbnail;
         $portofolio->delete();
+        $this->media->delete($thumbnail);
 
         return redirect()->route('mahasiswa.portofolio.index')
             ->with('success', 'Karya portofolio berhasil dihapus.');

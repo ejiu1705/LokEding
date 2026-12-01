@@ -271,6 +271,7 @@ class OwaspSecurityAuditTest extends TestCase
         $res->assertOk();
         $res->assertHeader('Content-Type', 'application/pdf');
         $res->assertHeader('X-Content-Type-Options', 'nosniff');
+        $res->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox");
         $this->assertStringStartsWith('inline;', (string) $res->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF-1.4', $res->getContent());
 
@@ -371,5 +372,94 @@ class OwaspSecurityAuditTest extends TestCase
         $service->delete($storedPath);
 
         Http::assertSentCount(3);
+    }
+
+    public function test_hardening_audit_rate_limit_nim_email_bypass_upload_admin_guard_dan_intended(): void
+    {
+        $admin = User::where('email', 'admin@campus.itb.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
+        $kategori = Kategori::firstOrFail();
+
+        // 1. Web upload sertifikat TIDAK dapat di-bypass dengan header Accept: application/json
+        $this->actingAs($mhsA)
+            ->withHeader('Accept', 'application/json')
+            ->post(route('mahasiswa.sertifikat.store'), [
+                'kategori_id' => $kategori->id,
+                'judul' => 'Uji Bypass Upload Via Header JSON',
+                'penyelenggara' => 'Institut Teknologi Bangkalan',
+                'nomor_sertifikat' => 'BYPASS-HDR-001',
+                'tanggal_terbit' => '2026-10-10',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('file_sertifikat');
+
+        $this->flushHeaders();
+
+        // 2. Admin tidak boleh menurunkan perannya sendiri (self-demotion guard)
+        $this->actingAs($admin)
+            ->put(route('admin.pengguna.update', $admin), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'role' => 'mahasiswa',
+                'program_studi_id' => 1,
+                'nim' => '999999999999',
+                'angkatan' => 2025,
+            ])
+            ->assertSessionHasErrors('role');
+        $this->assertTrue($admin->fresh()->hasRole('admin'));
+
+        // 3. Reset kata sandi pengguna oleh Admin mencabut token API Sanctum pengguna tersebut
+        $mhsA->createToken('stolen-api-token');
+        $this->assertSame(1, $mhsA->tokens()->count());
+        $this->actingAs($admin)
+            ->put(route('admin.pengguna.update', $mhsA), [
+                'name' => $mhsA->name,
+                'email' => $mhsA->email,
+                'role' => 'mahasiswa',
+                'password' => 'ResetBaru123!',
+                'program_studi_id' => $mhsA->mahasiswa->program_studi_id,
+                'dosen_id' => $mhsA->mahasiswa->dosen_id,
+                'nim' => $mhsA->mahasiswa->nim,
+                'angkatan' => $mhsA->mahasiswa->angkatan,
+            ])
+            ->assertRedirect(route('admin.pengguna.index'));
+        $this->assertSame(0, $mhsA->fresh()->tokens()->count());
+
+        // 4. Akun admin yang memiliki riwayat audit verifikasi tidak boleh dihapus oleh admin lain
+        $admin2 = User::factory()->create(['email' => 'admin2@campus.itb.ac.id']);
+        $admin2->syncRoles(['admin']);
+        $this->actingAs($admin2)
+            ->delete(route('admin.pengguna.destroy', $admin))
+            ->assertRedirect(route('admin.pengguna.index'))
+            ->assertSessionHas('error');
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+
+        // 5. Cross-role url.intended: Mahasiswa yang sebelumnya mengakses /admin/dashboard diarahkan aman ke /mahasiswa/dashboard
+        $this->app['auth']->logout();
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
+        $this->post(route('login'), [
+            'email' => '250411100102',
+            'password' => 'password',
+        ])->assertRedirect(route('mahasiswa.dashboard'));
+        $this->post(route('logout'));
+
+        // 6. Rate-limit login menyatukan percobaan gagal NIM + Email untuk akun yang sama (maks 5)
+        for ($i = 0; $i < 3; $i++) {
+            $this->post(route('login'), ['email' => '250411100103', 'password' => 'salah']);
+        }
+        for ($i = 0; $i < 2; $i++) {
+            $this->post(route('login'), ['email' => '250411100103@campus.itb.ac.id', 'password' => 'salah']);
+        }
+        $this->post(route('login'), ['email' => '250411100103', 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+
+        // 7. API Sanctum mendukung NIM dan menyertakan expires_at (masa berlaku 7 hari)
+        $apiLogin = $this->postJson('/api/v1/login', [
+            'email' => '250411100102',
+            'password' => 'password',
+            'device_name' => 'audit-test',
+        ]);
+        $apiLogin->assertOk()->assertJsonStructure(['token', 'expires_at', 'user']);
+        $this->assertNotNull($apiLogin->json('expires_at'));
     }
 }

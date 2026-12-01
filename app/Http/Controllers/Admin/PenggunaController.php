@@ -45,7 +45,9 @@ class PenggunaController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        $jumlahTanpaDosen = Mahasiswa::whereNull('dosen_id')->count();
+        $jumlahTanpaDosen = Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+            ->whereNull('dosen_id')
+            ->count();
 
         return view('admin.pengguna.index', compact('users', 'cari', 'role', 'tanpaDosen', 'jumlahTanpaDosen'));
     }
@@ -127,12 +129,21 @@ class PenggunaController extends Controller
         $this->authorize('kelola-pengguna');
         $data = $request->validated();
 
-        DB::transaction(function () use ($pengguna, $data): void {
+        // Cegah Admin menurunkan perannya sendiri sehingga terkunci dari panel BAAK
+        if ($request->user()->id === $pengguna->id && $data['role'] !== 'admin') {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['role' => 'Anda tidak dapat menurunkan peran akun admin yang sedang digunakan.']);
+        }
+
+        $passwordChanged = ! empty($data['password']);
+
+        DB::transaction(function () use ($pengguna, $data, $passwordChanged): void {
             $payload = [
                 'name' => $data['name'],
                 'email' => $data['email'],
             ];
-            if (! empty($data['password'])) {
+            if ($passwordChanged) {
                 $payload['password'] = Hash::make($data['password']);
             }
             $pengguna->update($payload);
@@ -161,6 +172,16 @@ class PenggunaController extends Controller
                 }
                 $mhs->save();
             }
+
+            // Saat kata sandi direset oleh Admin, cabut seluruh token API & sesi aktif pengguna tersebut
+            if ($passwordChanged) {
+                $pengguna->tokens()->delete();
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table', 'sessions'))
+                        ->where('user_id', $pengguna->id)
+                        ->delete();
+                }
+            }
         });
 
         return redirect()->route('admin.pengguna.index')
@@ -177,22 +198,40 @@ class PenggunaController extends Controller
                 ->with('error', 'Anda tidak dapat menghapus akun admin yang sedang digunakan.');
         }
 
-        // Bersihkan seluruh berkas fisik (foto profil, sertifikat, thumbnail portofolio) agar bebas orphan files
-        $pengguna->load(['mahasiswa.sertifikats', 'mahasiswa.portofolios', 'dosen']);
-        if ($pengguna->mahasiswa) {
-            $this->media->delete($pengguna->mahasiswa->foto_profil);
-            foreach ($pengguna->mahasiswa->sertifikats as $srt) {
-                $this->media->delete($srt->file_path);
-            }
-            foreach ($pengguna->mahasiswa->portofolios as $porto) {
-                $this->media->delete($porto->thumbnail);
-            }
-        }
-        if ($pengguna->dosen) {
-            $this->media->delete($pengguna->dosen->foto_profil);
+        // Jaga integritas log audit verifikasi (mencegah cascade delete pada tabel verifikasis)
+        if ($pengguna->verifikasis()->exists()) {
+            return redirect()->route('admin.pengguna.index')
+                ->with('error', 'Akun verifikator ini tidak dapat dihapus karena tercatat pada riwayat audit verifikasi sertifikat.');
         }
 
+        // Kumpulkan daftar berkas fisik, hapus akun dari DB terlebih dahulu, baru hapus berkas fisik agar aman dari gagal DB
+        $pengguna->load(['mahasiswa.sertifikats', 'mahasiswa.portofolios', 'dosen']);
+        $pathsToDelete = [];
+        if ($pengguna->mahasiswa) {
+            if ($pengguna->mahasiswa->foto_profil) {
+                $pathsToDelete[] = $pengguna->mahasiswa->foto_profil;
+            }
+            foreach ($pengguna->mahasiswa->sertifikats as $srt) {
+                if ($srt->file_path) {
+                    $pathsToDelete[] = $srt->file_path;
+                }
+            }
+            foreach ($pengguna->mahasiswa->portofolios as $porto) {
+                if ($porto->thumbnail) {
+                    $pathsToDelete[] = $porto->thumbnail;
+                }
+            }
+        }
+        if ($pengguna->dosen && $pengguna->dosen->foto_profil) {
+            $pathsToDelete[] = $pengguna->dosen->foto_profil;
+        }
+
+        $pengguna->tokens()->delete();
         $pengguna->delete();
+
+        foreach ($pathsToDelete as $path) {
+            $this->media->delete($path);
+        }
 
         return redirect()->route('admin.pengguna.index')
             ->with('success', 'Akun pengguna beserta berkas medianya berhasil dihapus.');
