@@ -311,4 +311,52 @@ class OwaspSecurityAuditTest extends TestCase
 
         Http::assertSentCount(3);
     }
+
+    public function test_vercel_private_blob_upload_proxy_dan_hapus_berjalan_aman(): void
+    {
+        Storage::fake('public');
+
+        config()->set('services.supabase.url', '');
+        config()->set('services.supabase.secret_key', '');
+        config()->set('services.vercel_blob.token', 'vercel_blob_rw_k14qyplrzX6TiKfP_testsecret123456');
+        config()->set('services.vercel_blob.store_id', 'store_k14qyplrzX6TiKfP');
+        config()->set('services.vercel_blob.access', 'private');
+        config()->set('services.vercel_blob.api_url', 'https://vercel.com/api/blob');
+
+        $fakePngBytes = "\x89PNG\r\n\x1a\nLOKEDING_BLOB_TEST";
+
+        Http::fake([
+            'https://vercel.com/api/blob/?pathname=*' => Http::response([
+                'url' => 'https://k14qyplrzx6tikfp.private.blob.vercel-storage.com/foto-profil/mock.png',
+                'pathname' => 'foto-profil/mock.png',
+            ], 200),
+            'https://k14qyplrzx6tikfp.private.blob.vercel-storage.com/foto-profil/*' => Http::response(
+                $fakePngBytes,
+                200,
+                ['Content-Type' => 'image/png']
+            ),
+            'https://vercel.com/api/blob/delete' => Http::response([], 200),
+        ]);
+
+        $service = app(MediaStorageService::class);
+        $this->assertFalse($service->isSupabaseEnabled());
+        $this->assertTrue($service->isVercelBlobEnabled());
+
+        $uploaded = UploadedFile::fake()->create('avatar-uji.png', 50, 'image/png');
+        $storedPath = $service->store($uploaded, 'foto-profil');
+
+        $this->assertMatchesRegularExpression('#^foto-profil/[A-Za-z0-9]{40}\.png$#', $storedPath);
+
+        // Proxy baca melalui /media/{path} dari Vercel Private Blob saat disk lokal kosong
+        $res = $this->get('/media/'.$storedPath);
+        $res->assertOk();
+        $res->assertHeader('Content-Type', 'image/png');
+        $res->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertSame($fakePngBytes, $res->getContent());
+
+        // Hapus objek dari Vercel Private Blob
+        $service->delete($storedPath);
+
+        Http::assertSentCount(3);
+    }
 }

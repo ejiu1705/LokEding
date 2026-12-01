@@ -12,13 +12,15 @@ use RuntimeException;
 /**
  * [Tambahan di Luar Modul]
  * Layanan penyimpanan berkas media terpadu:
- * - Lokal (Laragon/PHPUnit): menyimpan ke Storage::disk('public').
- * - Produksi Vercel + Supabase: menyimpan permanen ke Supabase Storage REST API
- *   (mendukung sb_secret_* maupun legacy service_role JWT, tanpa ketergantungan AWS SDK berat).
+ * 1. Supabase Storage REST API (jika SUPABASE_URL + SUPABASE_SECRET_KEY dikonfigurasi).
+ * 2. Vercel Private Blob Storage API (otomatis aktif saat BLOB_READ_WRITE_TOKEN tersedia di Vercel).
+ * 3. Lokal Storage::disk('public') untuk lingkungan Laragon & pengujian PHPUnit.
  */
 class MediaStorageService
 {
     public const ALLOWED_FOLDERS = ['sertifikat', 'portofolio', 'foto-profil', 'foto-dosen'];
+
+    private const VERCEL_BLOB_API_VERSION = '13';
 
     public function isSupabaseEnabled(): bool
     {
@@ -27,13 +29,24 @@ class MediaStorageService
             && $this->bucket() !== '';
     }
 
+    public function isVercelBlobEnabled(): bool
+    {
+        return $this->vercelBlobToken() !== ''
+            && $this->vercelBlobStoreId() !== '';
+    }
+
+    public function isCloudEnabled(): bool
+    {
+        return $this->isSupabaseEnabled() || $this->isVercelBlobEnabled();
+    }
+
     public function store(UploadedFile $file, string $folder): string
     {
         if (! in_array($folder, self::ALLOWED_FOLDERS, true)) {
             throw new RuntimeException('Folder penyimpanan media tidak diizinkan.');
         }
 
-        if (! $this->isSupabaseEnabled()) {
+        if (! $this->isCloudEnabled()) {
             $stored = $file->store($folder, 'public');
             if ($stored === false) {
                 throw new RuntimeException('Gagal menyimpan berkas ke penyimpanan lokal.');
@@ -53,31 +66,32 @@ class MediaStorageService
             throw new RuntimeException('Gagal membaca berkas yang diunggah.');
         }
 
-        $endpoint = sprintf(
-            '%s/storage/v1/object/%s/%s',
-            $this->baseUrl(),
-            rawurlencode($this->bucket()),
-            $this->encodePath($relativePath)
-        );
-
-        $response = Http::timeout(25)
-            ->withHeaders(array_merge($this->authHeaders(), [
-                'x-upsert' => 'true',
-                'cache-control' => '3600',
-            ]))
-            ->withBody($contents, $mime)
-            ->post($endpoint);
-
-        if (! $response->successful()) {
-            Log::error('Supabase Storage upload failed', [
-                'status' => $response->status(),
-                'path' => $relativePath,
-                'body' => Str::limit($response->body(), 300),
-            ]);
-            throw new RuntimeException('Gagal mengunggah berkas ke Supabase Storage (HTTP '.$response->status().').');
+        if ($this->isSupabaseEnabled()) {
+            return $this->storeToSupabase($relativePath, $contents, $mime);
         }
 
-        return $relativePath;
+        return $this->storeToVercelBlob($relativePath, $contents, $mime);
+    }
+
+    /**
+     * Mengambil konten berkas dari cloud storage aktif (Supabase Storage atau Vercel Private Blob).
+     *
+     * @return array{body: string, mime: string}|null
+     */
+    public function fetchFromCloud(string $cleanPath): ?array
+    {
+        if ($this->isSupabaseEnabled()) {
+            $remote = $this->fetchFromSupabase($cleanPath);
+            if ($remote !== null) {
+                return $remote;
+            }
+        }
+
+        if ($this->isVercelBlobEnabled()) {
+            return $this->fetchFromVercelBlob($cleanPath);
+        }
+
+        return null;
     }
 
     /**
@@ -121,6 +135,40 @@ class MediaStorageService
         }
     }
 
+    /**
+     * Mengambil konten berkas dari Vercel Private Blob Store menggunakan Bearer token server-side.
+     *
+     * @return array{body: string, mime: string}|null
+     */
+    public function fetchFromVercelBlob(string $cleanPath): ?array
+    {
+        if (! $this->isVercelBlobEnabled()) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(20)
+                ->withToken($this->vercelBlobToken())
+                ->get($this->vercelBlobObjectUrl($cleanPath));
+
+            if (! $response->successful()) {
+                return null;
+            }
+
+            return [
+                'body' => $response->body(),
+                'mime' => $response->header('Content-Type') ?: 'application/octet-stream',
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('Vercel Blob fetch exception', [
+                'path' => $cleanPath,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
     public function delete(?string $path): void
     {
         if (! $path) {
@@ -150,9 +198,86 @@ class MediaStorageService
             }
         }
 
+        if ($this->isVercelBlobEnabled()) {
+            try {
+                Http::timeout(15)
+                    ->withHeaders([
+                        'Authorization' => 'Bearer '.$this->vercelBlobToken(),
+                        'x-api-version' => self::VERCEL_BLOB_API_VERSION,
+                        'x-vercel-blob-store-id' => $this->vercelBlobStoreId(),
+                    ])
+                    ->post($this->vercelBlobApiUrl().'/delete', [
+                        'urls' => [$this->vercelBlobObjectUrl($cleanPath)],
+                    ]);
+            } catch (\Throwable $e) {
+                Log::warning('Vercel Blob delete exception', [
+                    'path' => $cleanPath,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
         if (Storage::disk('public')->exists($cleanPath)) {
             Storage::disk('public')->delete($cleanPath);
         }
+    }
+
+    private function storeToSupabase(string $relativePath, string $contents, string $mime): string
+    {
+        $endpoint = sprintf(
+            '%s/storage/v1/object/%s/%s',
+            $this->baseUrl(),
+            rawurlencode($this->bucket()),
+            $this->encodePath($relativePath)
+        );
+
+        $response = Http::timeout(25)
+            ->withHeaders(array_merge($this->authHeaders(), [
+                'x-upsert' => 'true',
+                'cache-control' => '3600',
+            ]))
+            ->withBody($contents, $mime)
+            ->post($endpoint);
+
+        if (! $response->successful()) {
+            Log::error('Supabase Storage upload failed', [
+                'status' => $response->status(),
+                'path' => $relativePath,
+                'body' => Str::limit($response->body(), 300),
+            ]);
+            throw new RuntimeException('Gagal mengunggah berkas ke Supabase Storage (HTTP '.$response->status().').');
+        }
+
+        return $relativePath;
+    }
+
+    private function storeToVercelBlob(string $relativePath, string $contents, string $mime): string
+    {
+        $endpoint = $this->vercelBlobApiUrl().'/?pathname='.rawurlencode($relativePath);
+
+        $response = Http::timeout(25)
+            ->withHeaders([
+                'Authorization' => 'Bearer '.$this->vercelBlobToken(),
+                'x-api-version' => self::VERCEL_BLOB_API_VERSION,
+                'x-vercel-blob-store-id' => $this->vercelBlobStoreId(),
+                'x-vercel-blob-access' => $this->vercelBlobAccess(),
+                'x-add-random-suffix' => '0',
+                'x-allow-overwrite' => '1',
+                'x-content-type' => $mime,
+            ])
+            ->withBody($contents, $mime)
+            ->put($endpoint);
+
+        if (! $response->successful()) {
+            Log::error('Vercel Blob upload failed', [
+                'status' => $response->status(),
+                'path' => $relativePath,
+                'body' => Str::limit($response->body(), 300),
+            ]);
+            throw new RuntimeException('Gagal mengunggah berkas ke Vercel Blob Storage (HTTP '.$response->status().').');
+        }
+
+        return $relativePath;
     }
 
     /**
@@ -187,6 +312,48 @@ class MediaStorageService
     private function bucket(): string
     {
         return trim((string) config('services.supabase.bucket', 'lokeding-media'));
+    }
+
+    private function vercelBlobToken(): string
+    {
+        return trim((string) config('services.vercel_blob.token', ''));
+    }
+
+    private function vercelBlobStoreId(): string
+    {
+        $configured = trim((string) config('services.vercel_blob.store_id', ''));
+        if ($configured !== '') {
+            return str_starts_with($configured, 'store_') ? substr($configured, 6) : $configured;
+        }
+
+        $token = $this->vercelBlobToken();
+        $parts = explode('_', $token);
+
+        return $parts[3] ?? '';
+    }
+
+    private function vercelBlobAccess(): string
+    {
+        $access = strtolower(trim((string) config('services.vercel_blob.access', 'private')));
+
+        return in_array($access, ['private', 'public'], true) ? $access : 'private';
+    }
+
+    private function vercelBlobApiUrl(): string
+    {
+        return rtrim((string) config('services.vercel_blob.api_url', 'https://vercel.com/api/blob'), '/');
+    }
+
+    private function vercelBlobObjectUrl(string $cleanPath): string
+    {
+        $storeId = strtolower($this->vercelBlobStoreId());
+
+        return sprintf(
+            'https://%s.%s.blob.vercel-storage.com/%s',
+            $storeId,
+            $this->vercelBlobAccess(),
+            $this->encodePath($cleanPath)
+        );
     }
 
     private function encodePath(string $path): string

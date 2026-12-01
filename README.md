@@ -75,6 +75,14 @@ Akses aplikasi di `http://127.0.0.1:8000`.
 
 ---
 
+## Arsitektur Produksi Cloud (Vercel + Supabase)
+
+- **Aplikasi & Serverless Runtime:** Vercel (`sin1` / Singapura) dengan PHP 8.5 (`vercel-php@0.9.0`), cache & sesi terenkripsi pada database.
+- **Basis Data:** Supabase PostgreSQL (`ap-southeast-1`, skema terisolasi `lokeding`, RLS aktif pada seluruh 25 tabel, Transaction Pooler port `6543`).
+- **Penyimpanan Media Permanen:** Vercel Private Blob Store (`lokeding-media`, region `sin1`, `BLOB_READ_WRITE_TOKEN`, akses privat melalui proxy terotorisasi `/media/{path}`) dengan dukungan alternatif Supabase Storage (`SUPABASE_SECRET_KEY`).
+
+---
+
 ## Pengujian Otomatis
 
 ```bash

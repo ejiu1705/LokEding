@@ -41,4 +41,11 @@ return [
         'bucket' => env('SUPABASE_STORAGE_BUCKET', 'lokeding-media'),
     ],
 
+    'vercel_blob' => [
+        'token' => env('BLOB_READ_WRITE_TOKEN'),
+        'store_id' => env('BLOB_STORE_ID'),
+        'access' => env('BLOB_ACCESS', 'private'),
+        'api_url' => rtrim((string) env('VERCEL_BLOB_API_URL', 'https://vercel.com/api/blob'), '/'),
+    ],
+
 ];

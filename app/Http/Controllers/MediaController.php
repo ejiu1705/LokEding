@@ -67,8 +67,8 @@ class MediaController extends Controller
             ]);
         }
 
-        // Ambil berkas permanen dari Supabase Storage jika dikonfigurasi (produksi Vercel)
-        $remote = $media->fetchFromSupabase($cleanPath);
+        // Ambil berkas permanen dari Cloud Storage (Supabase Storage atau Vercel Private Blob)
+        $remote = $media->fetchFromCloud($cleanPath);
         if ($remote !== null) {
             return response($remote['body'], 200, [
                 'Content-Type' => $remote['mime'],
