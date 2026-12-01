@@ -12,7 +12,9 @@
     <div class="col-md-6">
         <label for="email" class="form-label">Email Kampus</label>
         <input id="email" type="email" name="email" value="{{ old('email', $pengguna->email ?? '') }}" required
+               placeholder="250411100101@campus.itb.ac.id"
                class="form-control @error('email') is-invalid @enderror">
+        <div class="form-text small">Format mahasiswa: <code>NIM@campus.itb.ac.id</code> (terisi otomatis saat NIM diketik pada akun baru).</div>
         @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
 </div>
@@ -117,6 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const mhsWrap = document.getElementById('mahasiswaFields');
     const dsnWrap = document.getElementById('dosenFields');
     const prodiWrap = document.getElementById('prodiFieldWrap');
+    const nimInput = document.getElementById('nim');
+    const emailInput = document.getElementById('email');
+    const isCreate = {{ isset($pengguna) ? 'false' : 'true' }};
 
     const sync = () => {
         const val = select.value;
@@ -126,6 +131,20 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     select.addEventListener('change', sync);
     sync();
+
+    if (isCreate && nimInput && emailInput) {
+        nimInput.addEventListener('input', () => {
+            if (select.value !== 'mahasiswa') return;
+            const cleanNim = nimInput.value.replace(/\s+/g, '');
+            if (cleanNim && (emailInput.value === '' || emailInput.dataset.autoFilled === '1')) {
+                emailInput.value = `${cleanNim}@campus.itb.ac.id`;
+                emailInput.dataset.autoFilled = '1';
+            }
+        });
+        emailInput.addEventListener('input', () => {
+            emailInput.dataset.autoFilled = '0';
+        });
+    }
 });
 </script>
 @endpush

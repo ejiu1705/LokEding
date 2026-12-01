@@ -17,12 +17,17 @@ class PasswordController extends Controller
 
     public function update(UpdatePasswordRequest $request): RedirectResponse
     {
-        $request->user()->update([
+        $user = $request->user();
+        $user->update([
             'password' => Hash::make($request->validated('password')),
         ]);
 
+        // Cabut seluruh token API lama & regenerasi session ID pasca ganti kata sandi (Keamanan Sesi OWASP)
+        $user->tokens()->delete();
+        $request->session()->regenerate();
+
         return redirect()->route('akun.password.edit')
-            ->with('success', 'Kata sandi akun LokEding Anda berhasil diperbarui.')
+            ->with('success', 'Kata sandi akun LokEding Anda berhasil diperbarui dan seluruh token API lama telah dicabut.')
             ->with('popup_title', 'Kata Sandi Diperbarui');
     }
 }

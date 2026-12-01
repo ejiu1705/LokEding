@@ -10,7 +10,7 @@
             <div class="col-lg-7" data-reveal>
                 <div class="lok-reg-tag mb-3">
                     <i class="bi bi-patch-check-fill"></i>
-                    <span>ITB · BANGKALAN · REPOSITORI KREDENSIAL {{ date('Y') }}</span>
+                    <span>INSTITUT TEKNOLOGI BANGKALAN · REPOSITORI KREDENSIAL {{ date('Y') }}</span>
                 </div>
 
                 <h1 class="display-5 fw-bold text-white lh-sm mb-3" style="letter-spacing: -0.025em;">

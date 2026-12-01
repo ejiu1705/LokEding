@@ -27,7 +27,7 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_xss_mengescape_tag_script_pada_blade(): void
     {
-        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $payloadXss = "<script>alert('XSS')</script>";
 
         $this->actingAs($mhsA)->post(route('mahasiswa.keahlian.store'), [
@@ -43,7 +43,7 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_url_injection_menolak_skema_javascript(): void
     {
-        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
 
         $this->actingAs($mhsA)->post(route('mahasiswa.portofolio.store'), [
             'judul' => 'Uji Skema URL Berbahaya',
@@ -52,6 +52,15 @@ class OwaspSecurityAuditTest extends TestCase
             'tautan_demo' => 'javascript:alert(1)',
             'tahun' => 2026,
         ])->assertSessionHasErrors('tautan_demo');
+
+        // Sosial media dinamis juga menolak skema javascript:
+        $this->actingAs($mhsA)->put(route('mahasiswa.profil.update'), [
+            'name' => 'Fahrul Rhezi',
+            'slug' => $mhsA->mahasiswa->slug,
+            'sosial_media' => [
+                ['platform' => 'instagram', 'label' => 'hack', 'url' => 'javascript:alert(1)'],
+            ],
+        ])->assertSessionHasErrors('sosial_media.0.url');
     }
 
     public function test_anti_sqli_pencarian_dan_whitelist_orderby(): void
@@ -66,14 +75,14 @@ class OwaspSecurityAuditTest extends TestCase
     public function test_anti_mass_assignment_tidak_bisa_memalsukan_status_verifikasi_atau_pemilik(): void
     {
         Storage::fake('public');
-        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $mhsB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
         $kategori = Kategori::firstOrFail();
 
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,
             'judul' => 'Uji Manipulasi Status',
-            'penyelenggara' => 'ITB',
+            'penyelenggara' => 'Institut Teknologi Bangkalan',
             'nomor_sertifikat' => 'MASS-ASSIGN-001',
             'tanggal_terbit' => '2026-10-20',
             'file_sertifikat' => UploadedFile::fake()->create('doc.pdf', 100, 'application/pdf'),
@@ -86,9 +95,63 @@ class OwaspSecurityAuditTest extends TestCase
         $this->assertSame($mhsA->mahasiswa->id, $sertifikat->mahasiswa_id);
     }
 
+    public function test_validasi_tanggal_masa_depan_dan_anti_duplikasi_keahlian(): void
+    {
+        Storage::fake('public');
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
+        $kategori = Kategori::firstOrFail();
+
+        // Tanggal terbit di masa depan wajib ditolak
+        $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
+            'kategori_id' => $kategori->id,
+            'judul' => 'Sertifikat Masa Depan',
+            'penyelenggara' => 'Institut Teknologi Bangkalan',
+            'nomor_sertifikat' => 'FUTURE-CERT-2099',
+            'tanggal_terbit' => '2099-12-31',
+            'file_sertifikat' => UploadedFile::fake()->create('future.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasErrors('tanggal_terbit');
+
+        // Tanggal mulai pengalaman di masa depan wajib ditolak
+        $this->actingAs($mhsA)->post(route('mahasiswa.pengalaman.store'), [
+            'judul_posisi' => 'Magang Masa Depan',
+            'organisasi' => 'PT Uji',
+            'jenis' => 'Magang',
+            'tanggal_mulai' => '2099-05-01',
+        ])->assertSessionHasErrors('tanggal_mulai');
+
+        // Anti duplikasi keahlian (case-insensitive) untuk mahasiswa yang sama
+        $existingSkill = $mhsA->mahasiswa->keahlians()->firstOrFail();
+        $this->actingAs($mhsA)->post(route('mahasiswa.keahlian.store'), [
+            'nama_keahlian' => strtoupper($existingSkill->nama_keahlian),
+            'tingkat' => 'Mahir',
+        ])->assertSessionHasErrors('nama_keahlian');
+    }
+
+    public function test_anti_csv_formula_injection_pada_ekspor_admin(): void
+    {
+        $admin = User::where('email', 'admin@campus.itb.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
+        $kategori = Kategori::firstOrFail();
+
+        Sertifikat::forceCreate([
+            'mahasiswa_id' => $mhsA->mahasiswa->id,
+            'kategori_id' => $kategori->id,
+            'judul' => '=CMD("calc")',
+            'penyelenggara' => '+EVIL',
+            'nomor_sertifikat' => 'CSV-SAFE-001',
+            'tanggal_terbit' => '2026-01-01',
+            'file_path' => 'sertifikat/sample-csv-safe.pdf',
+            'status_verifikasi' => Sertifikat::STATUS_DISETUJUI,
+        ]);
+
+        $csvContent = $this->actingAs($admin)->get(route('admin.verifikasi.ekspor'))->streamedContent();
+        $this->assertStringContainsString("'=CMD", $csvContent);
+        $this->assertStringContainsString("'+EVIL", $csvContent);
+    }
+
     public function test_anti_idor_mahasiswa_a_ditolak_403_mengakses_data_mahasiswa_b(): void
     {
-        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $mhsB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
         $sertifikatB = Sertifikat::where('mahasiswa_id', $mhsB->id)->firstOrFail();
         $portofolioB = Portofolio::where('mahasiswa_id', $mhsB->id)->firstOrFail();
@@ -106,7 +169,7 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_idor_dosen_a_ditolak_403_membuka_bimbingan_dosen_b(): void
     {
-        $dosenA = User::where('email', 'dosen.a@itb-bangkalan.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@campus.itb.ac.id')->firstOrFail();
         // Rahmad Bagus Setyawan (250411100102) adalah mahasiswa bimbingan Dosen B
         $mhsBimbinganDosenB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
 
@@ -124,29 +187,32 @@ class OwaspSecurityAuditTest extends TestCase
 
     public function test_anti_bfla_mahasiswa_ditolak_403_mengakses_rute_admin_dan_dosen(): void
     {
-        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
 
         $this->actingAs($mhsA)->get(route('admin.dashboard'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.verifikasi.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.verifikasi.riwayat'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.verifikasi.ekspor'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.kategori.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.prodi.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.pengguna.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.profil.edit'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('dosen.dashboard'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('dosen.laporan.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('dosen.laporan.ekspor'))->assertForbidden();
     }
 
     public function test_keamanan_upload_file_menolak_php_dan_ukuran_lebih_dari_4mb(): void
     {
         Storage::fake('public');
-        $mhsA = User::where('email', 'fahrul.rhezi@student.itb-bangkalan.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $kategori = Kategori::firstOrFail();
 
         $shellFile = UploadedFile::fake()->create('exploit.php', 10, 'application/x-httpd-php');
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,
             'judul' => 'Uji Upload PHP',
-            'penyelenggara' => 'ITB',
+            'penyelenggara' => 'Institut Teknologi Bangkalan',
             'nomor_sertifikat' => 'UPLOAD-PHP-001',
             'tanggal_terbit' => '2026-10-20',
             'file_sertifikat' => $shellFile,
@@ -156,27 +222,51 @@ class OwaspSecurityAuditTest extends TestCase
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,
             'judul' => 'Uji Upload Terlalu Besar',
-            'penyelenggara' => 'ITB',
+            'penyelenggara' => 'Institut Teknologi Bangkalan',
             'nomor_sertifikat' => 'UPLOAD-BIG-001',
             'tanggal_terbit' => '2026-10-20',
             'file_sertifikat' => $oversizePdf,
         ])->assertSessionHasErrors('file_sertifikat');
     }
 
-    public function test_media_controller_menolak_path_traversal_dan_menyediakan_fallback_pdf_vercel(): void
+    public function test_media_controller_menolak_path_traversal_privasi_sertifikat_dan_fallback_pdf(): void
     {
         Storage::fake('public');
+
+        $admin = User::where('email', 'admin@campus.itb.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@campus.itb.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
+        $mhsB = User::where('email', '250411100102@campus.itb.ac.id')->firstOrFail();
 
         // Anti path traversal & folder di luar whitelist harus 404
         $this->get('/media/sertifikat/../../.env')->assertNotFound();
         $this->get('/media/sertifikat/..secret.pdf')->assertNotFound();
         $this->get('/media/private/rahasia.pdf')->assertNotFound();
 
-        // Fallback PDF Vercel untuk file contoh seeder saat /tmp/storage kosong
-        $sampleCert = Sertifikat::whereNotNull('file_path')
+        // Sertifikat belum disetujui (menunggu) milik Fahrul tidak boleh diakses publik atau mahasiswa lain (403)
+        $pendingCert = Sertifikat::menunggu()
+            ->where('mahasiswa_id', $mhsA->mahasiswa->id)
+            ->whereNotNull('file_path')
+            ->firstOrFail();
+
+        $this->get('/media/'.$pendingCert->file_path)->assertForbidden();
+        $this->actingAs($mhsB)->get('/media/'.$pendingCert->file_path)->assertForbidden();
+
+        // Pemilik, dosen pembimbing, dan admin BOLEH melihatnya (200 OK + Cache-Control private, no-store)
+        $ownerRes = $this->actingAs($mhsA)->get('/media/'.$pendingCert->file_path)->assertOk();
+        $this->assertStringContainsString('private', (string) $ownerRes->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $ownerRes->headers->get('Cache-Control'));
+
+        $this->actingAs($dosenA)->get('/media/'.$pendingCert->file_path)->assertOk();
+        $this->actingAs($admin)->get('/media/'.$pendingCert->file_path)->assertOk();
+
+        // Fallback PDF Vercel untuk file contoh seeder yang SUDAH DISETUJUI tetap dapat diakses publik
+        $sampleCert = Sertifikat::disetujui()
+            ->whereNotNull('file_path')
             ->where('file_path', 'like', 'sertifikat/sample-%')
             ->firstOrFail();
 
+        $this->app['auth']->logout();
         $res = $this->get('/media/'.$sampleCert->file_path);
         $res->assertOk();
         $res->assertHeader('Content-Type', 'application/pdf');

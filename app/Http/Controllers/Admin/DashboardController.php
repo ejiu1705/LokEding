@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateProfilAdminRequest;
 use App\Models\Dosen;
 use App\Models\Kategori;
 use App\Models\Mahasiswa;
@@ -10,6 +11,8 @@ use App\Models\Portofolio;
 use App\Models\ProgramStudi;
 use App\Models\Sertifikat;
 use App\Models\Verifikasi;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -54,5 +57,19 @@ class DashboardController extends Controller
             'distribusiProdi',
             'aktivitasVerifikasi'
         ));
+    }
+
+    public function editProfil(Request $request): View
+    {
+        return view('admin.profil-edit', ['admin' => $request->user()]);
+    }
+
+    public function updateProfil(UpdateProfilAdminRequest $request): RedirectResponse
+    {
+        $request->user()->update($request->validated());
+
+        return redirect()->route('admin.profil.edit')
+            ->with('success', 'Profil akun staf BAAK berhasil diperbarui.')
+            ->with('popup_title', 'Profil Admin Diperbarui');
     }
 }

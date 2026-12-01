@@ -34,11 +34,14 @@ class DashboardController extends Controller
         $catatanPembimbing = $mahasiswa->catatanPembimbings()
             ->with(['dosen.user'])
             ->latest()
-            ->limit(4)
+            ->limit(10)
             ->get();
 
-        // Tandai catatan pembimbing yang belum dibaca sebagai sudah dibaca setelah dibuka di dashboard
-        $catatanBelumDibacaIds = $catatanPembimbing->whereNull('dibaca_pada')->pluck('id');
+        // Tandai SELURUH catatan belum dibaca milik mahasiswa agar badge tidak nyangkut jika > 4 catatan
+        $catatanBelumDibacaIds = $mahasiswa->catatanPembimbings()
+            ->whereNull('dibaca_pada')
+            ->pluck('id');
+
         if ($catatanBelumDibacaIds->isNotEmpty()) {
             $mahasiswa->catatanPembimbings()
                 ->whereIn('id', $catatanBelumDibacaIds)

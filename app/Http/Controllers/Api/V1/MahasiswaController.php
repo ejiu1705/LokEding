@@ -14,6 +14,7 @@ class MahasiswaController extends Controller
     {
         $cari = trim((string) $request->query('cari', ''));
         $prodi = $request->query('prodi');
+        $angkatan = $request->query('angkatan');
         $keahlian = trim((string) $request->query('keahlian', ''));
         $urut = (string) $request->query('urut', 'sertifikat');
 
@@ -23,10 +24,12 @@ class MahasiswaController extends Controller
             $urut = 'sertifikat';
         }
 
-        $query = Mahasiswa::with(['user', 'programStudi', 'keahlians'])
+        $query = Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+            ->with(['user', 'programStudi', 'keahlians'])
             ->withCount(['sertifikatDisetujui', 'portofolios', 'keahlians'])
             ->cari($cari)
             ->prodi($prodi)
+            ->angkatan($angkatan)
             ->keahlian($keahlian);
 
         match ($urut) {

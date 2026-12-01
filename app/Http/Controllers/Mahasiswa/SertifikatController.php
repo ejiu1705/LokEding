@@ -95,6 +95,7 @@ class SertifikatController extends Controller
     public function edit(Sertifikat $sertifikat): View
     {
         $this->authorize('update', $sertifikat);
+        $sertifikat->load('verifikasiTerakhir.admin');
         $kategoris = Kategori::orderBy('nama')->get();
 
         return view('mahasiswa.sertifikat.edit', compact('sertifikat', 'kategoris'));

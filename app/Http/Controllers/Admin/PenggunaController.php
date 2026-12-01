@@ -9,6 +9,7 @@ use App\Models\Dosen;
 use App\Models\Mahasiswa;
 use App\Models\ProgramStudi;
 use App\Models\User;
+use App\Services\MediaStorageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,16 +19,20 @@ use Illuminate\View\View;
 
 class PenggunaController extends Controller
 {
+    public function __construct(private readonly MediaStorageService $media) {}
+
     public function index(Request $request): View
     {
         $this->authorize('kelola-pengguna');
 
         $cari = trim((string) $request->query('cari', ''));
-        $role = $request->query('role', '');
+        $role = (string) $request->query('role', '');
+        $tanpaDosen = $request->boolean('tanpa_dosen');
         $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $users = User::with(['roles', 'mahasiswa.programStudi', 'mahasiswa.dosen.user', 'dosen.programStudi'])
             ->when($role !== '' && in_array($role, ['admin', 'dosen', 'mahasiswa'], true), fn ($q) => $q->role($role))
+            ->when($tanpaDosen, fn ($q) => $q->whereHas('mahasiswa', fn ($m) => $m->whereNull('dosen_id')))
             ->when($cari !== '', function ($q) use ($cari, $like): void {
                 $q->where(function ($sub) use ($cari, $like): void {
                     $sub->where('name', $like, "%{$cari}%")
@@ -40,7 +45,9 @@ class PenggunaController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('admin.pengguna.index', compact('users', 'cari', 'role'));
+        $jumlahTanpaDosen = Mahasiswa::whereNull('dosen_id')->count();
+
+        return view('admin.pengguna.index', compact('users', 'cari', 'role', 'tanpaDosen', 'jumlahTanpaDosen'));
     }
 
     public function create(): View
@@ -94,7 +101,8 @@ class PenggunaController extends Controller
         });
 
         return redirect()->route('admin.pengguna.index')
-            ->with('success', 'Akun pengguna baru berhasil dibuat.');
+            ->with('success', 'Akun pengguna baru berhasil dibuat.')
+            ->with('popup_title', 'Pengguna Ditambahkan');
     }
 
     public function show(User $pengguna): RedirectResponse
@@ -146,14 +154,18 @@ class PenggunaController extends Controller
                 $mhs->nim = $data['nim'];
                 $mhs->angkatan = $data['angkatan'];
                 if (! $mhs->slug) {
-                    $mhs->slug = Str::slug($data['name'].'-'.substr($data['nim'], -4));
+                    $slugBase = Str::slug($data['name'].'-'.substr($data['nim'], -4));
+                    $mhs->slug = Mahasiswa::where('slug', $slugBase)->exists()
+                        ? $slugBase.'-'.Str::lower(Str::random(4))
+                        : $slugBase;
                 }
                 $mhs->save();
             }
         });
 
         return redirect()->route('admin.pengguna.index')
-            ->with('success', 'Data pengguna dan penetapan perwalian berhasil diperbarui.');
+            ->with('success', 'Data pengguna dan penetapan perwalian berhasil diperbarui.')
+            ->with('popup_title', 'Pengguna Diperbarui');
     }
 
     public function destroy(Request $request, User $pengguna): RedirectResponse
@@ -165,9 +177,24 @@ class PenggunaController extends Controller
                 ->with('error', 'Anda tidak dapat menghapus akun admin yang sedang digunakan.');
         }
 
+        // Bersihkan seluruh berkas fisik (foto profil, sertifikat, thumbnail portofolio) agar bebas orphan files
+        $pengguna->load(['mahasiswa.sertifikats', 'mahasiswa.portofolios', 'dosen']);
+        if ($pengguna->mahasiswa) {
+            $this->media->delete($pengguna->mahasiswa->foto_profil);
+            foreach ($pengguna->mahasiswa->sertifikats as $srt) {
+                $this->media->delete($srt->file_path);
+            }
+            foreach ($pengguna->mahasiswa->portofolios as $porto) {
+                $this->media->delete($porto->thumbnail);
+            }
+        }
+        if ($pengguna->dosen) {
+            $this->media->delete($pengguna->dosen->foto_profil);
+        }
+
         $pengguna->delete();
 
         return redirect()->route('admin.pengguna.index')
-            ->with('success', 'Akun pengguna berhasil dihapus.');
+            ->with('success', 'Akun pengguna beserta berkas medianya berhasil dihapus.');
     }
 }

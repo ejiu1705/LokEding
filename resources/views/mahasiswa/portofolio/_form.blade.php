@@ -35,7 +35,7 @@
     <div class="col-md-6">
         <label for="tautan_demo" class="form-label">Tautan Demo Langsung <span class="text-secondary fw-normal">(Opsional, http/https)</span></label>
         <input id="tautan_demo" type="url" name="tautan_demo" value="{{ old('tautan_demo', $portofolio->tautan_demo ?? '') }}"
-               placeholder="https://demo.itb-bangkalan.ac.id/karya"
+               placeholder="https://demo.campus.itb.ac.id/karya"
                class="form-control @error('tautan_demo') is-invalid @enderror">
         @error('tautan_demo')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
@@ -50,6 +50,18 @@
 
 <div class="mb-4">
     <label class="form-label">Thumbnail Gambar <span class="text-secondary fw-normal">(Opsional, JPG/PNG/WEBP maks. 4 MB)</span></label>
+    @if (isset($portofolio) && $portofolio->thumbnailUrl())
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 px-3 rounded border mb-2" style="background: var(--bg-canvas);">
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ $portofolio->thumbnailUrl() }}" alt="{{ $portofolio->judul }}" class="rounded border" style="width: 56px; height: 40px; object-fit: cover;">
+                <span class="small text-secondary">Thumbnail saat ini terpasang</span>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="hapus_thumbnail" id="hapus_thumbnail" value="1">
+                <label class="form-check-label small text-danger fw-semibold" for="hapus_thumbnail">Hapus thumbnail</label>
+            </div>
+        </div>
+    @endif
     <div class="lok-dropzone" data-dropzone>
         <input type="file" name="thumbnail_file" accept=".jpg,.jpeg,.png,.webp" class="d-none">
         <i class="bi bi-image fs-3 d-block mb-1" style="color: var(--itb-cerulean);"></i>

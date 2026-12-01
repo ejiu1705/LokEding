@@ -12,16 +12,22 @@
 
 @section('content')
 <div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
-    <a href="{{ route('admin.pengguna.index') }}" class="lok-filter-pill {{ $role === '' ? 'active' : '' }}">Semua Peran</a>
+    <a href="{{ route('admin.pengguna.index') }}" class="lok-filter-pill {{ $role === '' && ! $tanpaDosen ? 'active' : '' }}">Semua Peran</a>
     <a href="{{ route('admin.pengguna.index', ['role' => 'admin']) }}" class="lok-filter-pill {{ $role === 'admin' ? 'active' : '' }}">Admin</a>
     <a href="{{ route('admin.pengguna.index', ['role' => 'dosen']) }}" class="lok-filter-pill {{ $role === 'dosen' ? 'active' : '' }}">Dosen Pembimbing</a>
-    <a href="{{ route('admin.pengguna.index', ['role' => 'mahasiswa']) }}" class="lok-filter-pill {{ $role === 'mahasiswa' ? 'active' : '' }}">Mahasiswa</a>
+    <a href="{{ route('admin.pengguna.index', ['role' => 'mahasiswa']) }}" class="lok-filter-pill {{ $role === 'mahasiswa' && ! $tanpaDosen ? 'active' : '' }}">Mahasiswa</a>
+    <a href="{{ route('admin.pengguna.index', ['role' => 'mahasiswa', 'tanpa_dosen' => 1]) }}" class="lok-filter-pill {{ $tanpaDosen ? 'active' : '' }}">
+        <i class="bi bi-person-exclamation"></i>Tanpa Dosen Wali <span class="font-mono-tabular">({{ $jumlahTanpaDosen }})</span>
+    </a>
 </div>
 
 <div class="lok-card p-3 mb-4" data-reveal>
     <form method="GET" action="{{ route('admin.pengguna.index') }}" class="row g-2 align-items-center">
         @if ($role !== '')
             <input type="hidden" name="role" value="{{ $role }}">
+        @endif
+        @if ($tanpaDosen)
+            <input type="hidden" name="tanpa_dosen" value="1">
         @endif
         <div class="col-md-9">
             <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama, email, NIM, atau NIDN..." class="form-control form-control-sm">
@@ -73,7 +79,12 @@
                             {{ $u->mahasiswa?->dosen?->user?->name ?? '-' }}
                         </td>
                         <td class="text-end text-nowrap">
-                            <a href="{{ route('admin.pengguna.edit', $u) }}" class="btn btn-outline-slate btn-sm"><i class="bi bi-pencil"></i></a>
+                            @if ($u->mahasiswa)
+                                <a href="{{ route('profil.publik.nim', $u->mahasiswa->nim) }}" target="_blank" rel="noopener" class="btn btn-outline-slate btn-sm" title="Lihat Profil Publik">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            @endif
+                            <a href="{{ route('admin.pengguna.edit', $u) }}" class="btn btn-outline-slate btn-sm" title="Ubah"><i class="bi bi-pencil"></i></a>
                             @if (auth()->id() !== $u->id)
                                 <form method="POST" action="{{ route('admin.pengguna.destroy', $u) }}" class="d-inline"
                                       data-confirm-delete="Hapus akun pengguna ini?">

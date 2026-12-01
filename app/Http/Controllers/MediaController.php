@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Sertifikat;
 use App\Services\MediaStorageService;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -13,7 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * [Tambahan di Luar Modul]
  * Penyajian berkas media aman untuk lingkungan lokal & Vercel Serverless.
  * Mendukung penyimpanan lokal, Supabase Storage (permanen di Vercel),
- * proteksi path traversal, serta fallback PDF dinamis untuk data contoh seeder.
+ * proteksi path traversal, kontrol privasi sertifikat belum disetujui,
+ * serta fallback PDF dinamis untuk data contoh seeder.
  */
 class MediaController extends Controller
 {
@@ -25,10 +27,35 @@ class MediaController extends Controller
         if (
             str_contains($cleanPath, '..')
             || str_contains($cleanPath, "\0")
-            || ! preg_match('#^(sertifikat|portofolio|foto-profil)/[A-Za-z0-9._\-]+$#', $cleanPath)
+            || ! preg_match('#^(sertifikat|portofolio|foto-profil|foto-dosen)/[A-Za-z0-9._\-]+$#', $cleanPath)
         ) {
             abort(404);
         }
+
+        // Kontrol privasi sertifikat: dokumen berstatus menunggu/ditolak tidak boleh diakses publik
+        $sertifikat = null;
+        $isPrivateCert = false;
+        if (str_starts_with($cleanPath, 'sertifikat/')) {
+            $sertifikat = Sertifikat::with(['mahasiswa.user'])
+                ->where('file_path', $cleanPath)
+                ->first();
+
+            if ($sertifikat && $sertifikat->status_verifikasi !== Sertifikat::STATUS_DISETUJUI) {
+                $isPrivateCert = true;
+                $user = Auth::user();
+                $bolehLihat = $user !== null && (
+                    $user->hasRole('admin')
+                    || ($user->hasRole('mahasiswa') && $sertifikat->mahasiswa->user_id === $user->id)
+                    || ($user->hasRole('dosen') && ($dosenId = $user->dosen()->value('id')) !== null && $sertifikat->mahasiswa->dosen_id === $dosenId)
+                );
+
+                if (! $bolehLihat) {
+                    abort(403, 'Dokumen sertifikat yang belum disetujui hanya dapat diakses oleh pemilik, dosen pembimbing, atau BAAK.');
+                }
+            }
+        }
+
+        $cacheHeader = $isPrivateCert ? 'private, no-store' : 'public, max-age=86400';
 
         if (Storage::disk('public')->exists($cleanPath)) {
             $mime = Storage::disk('public')->mimeType($cleanPath) ?: 'application/octet-stream';
@@ -36,7 +63,7 @@ class MediaController extends Controller
             return Storage::disk('public')->response($cleanPath, null, [
                 'Content-Type' => $mime,
                 'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'public, max-age=86400',
+                'Cache-Control' => $cacheHeader,
             ]);
         }
 
@@ -47,35 +74,29 @@ class MediaController extends Controller
                 'Content-Type' => $remote['mime'],
                 'Content-Disposition' => 'inline; filename="'.basename($cleanPath).'"',
                 'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'public, max-age=86400',
+                'Cache-Control' => $cacheHeader,
             ]);
         }
 
         // Fallback khusus Vercel: jika file contoh seeder belum ada di /tmp/storage,
         // bangun PDF pratinjau langsung dari metadata database Supabase.
-        if (str_starts_with($cleanPath, 'sertifikat/sample-') && str_ends_with($cleanPath, '.pdf')) {
-            $sertifikat = Sertifikat::with('mahasiswa.user')
-                ->where('file_path', $cleanPath)
-                ->first();
+        if (str_starts_with($cleanPath, 'sertifikat/sample-') && str_ends_with($cleanPath, '.pdf') && $sertifikat) {
+            $pdf = $this->renderFallbackPdf(
+                $sertifikat->judul,
+                $sertifikat->mahasiswa->user->name,
+                $sertifikat->mahasiswa->nim,
+                (int) ($sertifikat->mahasiswa->angkatan ?? 2025),
+                $sertifikat->penyelenggara,
+                $sertifikat->nomor_sertifikat,
+                $sertifikat->tanggal_terbit?->format('Y-m-d') ?? '-'
+            );
 
-            if ($sertifikat) {
-                $pdf = $this->renderFallbackPdf(
-                    $sertifikat->judul,
-                    $sertifikat->mahasiswa->user->name,
-                    $sertifikat->mahasiswa->nim,
-                    (int) ($sertifikat->mahasiswa->angkatan ?? 2025),
-                    $sertifikat->penyelenggara,
-                    $sertifikat->nomor_sertifikat,
-                    $sertifikat->tanggal_terbit?->format('Y-m-d') ?? '-'
-                );
-
-                return response($pdf, 200, [
-                    'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'inline; filename="'.basename($cleanPath).'"',
-                    'X-Content-Type-Options' => 'nosniff',
-                    'Cache-Control' => 'public, max-age=86400',
-                ]);
-            }
+            return response($pdf, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="'.basename($cleanPath).'"',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => $cacheHeader,
+            ]);
         }
 
         abort(404);

@@ -26,7 +26,7 @@
     {{-- Panel Filter & Pencarian Interaktif --}}
     <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
         <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="dirCari" class="form-label small mb-1">Nama / NIM / Headline</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
@@ -45,10 +45,19 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-2">
+                <label for="dirAngkatan" class="form-label small mb-1">Angkatan</label>
+                <select id="dirAngkatan" name="angkatan" class="form-select form-select-sm font-mono-tabular">
+                    <option value="">Semua</option>
+                    @foreach ($daftarAngkatan as $th)
+                        <option value="{{ $th }}" @selected((string) $angkatan === (string) $th)>{{ $th }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
                 <label for="dirKeahlian" class="form-label small mb-1">Keahlian</label>
                 <input id="dirKeahlian" type="text" name="keahlian" value="{{ $keahlian }}"
-                       placeholder="Mis. Laravel, SQL, ESP32" class="form-control form-control-sm">
+                       placeholder="Mis. Laravel, SQL" class="form-control form-control-sm">
             </div>
             <div class="col-md-2">
                 <label for="dirUrut" class="form-label small mb-1">Urutkan</label>
@@ -194,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('dirFilterForm');
     const cariInput = document.getElementById('dirCari');
     const prodiSelect = document.getElementById('dirProdi');
+    const angkatanSelect = document.getElementById('dirAngkatan');
     const keahlianInput = document.getElementById('dirKeahlian');
     const urutSelect = document.getElementById('dirUrut');
     const container = document.getElementById('dirGridContainer');
@@ -210,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const params = new URLSearchParams();
         if (cariInput.value.trim()) params.set('cari', cariInput.value.trim());
         if (prodiSelect.value) params.set('prodi', prodiSelect.value);
+        if (angkatanSelect && angkatanSelect.value) params.set('angkatan', angkatanSelect.value);
         if (keahlianInput.value.trim()) params.set('keahlian', keahlianInput.value.trim());
         if (urutSelect.value) params.set('urut', urutSelect.value);
         if (page > 1) params.set('page', String(page));
@@ -329,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cariInput.addEventListener('input', debouncedFetch);
     keahlianInput.addEventListener('input', debouncedFetch);
     prodiSelect.addEventListener('change', () => fetchDirektori(1));
+    if (angkatanSelect) angkatanSelect.addEventListener('change', () => fetchDirektori(1));
     urutSelect.addEventListener('change', () => fetchDirektori(1));
     retryBtn.addEventListener('click', () => fetchDirektori(1));
 

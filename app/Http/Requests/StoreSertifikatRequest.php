@@ -31,7 +31,7 @@ class StoreSertifikatRequest extends FormRequest
             'judul' => ['required', 'string', 'max:180'],
             'penyelenggara' => ['required', 'string', 'max:150'],
             'nomor_sertifikat' => ['required', 'string', 'max:100', 'unique:sertifikats,nomor_sertifikat'],
-            'tanggal_terbit' => ['required', 'date'],
+            'tanggal_terbit' => ['required', 'date', 'before_or_equal:today'],
             'tanggal_kedaluwarsa' => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
             // [Tambahan di Luar Modul] Validasi ketat MIME & ukuran berkas 4 MB (aman di Vercel 4.5 MB)
             'file_sertifikat' => [$this->expectsJson() ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
@@ -51,6 +51,7 @@ class StoreSertifikatRequest extends FormRequest
             'nomor_sertifikat.required' => 'Nomor sertifikat wajib diisi.',
             'nomor_sertifikat.unique' => 'Nomor sertifikat tersebut sudah pernah didaftarkan.',
             'tanggal_terbit.required' => 'Tanggal terbit wajib diisi.',
+            'tanggal_terbit.before_or_equal' => 'Tanggal terbit tidak boleh melebihi tanggal hari ini.',
             'tanggal_kedaluwarsa.after_or_equal' => 'Tanggal kedaluwarsa tidak boleh sebelum tanggal terbit.',
             'file_sertifikat.required' => 'Berkas sertifikat (PDF/JPG/PNG) wajib diunggah.',
             'file_sertifikat.mimes' => 'Format berkas hanya boleh PDF, JPG, JPEG, atau PNG.',

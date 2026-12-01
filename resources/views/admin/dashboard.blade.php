@@ -171,7 +171,10 @@
     {{-- Log Verifikasi Terakhir --}}
     <div class="col-lg-6">
         <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="160">
-            <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Log Audit Verifikasi Terbaru</h2>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Log Audit Verifikasi Terbaru</h2>
+                <a href="{{ route('admin.verifikasi.riwayat') }}" class="btn btn-outline-slate btn-sm">Semua Log</a>
+            </div>
             @if ($aktivitasVerifikasi->isEmpty())
                 <div class="text-secondary small text-center py-4">Belum ada log aktivitas verifikasi.</div>
             @else

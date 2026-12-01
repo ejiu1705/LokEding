@@ -22,9 +22,11 @@ class MahasiswaResource extends JsonResource
             'headline' => $this->headline,
             'bio' => $this->bio,
             'foto_url' => $this->fotoUrl(),
+            'no_hp' => $this->tampilkan_no_hp ? $this->no_hp : null,
             'tautan_github' => $this->tautan_github,
             'tautan_linkedin' => $this->tautan_linkedin,
             'tautan_website' => $this->tautan_website,
+            'sosial_media' => $this->daftarTautanSosial(),
             'profil_url' => route('profil.publik.nim', $this->nim),
             'program_studi' => new ProgramStudiResource($this->whenLoaded('programStudi')),
             'dosen_pembimbing' => $this->whenLoaded('dosen', fn () => $this->dosen ? [

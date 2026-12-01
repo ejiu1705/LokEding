@@ -58,6 +58,8 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::get('/dashboard', [MahasiswaDashboardController::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+        // Cetak CV / Portofolio PDF khusus pemilik akun yang sedang login (anti-IDOR)
+        Route::get('/profil/cetak', [ProfilController::class, 'cetak'])->name('profil.cetak');
 
         Route::resource('sertifikat', SertifikatController::class);
         Route::resource('portofolio', PortofolioController::class);
@@ -75,9 +77,11 @@ Route::middleware(['auth', 'role:dosen', 'can:lihat-bimbingan'])
         Route::get('/dashboard', [DosenDashboardController::class, 'index'])->name('dashboard');
         Route::get('/bimbingan/{mahasiswa}', [DosenDashboardController::class, 'show'])->name('bimbingan.show');
         Route::post('/bimbingan/{mahasiswa}/catatan', [DosenDashboardController::class, 'storeCatatan'])->name('bimbingan.catatan.store');
+        Route::put('/catatan/{catatan}', [DosenDashboardController::class, 'updateCatatan'])->name('bimbingan.catatan.update');
         Route::delete('/catatan/{catatan}', [DosenDashboardController::class, 'destroyCatatan'])->name('bimbingan.catatan.destroy');
         Route::get('/catatan', [DosenDashboardController::class, 'catatanIndex'])->name('catatan.index');
         Route::get('/laporan', [DosenDashboardController::class, 'laporan'])->name('laporan.index');
+        Route::get('/laporan/ekspor-csv', [DosenDashboardController::class, 'eksporLaporanCsv'])->name('laporan.ekspor');
         Route::get('/profil', [DosenDashboardController::class, 'editProfil'])->name('profil.edit');
         Route::put('/profil', [DosenDashboardController::class, 'updateProfil'])->name('profil.update');
     });
@@ -90,9 +94,12 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [AdminDashboardController::class, 'editProfil'])->name('profil.edit');
+        Route::put('/profil', [AdminDashboardController::class, 'updateProfil'])->name('profil.update');
 
         Route::middleware('can:verifikasi-sertifikat')->group(function (): void {
             Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
+            Route::get('/verifikasi/riwayat', [VerifikasiController::class, 'riwayat'])->name('verifikasi.riwayat');
             Route::get('/verifikasi/ekspor-csv', [VerifikasiController::class, 'eksporCsv'])->name('verifikasi.ekspor');
             Route::get('/verifikasi/{sertifikat}', [VerifikasiController::class, 'show'])->name('verifikasi.show');
             Route::post('/verifikasi/{sertifikat}', [VerifikasiController::class, 'proses'])->name('verifikasi.proses');

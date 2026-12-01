@@ -11,6 +11,14 @@ class StoreCatatanPembimbingRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        /** @var CatatanPembimbing|null $catatan */
+        $catatan = $this->route('catatan');
+        if ($catatan !== null) {
+            $dosenId = $this->user()?->dosen()->value('id');
+
+            return $dosenId !== null && $catatan->dosen_id === $dosenId;
+        }
+
         /** @var Mahasiswa|null $mahasiswa */
         $mahasiswa = $this->route('mahasiswa');
 

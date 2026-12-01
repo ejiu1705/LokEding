@@ -7,11 +7,11 @@
     <div class="mb-4">
         <span class="lok-reg-tag-light mb-2">
             <i class="bi bi-lock-fill"></i>
-            <span>PORTAL CIVITAS ITB</span>
+            <span>PORTAL CIVITAS INSTITUT TEKNOLOGI BANGKALAN</span>
         </span>
         <h1 class="h4 fw-bold mb-1" style="color: var(--itb-midnight);">Masuk ke LokEding</h1>
         <p class="small text-secondary mb-0">
-            Gunakan email resmi Institut Teknologi Bangkalan untuk mengakses dashboard sesuai peran Anda.
+            Gunakan email kampus (<code>NIM@campus.itb.ac.id</code>), NIM mahasiswa, atau NIDN dosen untuk mengakses dashboard Anda.
         </p>
     </div>
 
@@ -19,13 +19,13 @@
         @csrf
 
         <div class="mb-3">
-            <label for="email" class="form-label">Email Kampus</label>
+            <label for="email" class="form-label">Email Kampus / NIM / NIDN</label>
             <div class="input-group">
                 <span class="input-group-text bg-white border-end-0 text-secondary">
-                    <i class="bi bi-envelope"></i>
+                    <i class="bi bi-person-badge"></i>
                 </span>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                       placeholder="nama@student.itb-bangkalan.ac.id"
+                <input id="email" type="text" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                       placeholder="250411100101@campus.itb.ac.id atau 250411100101"
                        class="form-control border-start-0 @error('email') is-invalid @enderror">
                 @error('email')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -41,7 +41,10 @@
                 </span>
                 <input id="password" type="password" name="password" required autocomplete="current-password"
                        placeholder="Masukkan kata sandi"
-                       class="form-control border-start-0 @error('password') is-invalid @enderror">
+                       class="form-control border-start-0 border-end-0 @error('password') is-invalid @enderror">
+                <button type="button" class="input-group-text bg-white text-secondary" data-toggle-password="password" aria-label="Tampilkan atau sembunyikan kata sandi">
+                    <i class="bi bi-eye"></i>
+                </button>
                 @error('password')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -64,7 +67,7 @@
     <div class="mt-4 pt-3 border-top small text-secondary d-flex align-items-start gap-2">
         <i class="bi bi-building-lock flex-shrink-0 mt-1" style="color: var(--itb-cerulean);"></i>
         <div>
-            Akun <strong>LokEding</strong> diterbitkan resmi oleh <strong>BAAK Institut Teknologi Bangkalan</strong> untuk civitas akademika aktif. Jika belum memiliki akun atau lupa kata sandi, hubungi <span class="font-mono-tabular">baak@itb-bangkalan.ac.id</span>.
+            Akun <strong>LokEding</strong> diterbitkan resmi oleh <strong>BAAK Institut Teknologi Bangkalan</strong> untuk civitas akademika aktif. Jika belum memiliki akun atau lupa kata sandi, hubungi <span class="font-mono-tabular">baak@campus.itb.ac.id</span>.
         </div>
     </div>
 </div>

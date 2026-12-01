@@ -8,6 +8,9 @@
     <a href="{{ route('mahasiswa.sertifikat.create') }}" class="btn btn-primary btn-sm">
         <i class="bi bi-cloud-arrow-up me-1"></i>Unggah Sertifikat
     </a>
+    <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-printer me-1"></i>Cetak CV / PDF
+    </a>
     <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
         <i class="bi bi-box-arrow-up-right me-1"></i>Profil Publik
     </a>

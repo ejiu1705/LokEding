@@ -11,18 +11,37 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap gap-2 mb-4" data-reveal>
-    <a href="{{ route('dosen.catatan.index') }}" class="lok-filter-pill {{ $kategori === '' && $statusBaca === '' ? 'active' : '' }}">Semua</a>
+<div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
+    <a href="{{ route('dosen.catatan.index') }}" class="lok-filter-pill {{ $kategori === '' && $statusBaca === '' && $cari === '' ? 'active' : '' }}">Semua</a>
     @foreach (\App\Models\CatatanPembimbing::KATEGORI_LIST as $kat)
-        <a href="{{ route('dosen.catatan.index', ['kategori' => $kat]) }}"
+        <a href="{{ route('dosen.catatan.index', ['kategori' => $kat, 'cari' => $cari]) }}"
            class="lok-filter-pill {{ $kategori === $kat ? 'active' : '' }}">{{ $kat }}</a>
     @endforeach
-    <a href="{{ route('dosen.catatan.index', ['baca' => 'belum']) }}" class="lok-filter-pill {{ $statusBaca === 'belum' ? 'active' : '' }}">
+    <a href="{{ route('dosen.catatan.index', ['baca' => 'belum', 'cari' => $cari]) }}" class="lok-filter-pill {{ $statusBaca === 'belum' ? 'active' : '' }}">
         <i class="bi bi-clock"></i>Belum Dibaca
     </a>
-    <a href="{{ route('dosen.catatan.index', ['baca' => 'sudah']) }}" class="lok-filter-pill {{ $statusBaca === 'sudah' ? 'active' : '' }}">
+    <a href="{{ route('dosen.catatan.index', ['baca' => 'sudah', 'cari' => $cari]) }}" class="lok-filter-pill {{ $statusBaca === 'sudah' ? 'active' : '' }}">
         <i class="bi bi-check2-all"></i>Sudah Dibaca
     </a>
+</div>
+
+<div class="lok-card p-3 mb-4" data-reveal>
+    <form method="GET" action="{{ route('dosen.catatan.index') }}" class="row g-2 align-items-center">
+        @if ($kategori !== '')<input type="hidden" name="kategori" value="{{ $kategori }}">@endif
+        @if ($statusBaca !== '')<input type="hidden" name="baca" value="{{ $statusBaca }}">@endif
+        <div class="col-md-9">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
+                <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama mahasiswa, NIM, atau isi catatan..." class="form-control border-start-0">
+            </div>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Cari Catatan</button>
+            @if ($cari !== '' || $kategori !== '' || $statusBaca !== '')
+                <a href="{{ route('dosen.catatan.index') }}" class="btn btn-outline-slate btn-sm" title="Reset"><i class="bi bi-x-lg"></i></a>
+            @endif
+        </div>
+    </form>
 </div>
 
 @if ($catatans->isEmpty())

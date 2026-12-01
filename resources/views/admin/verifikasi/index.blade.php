@@ -5,7 +5,10 @@
 @section('page_subtitle', 'Periksa keabsahan nomor sertifikat dan berkas unggahan sebelum tampil di profil publik mahasiswa.')
 
 @section('page_actions')
-    <a href="{{ route('admin.verifikasi.ekspor', $status ? ['status' => $status] : []) }}" class="btn btn-outline-slate btn-sm">
+    <a href="{{ route('admin.verifikasi.riwayat') }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-clock-history me-1"></i>Riwayat Log
+    </a>
+    <a href="{{ route('admin.verifikasi.ekspor', array_filter(['status' => $status, 'kategori' => $kategoriId, 'prodi' => $prodiId, 'cari' => $cari])) }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
     </a>
 @endsection

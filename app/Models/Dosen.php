@@ -21,6 +21,7 @@ class Dosen extends Model
         'program_studi_id',
         'jabatan',
         'no_hp',
+        'foto_profil',
     ];
 
     public function user(): BelongsTo
@@ -41,5 +42,27 @@ class Dosen extends Model
     public function catatanPembimbings(): HasMany
     {
         return $this->hasMany(CatatanPembimbing::class, 'dosen_id');
+    }
+
+    public function inisial(): string
+    {
+        $nama = $this->relationLoaded('user') && $this->user ? $this->user->name : 'DS';
+        $bersih = preg_replace('/^(Dr\.|Prof\.|Ir\.|Drs\.|H\.|Hj\.)\s+/i', '', trim($nama)) ?? $nama;
+        $bagian = preg_split('/\s+/', trim($bersih)) ?: [];
+        $inisial = '';
+        foreach (array_slice($bagian, 0, 2) as $kata) {
+            $inisial .= mb_strtoupper(mb_substr($kata, 0, 1));
+        }
+
+        return $inisial !== '' ? $inisial : 'DS';
+    }
+
+    public function fotoUrl(): ?string
+    {
+        if (! $this->foto_profil) {
+            return null;
+        }
+
+        return url('/media/'.ltrim($this->foto_profil, '/'));
     }
 }

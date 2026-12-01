@@ -7,16 +7,19 @@ use App\Models\Mahasiswa;
 use App\Models\Portofolio;
 use App\Models\ProgramStudi;
 use App\Models\Sertifikat;
+use App\Services\QrCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PublicController extends Controller
 {
+    public function __construct(private readonly QrCodeService $qrCode) {}
+
     public function home(): View
     {
         $statistik = [
-            'mahasiswa' => Mahasiswa::count(),
+            'mahasiswa' => Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))->count(),
             'sertifikat_disetujui' => Sertifikat::disetujui()->count(),
             'portofolio' => Portofolio::count(),
             'prodi' => ProgramStudi::count(),
@@ -32,7 +35,8 @@ class PublicController extends Controller
             ->limit(8)
             ->get();
 
-        $mahasiswaUnggulan = Mahasiswa::with(['user', 'programStudi', 'keahlians'])
+        $mahasiswaUnggulan = Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+            ->with(['user', 'programStudi', 'keahlians'])
             ->withCount(['sertifikatDisetujui', 'portofolios', 'keahlians'])
             ->orderByDesc('sertifikat_disetujui_count')
             ->orderByDesc('portofolios_count')
@@ -58,6 +62,7 @@ class PublicController extends Controller
     {
         $cari = trim((string) $request->query('cari', ''));
         $prodi = $request->query('prodi');
+        $angkatan = $request->query('angkatan');
         $keahlian = trim((string) $request->query('keahlian', ''));
         $urut = (string) $request->query('urut', 'sertifikat');
 
@@ -67,10 +72,12 @@ class PublicController extends Controller
             $urut = 'sertifikat';
         }
 
-        $query = Mahasiswa::with(['user', 'programStudi', 'keahlians'])
+        $query = Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+            ->with(['user', 'programStudi', 'keahlians'])
             ->withCount(['sertifikatDisetujui', 'portofolios', 'keahlians'])
             ->cari($cari)
             ->prodi($prodi)
+            ->angkatan($angkatan)
             ->keahlian($keahlian);
 
         match ($urut) {
@@ -81,6 +88,11 @@ class PublicController extends Controller
 
         $mahasiswas = $query->paginate(9)->withQueryString();
         $programStudis = ProgramStudi::withCount('mahasiswas')->orderBy('nama')->get();
+        $daftarAngkatan = Mahasiswa::query()
+            ->select('angkatan')
+            ->distinct()
+            ->orderByDesc('angkatan')
+            ->pluck('angkatan');
         $keahlianPopuler = Keahlian::select('nama_keahlian', DB::raw('COUNT(*) as total'))
             ->groupBy('nama_keahlian')
             ->orderByDesc('total')
@@ -90,9 +102,11 @@ class PublicController extends Controller
         return view('public.direktori', compact(
             'mahasiswas',
             'programStudis',
+            'daftarAngkatan',
             'keahlianPopuler',
             'cari',
             'prodi',
+            'angkatan',
             'keahlian',
             'urut'
         ));
@@ -101,7 +115,9 @@ class PublicController extends Controller
     public function profilByNim(string $nim): View
     {
         $mahasiswa = $this->loadProfilPublik(
-            Mahasiswa::where('nim', $nim)->firstOrFail()
+            Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+                ->where('nim', $nim)
+                ->firstOrFail()
         );
 
         return view('public.profil', compact('mahasiswa'));
@@ -110,17 +126,12 @@ class PublicController extends Controller
     public function profilBySlug(string $slug): View
     {
         $mahasiswa = $this->loadProfilPublik(
-            Mahasiswa::where('slug', $slug)->firstOrFail()
+            Mahasiswa::whereHas('user', fn ($u) => $u->role('mahasiswa'))
+                ->where('slug', $slug)
+                ->firstOrFail()
         );
 
         return view('public.profil', compact('mahasiswa'));
-    }
-
-    public function apiExplorer(): View
-    {
-        $programStudis = ProgramStudi::orderBy('nama')->get();
-
-        return view('public.api-explorer', compact('programStudis'));
     }
 
     /**
@@ -131,12 +142,20 @@ class PublicController extends Controller
     {
         $nomor = strtoupper(trim((string) $request->query('nomor', '')));
         $hasil = null;
+        $qrCodeSvg = null;
 
         if ($nomor !== '') {
             $hasil = Sertifikat::disetujui()
                 ->with(['mahasiswa.user', 'mahasiswa.programStudi', 'kategori', 'verifikasiTerakhir.admin'])
                 ->whereRaw('UPPER(nomor_sertifikat) = ?', [$nomor])
                 ->first();
+
+            if ($hasil) {
+                $qrCodeSvg = $this->qrCode->svgDataUri(
+                    route('cek.sertifikat', ['nomor' => $hasil->nomor_sertifikat]),
+                    4
+                );
+            }
         }
 
         $contohNomor = Sertifikat::disetujui()
@@ -144,7 +163,7 @@ class PublicController extends Controller
             ->limit(3)
             ->pluck('nomor_sertifikat');
 
-        return view('public.cek-sertifikat', compact('nomor', 'hasil', 'contohNomor'));
+        return view('public.cek-sertifikat', compact('nomor', 'hasil', 'qrCodeSvg', 'contohNomor'));
     }
 
     private function loadProfilPublik(Mahasiswa $mahasiswa): Mahasiswa

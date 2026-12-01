@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'LokEding — Institut Teknologi Bangkalan')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @stack('meta')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -75,7 +77,7 @@
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     <span class="lok-reg-tag-light d-none d-xl-inline-flex">
                         <span class="lok-live-dot"></span>
-                        <span>ITB BANGKALAN · LIVE</span>
+                        <span>Institut Teknologi Bangkalan · LIVE</span>
                     </span>
                     @include('partials.topbar-notif')
                     @auth
@@ -125,7 +127,7 @@
                                 Seluruh sertifikat pada profil publik telah melalui pemeriksaan nomor dokumen dan berkas resmi oleh staf verifikator BAAK ITB.
                             </div>
                             <div class="mt-2 font-mono-tabular" style="font-size: 0.74rem; color: var(--itb-mint);">
-                                baak@itb-bangkalan.ac.id
+                                baak@campus.itb.ac.id
                             </div>
                         </div>
                     </div>

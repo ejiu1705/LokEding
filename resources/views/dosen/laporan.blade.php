@@ -5,12 +5,25 @@
 @section('page_subtitle', 'Ringkasan terstruktur capaian sertifikat, portofolio, dan keahlian seluruh mahasiswa perwalian Anda.')
 
 @section('page_actions')
+    <a href="{{ route('dosen.laporan.ekspor', $angkatan ? ['angkatan' => $angkatan] : []) }}" class="btn btn-outline-slate btn-sm lok-no-print">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
+    </a>
     <button type="button" onclick="window.print()" class="btn btn-primary btn-sm lok-no-print">
         <i class="bi bi-printer me-1"></i>Cetak / Simpan PDF
     </button>
 @endsection
 
 @section('content')
+@if ($daftarAngkatan->count() > 1)
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 lok-no-print" data-reveal>
+        <span class="small text-secondary fw-semibold">Filter Angkatan:</span>
+        <a href="{{ route('dosen.laporan.index') }}" class="lok-filter-pill {{ ! $angkatan ? 'active' : '' }}">Semua</a>
+        @foreach ($daftarAngkatan as $th)
+            <a href="{{ route('dosen.laporan.index', ['angkatan' => $th]) }}" class="lok-filter-pill font-mono-tabular {{ (string) $angkatan === (string) $th ? 'active' : '' }}">{{ $th }}</a>
+        @endforeach
+    </div>
+@endif
+
 <div class="lok-card p-4" data-reveal>
     {{-- Kop Resmi untuk Layar & Cetak PDF --}}
     <div class="border-bottom pb-3 mb-4 d-flex flex-wrap justify-content-between align-items-start gap-3">

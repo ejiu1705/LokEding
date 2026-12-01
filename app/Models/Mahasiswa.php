@@ -7,13 +7,31 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 class Mahasiswa extends Model
 {
     use HasFactory;
 
     protected $table = 'mahasiswas';
+
+    /**
+     * Daftar platform media sosial resmi yang didukung selain GitHub, LinkedIn, dan Website.
+     *
+     * @var array<string, array{label: string, icon: string, placeholder: string}>
+     */
+    public const SOSMED_PLATFORMS = [
+        'instagram' => ['label' => 'Instagram', 'icon' => 'bi-instagram', 'placeholder' => 'https://instagram.com/username'],
+        'x' => ['label' => 'X (Twitter)', 'icon' => 'bi-twitter-x', 'placeholder' => 'https://x.com/username'],
+        'tiktok' => ['label' => 'TikTok', 'icon' => 'bi-tiktok', 'placeholder' => 'https://tiktok.com/@username'],
+        'youtube' => ['label' => 'YouTube', 'icon' => 'bi-youtube', 'placeholder' => 'https://youtube.com/@channel'],
+        'dribbble' => ['label' => 'Dribbble', 'icon' => 'bi-dribbble', 'placeholder' => 'https://dribbble.com/username'],
+        'behance' => ['label' => 'Behance', 'icon' => 'bi-behance', 'placeholder' => 'https://behance.net/username'],
+        'medium' => ['label' => 'Medium / Blog', 'icon' => 'bi-medium', 'placeholder' => 'https://medium.com/@username'],
+        'facebook' => ['label' => 'Facebook', 'icon' => 'bi-facebook', 'placeholder' => 'https://facebook.com/username'],
+        'telegram' => ['label' => 'Telegram', 'icon' => 'bi-telegram', 'placeholder' => 'https://t.me/username'],
+        'kaggle' => ['label' => 'Kaggle / Riset', 'icon' => 'bi-bar-chart-line', 'placeholder' => 'https://kaggle.com/username'],
+        'lainnya' => ['label' => 'Tautan Lainnya', 'icon' => 'bi-link-45deg', 'placeholder' => 'https://tautan-anda.id'],
+    ];
 
     /**
      * Kolom user_id dan dosen_id tidak dimasukkan ke $fillable bebas mahasiswa
@@ -28,9 +46,12 @@ class Mahasiswa extends Model
         'headline',
         'bio',
         'foto_profil',
+        'no_hp',
+        'tampilkan_no_hp',
         'tautan_github',
         'tautan_linkedin',
         'tautan_website',
+        'sosial_media',
         'slug',
     ];
 
@@ -41,6 +62,8 @@ class Mahasiswa extends Model
     {
         return [
             'angkatan' => 'integer',
+            'tampilkan_no_hp' => 'boolean',
+            'sosial_media' => 'array',
         ];
     }
 
@@ -118,6 +141,15 @@ class Mahasiswa extends Model
         return $query->where('program_studi_id', (int) $prodiId);
     }
 
+    public function scopeAngkatan(Builder $query, $angkatan): Builder
+    {
+        if (empty($angkatan)) {
+            return $query;
+        }
+
+        return $query->where('angkatan', (int) $angkatan);
+    }
+
     public function scopeKeahlian(Builder $query, ?string $keahlian): Builder
     {
         $keahlian = trim((string) $keahlian);
@@ -152,15 +184,97 @@ class Mahasiswa extends Model
     }
 
     /**
+     * Menghasilkan tautan WhatsApp yang aman jika nomor telepon valid.
+     */
+    public function whatsappUrl(): ?string
+    {
+        if (! $this->no_hp) {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $this->no_hp) ?? '';
+        if ($digits === '') {
+            return null;
+        }
+
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        }
+
+        return 'https://wa.me/'.$digits;
+    }
+
+    /**
+     * Gabungan terstruktur seluruh tautan eksternal (GitHub, LinkedIn, Website + Media Sosial Dinamis).
+     *
+     * @return list<array{platform: string, label: string, icon: string, url: string}>
+     */
+    public function daftarTautanSosial(): array
+    {
+        $links = [];
+
+        if ($this->tautan_github) {
+            $links[] = [
+                'platform' => 'github',
+                'label' => 'GitHub',
+                'icon' => 'bi-github',
+                'url' => $this->tautan_github,
+            ];
+        }
+
+        if ($this->tautan_linkedin) {
+            $links[] = [
+                'platform' => 'linkedin',
+                'label' => 'LinkedIn',
+                'icon' => 'bi-linkedin',
+                'url' => $this->tautan_linkedin,
+            ];
+        }
+
+        if ($this->tautan_website) {
+            $links[] = [
+                'platform' => 'website',
+                'label' => 'Website Pribadi',
+                'icon' => 'bi-globe',
+                'url' => $this->tautan_website,
+            ];
+        }
+
+        foreach (($this->sosial_media ?? []) as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $platform = (string) ($item['platform'] ?? 'lainnya');
+            $url = trim((string) ($item['url'] ?? ''));
+            if ($url === '' || ! preg_match('#^https?://#i', $url)) {
+                continue;
+            }
+            $meta = self::SOSMED_PLATFORMS[$platform] ?? self::SOSMED_PLATFORMS['lainnya'];
+            $customLabel = trim((string) ($item['label'] ?? ''));
+            $links[] = [
+                'platform' => $platform,
+                'label' => $customLabel !== '' ? $customLabel : $meta['label'],
+                'icon' => $meta['icon'],
+                'url' => $url,
+            ];
+        }
+
+        return $links;
+    }
+
+    /**
      * Menghitung persentase kelengkapan profil untuk indikator progres Dashboard Mahasiswa.
      *
      * @return array{persen: int, item: list<array{label: string, selesai: bool}>}
      */
     public function ringkasanKelengkapan(int $jumlahSertifikat, int $jumlahPortofolio, int $jumlahKeahlian, int $jumlahPengalaman): array
     {
+        $punyaSosmed = count($this->daftarTautanSosial()) > 0;
+
         $item = [
             ['label' => 'Headline profesional & bio singkat', 'selesai' => filled($this->headline) && filled($this->bio)],
-            ['label' => 'Tautan GitHub atau LinkedIn aktif', 'selesai' => filled($this->tautan_github) || filled($this->tautan_linkedin)],
+            ['label' => 'Nomor telepon / WhatsApp akademik terisi', 'selesai' => filled($this->no_hp)],
+            ['label' => 'Tautan GitHub, LinkedIn, atau media sosial aktif', 'selesai' => $punyaSosmed],
             ['label' => 'Minimal 1 sertifikat diunggah', 'selesai' => $jumlahSertifikat > 0],
             ['label' => 'Minimal 1 karya portofolio', 'selesai' => $jumlahPortofolio > 0],
             ['label' => 'Minimal 2 keahlian tercatat', 'selesai' => $jumlahKeahlian >= 2],

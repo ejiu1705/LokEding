@@ -5,6 +5,11 @@
 @section('page_subtitle', $sertifikat->mahasiswa->user->name . ' (' . $sertifikat->mahasiswa->nim . ') · ' . $sertifikat->nomor_sertifikat)
 
 @section('page_actions')
+    @if ($antreanBerikutnya)
+        <a href="{{ route('admin.verifikasi.show', $antreanBerikutnya) }}" class="btn btn-mint btn-sm">
+            Antrean Berikutnya <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    @endif
     <a href="{{ route('admin.verifikasi.index') }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Kembali ke Antrean
     </a>
@@ -185,6 +190,15 @@
                         + Metadata Tidak Cocok
                     </button>
                 </div>
+
+                @if ($antreanBerikutnya)
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="lanjut_berikutnya" id="lanjut_berikutnya" value="1" checked>
+                        <label class="form-check-label small text-secondary" for="lanjut_berikutnya">
+                            Otomatis lanjut ke antrean berikutnya (<span class="font-mono-tabular">{{ $antreanBerikutnya->nomor_sertifikat }}</span>)
+                        </label>
+                    </div>
+                @endif
 
                 <button type="submit" class="btn btn-primary w-100 py-2" data-loading-text="Menyimpan keputusan...">
                     <i class="bi bi-shield-check me-1"></i>Simpan Keputusan Verifikasi

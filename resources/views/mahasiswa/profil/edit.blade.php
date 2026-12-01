@@ -1,16 +1,27 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Profil Akademik — LokEding ITB')
+@section('title', 'Profil Akademik — LokEding Institut Teknologi Bangkalan')
 @section('page_title', 'Profil Akademik Mahasiswa')
-@section('page_subtitle', 'Biodata resmi ITB, ringkasan profesional, foto profil, dan tautan publik.')
+@section('page_subtitle', 'Biodata resmi, kontak, foto profil, dan tautan media sosial publik Anda.')
 
 @section('page_actions')
+    <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-printer me-1"></i>Cetak CV / PDF
+    </a>
     <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
         <i class="bi bi-box-arrow-up-right me-1"></i>Pratinjau Profil Publik
     </a>
 @endsection
 
 @section('content')
+@php
+    $sosmedList = old('sosial_media', $mahasiswa->sosial_media ?? []);
+    if (! is_array($sosmedList)) {
+        $sosmedList = [];
+    }
+    $platforms = \App\Models\Mahasiswa::SOSMED_PLATFORMS;
+@endphp
+
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="lok-card p-4" data-reveal>
@@ -26,40 +37,46 @@
                         @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label">NIM (Terkunci BAAK)</label>
+                        <label class="form-label">NIM <span class="text-secondary fw-normal">(Terkunci BAAK)</span></label>
                         <input type="text" value="{{ $mahasiswa->nim }}" class="form-control font-mono-tabular bg-light" disabled>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-7">
-                        <label for="program_studi_id" class="form-label">Program Studi</label>
-                        <select id="program_studi_id" name="program_studi_id" required
-                                class="form-select @error('program_studi_id') is-invalid @enderror">
-                            @foreach ($programStudis as $prodi)
-                                <option value="{{ $prodi->id }}" @selected(old('program_studi_id', $mahasiswa->program_studi_id) == $prodi->id)>
-                                    [{{ $prodi->kode_prodi }}] {{ $prodi->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('program_studi_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <label class="form-label">Program Studi <span class="text-secondary fw-normal">(Terkunci BAAK)</span></label>
+                        <input type="text" value="[{{ $mahasiswa->programStudi->kode_prodi }}] {{ $mahasiswa->programStudi->jenjang }} {{ $mahasiswa->programStudi->nama }}"
+                               class="form-control bg-light" disabled>
                     </div>
                     <div class="col-md-5">
-                        <label for="angkatan" class="form-label">Tahun Angkatan</label>
-                        <input id="angkatan" type="number" name="angkatan" value="{{ old('angkatan', $mahasiswa->angkatan) }}"
-                               min="2018" max="{{ date('Y') + 1 }}" required
-                               class="form-control font-mono-tabular @error('angkatan') is-invalid @enderror">
-                        @error('angkatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <label class="form-label">Tahun Angkatan <span class="text-secondary fw-normal">(Terkunci BAAK)</span></label>
+                        <input type="text" value="{{ $mahasiswa->angkatan }}" class="form-control font-mono-tabular bg-light" disabled>
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <label for="slug" class="form-label">Slug URL Profil Publik</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light font-mono-tabular small text-secondary">/profil/</span>
-                        <input id="slug" type="text" name="slug" value="{{ old('slug', $mahasiswa->slug) }}" required
-                               class="form-control font-mono-tabular @error('slug') is-invalid @enderror">
-                        @error('slug')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="no_hp" class="form-label"><i class="bi bi-telephone me-1"></i>Nomor Telepon / WhatsApp</label>
+                        <input id="no_hp" type="text" name="no_hp" value="{{ old('no_hp', $mahasiswa->no_hp) }}"
+                               placeholder="Contoh: 081234567890"
+                               class="form-control font-mono-tabular @error('no_hp') is-invalid @enderror">
+                        @error('no_hp')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="tampilkan_no_hp" name="tampilkan_no_hp" value="1"
+                                   @checked(old('tampilkan_no_hp', $mahasiswa->tampilkan_no_hp))>
+                            <label class="form-check-label small text-secondary" for="tampilkan_no_hp">
+                                Tampilkan nomor telepon / WhatsApp di profil publik <span class="text-muted">(Dosen Wali &amp; BAAK selalu dapat melihatnya)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="slug" class="form-label">Slug URL Profil Publik</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light font-mono-tabular small text-secondary">/profil/</span>
+                            <input id="slug" type="text" name="slug" value="{{ old('slug', $mahasiswa->slug) }}" required
+                                   class="form-control font-mono-tabular @error('slug') is-invalid @enderror">
+                            @error('slug')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                     </div>
                 </div>
 
@@ -74,24 +91,45 @@
                 <div class="mb-3">
                     <label for="bio" class="form-label">Tentang Saya (Ringkasan Akademik &amp; Minat)</label>
                     <textarea id="bio" name="bio" rows="4"
-                              placeholder="Tuliskan fokus riset, bidang peminatan teknik, dan pencapaian utama selama berkuliah di ITB."
+                              placeholder="Tuliskan fokus riset, bidang peminatan teknik, dan pencapaian utama selama berkuliah di Institut Teknologi Bangkalan."
                               class="form-control @error('bio') is-invalid @enderror">{{ old('bio', $mahasiswa->bio) }}</textarea>
                     @error('bio')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
+                {{-- Foto Profil + Pratinjau & Hapus Foto --}}
                 <div class="mb-4">
                     <label class="form-label">Foto Profil <span class="text-secondary fw-normal">(JPG/PNG/WEBP, maks 4 MB)</span></label>
+                    @if ($mahasiswa->fotoUrl())
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-3 border mb-2" style="background: var(--bg-canvas);">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="lok-avatar" style="width: 52px; height: 52px;">
+                                    <img src="{{ $mahasiswa->fotoUrl() }}" alt="{{ $mahasiswa->user->name }}">
+                                </div>
+                                <div>
+                                    <div class="small fw-semibold" style="color: var(--itb-midnight);">Foto profil aktif terpasang</div>
+                                    <div class="small text-secondary">Unggah gambar baru di bawah untuk mengganti, atau centang hapus.</div>
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="hapus_foto" id="hapus_foto" value="1">
+                                <label class="form-check-label small text-danger fw-semibold" for="hapus_foto">
+                                    Hapus foto saat ini
+                                </label>
+                            </div>
+                        </div>
+                    @endif
                     <div class="lok-dropzone" data-dropzone>
                         <input type="file" name="foto_profil" accept=".jpg,.jpeg,.png,.webp" class="d-none">
                         <i class="bi bi-person-bounding-box fs-3 d-block mb-1" style="color: var(--itb-cerulean);"></i>
                         <div class="small fw-semibold" style="color: var(--itb-midnight);">Klik atau seret foto profil ke area ini</div>
-                        <div class="small text-secondary">Disarankan rasio 1:1 agar tampil rapi pada kartu profil publik</div>
+                        <div class="small text-secondary">Disarankan rasio 1:1 agar tampil rapi pada kartu profil publik &amp; sidebar</div>
                         <div data-dropzone-preview></div>
                     </div>
                     @error('foto_profil')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
-                <h3 class="h6 fw-bold mb-3 pt-3 border-top" style="color: var(--itb-midnight);">Tautan Eksternal Tervalidasi (http/https)</h3>
+                {{-- Tautan Utama (GitHub, LinkedIn, Website) --}}
+                <h3 class="h6 fw-bold mb-3 pt-3 border-top" style="color: var(--itb-midnight);">Tautan Utama &amp; Media Sosial (http/https)</h3>
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
                         <label for="tautan_github" class="form-label"><i class="bi bi-github me-1"></i>GitHub</label>
@@ -116,6 +154,52 @@
                     </div>
                 </div>
 
+                {{-- Repeater Dinamis Media Sosial Lainnya --}}
+                <div class="p-3 rounded-3 border mb-4" style="background: var(--bg-canvas);">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div>
+                            <div class="small fw-bold" style="color: var(--itb-midnight);">Media Sosial Tambahan</div>
+                            <div class="small text-secondary">Tambahkan Instagram, X/Twitter, TikTok, YouTube, Dribbble, Behance, Medium, dll. (maks. 8 tautan).</div>
+                        </div>
+                        <button type="button" id="addSosmedBtn" class="btn btn-mint btn-sm">
+                            <i class="bi bi-plus-circle me-1"></i>Tambah Sosmed
+                        </button>
+                    </div>
+
+                    <div id="sosmedContainer" class="d-flex flex-column gap-2">
+                        @foreach ($sosmedList as $idx => $sm)
+                            <div class="row g-2 align-items-start sosmed-row bg-white p-2 rounded border mx-0">
+                                <div class="col-md-3">
+                                    <select name="sosial_media[{{ $idx }}][platform]" class="form-select form-select-sm">
+                                        @foreach ($platforms as $key => $meta)
+                                            <option value="{{ $key }}" @selected(($sm['platform'] ?? 'instagram') === $key)>{{ $meta['label'] }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="sosial_media[{{ $idx }}][label]" value="{{ $sm['label'] ?? '' }}"
+                                           placeholder="Label (opsional)" class="form-control form-control-sm">
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="url" name="sosial_media[{{ $idx }}][url]" value="{{ $sm['url'] ?? '' }}"
+                                           placeholder="https://instagram.com/username"
+                                           class="form-control form-control-sm @error("sosial_media.{$idx}.url") is-invalid @enderror">
+                                    @error("sosial_media.{$idx}.url")<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-1 d-grid">
+                                    <button type="button" class="btn btn-outline-danger btn-sm remove-sosmed-btn" title="Hapus baris">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <div id="sosmedEmptyHint" class="small text-secondary text-center py-2 {{ count($sosmedList) > 0 ? 'd-none' : '' }}">
+                        Belum ada media sosial tambahan. Klik <strong>+ Tambah Sosmed</strong> untuk menambahkan Instagram, YouTube, Dribbble, atau lainnya.
+                    </div>
+                    @error('sosial_media')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                </div>
+
                 <div class="d-flex justify-content-end gap-2">
                     <a href="{{ route('mahasiswa.dashboard') }}" class="btn btn-outline-slate">Batal</a>
                     <button type="submit" class="btn btn-primary px-4" data-loading-text="Menyimpan profil...">
@@ -138,6 +222,7 @@
                 </div>
                 <div class="fw-bold text-white">{{ $mahasiswa->user->name }}</div>
                 <div class="font-mono-tabular small" style="color: var(--itb-mint);">{{ $mahasiswa->nim }}</div>
+                <div class="small mt-1" style="color: rgba(208, 235, 226, 0.78); font-size: 0.74rem;">{{ $mahasiswa->user->email }}</div>
             </div>
             <div class="p-4 small">
                 <div class="mb-3">
@@ -156,14 +241,75 @@
                     <div class="p-2 rounded bg-light font-mono-tabular text-break mb-2" style="font-size: 0.74rem;">
                         {{ route('profil.publik.nim', $mahasiswa->nim) }}
                     </div>
-                    <button type="button" class="btn btn-mint btn-sm w-100"
+                    <button type="button" class="btn btn-mint btn-sm w-100 mb-2"
                             data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
                             data-copy-label="URL profil publik disalin.">
                         <i class="bi bi-clipboard me-1"></i>Salin Tautan Profil
                     </button>
+                    <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-outline-slate btn-sm w-100">
+                        <i class="bi bi-printer me-1"></i>Cetak CV / Portofolio PDF
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('sosmedContainer');
+    const addBtn = document.getElementById('addSosmedBtn');
+    const emptyHint = document.getElementById('sosmedEmptyHint');
+    if (!container || !addBtn) return;
+
+    const platforms = @json($platforms);
+    let nextIndex = container.querySelectorAll('.sosmed-row').length;
+
+    const syncHint = () => {
+        if (emptyHint) {
+            emptyHint.classList.toggle('d-none', container.querySelectorAll('.sosmed-row').length > 0);
+        }
+    };
+
+    const buildOptions = () => Object.entries(platforms)
+        .map(([k, v]) => `<option value="${k}">${window.LokEding.esc(v.label)}</option>`)
+        .join('');
+
+    addBtn.addEventListener('click', () => {
+        if (container.querySelectorAll('.sosmed-row').length >= 8) {
+            window.LokEding.showToast('Maksimal 8 media sosial tambahan.', 'error');
+            return;
+        }
+        const i = nextIndex++;
+        const row = document.createElement('div');
+        row.className = 'row g-2 align-items-start sosmed-row bg-white p-2 rounded border mx-0';
+        row.innerHTML = `
+            <div class="col-md-3">
+                <select name="sosial_media[${i}][platform]" class="form-select form-select-sm">${buildOptions()}</select>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="sosial_media[${i}][label]" placeholder="Label (opsional)" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-5">
+                <input type="url" name="sosial_media[${i}][url]" placeholder="https://instagram.com/username" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-1 d-grid">
+                <button type="button" class="btn btn-outline-danger btn-sm remove-sosmed-btn" title="Hapus baris">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>`;
+        container.appendChild(row);
+        syncHint();
+    });
+
+    container.addEventListener('click', (e) => {
+        const rm = e.target.closest('.remove-sosmed-btn');
+        if (!rm) return;
+        rm.closest('.sosmed-row')?.remove();
+        syncHint();
+    });
+});
+</script>
+@endpush

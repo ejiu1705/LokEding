@@ -62,7 +62,7 @@
             </dl>
             <div class="mt-3 pt-3 border-top small text-secondary">
                 <i class="bi bi-info-circle me-1" style="color: var(--itb-cerulean);"></i>
-                Jika lupa kata sandi saat ini, hubungi staf BAAK ITB (<code>baak@itb-bangkalan.ac.id</code>) untuk reset kata sandi melalui panel Kelola Pengguna.
+                Jika lupa kata sandi saat ini, hubungi staf BAAK ITB (<code>baak@campus.itb.ac.id</code>) untuk reset kata sandi melalui panel Kelola Pengguna.
             </div>
         </div>
     </div>

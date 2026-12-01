@@ -68,18 +68,10 @@ Akses aplikasi di `http://127.0.0.1:8000`.
 
 | Peran | Email | Password | Keterangan |
 | :--- | :--- | :--- | :--- |
-| **Admin Kampus** | `admin@itb-bangkalan.ac.id` | `password` | Kelola master data & verifikasi sertifikat |
-| **Dosen Pembimbing A** | `dosen.a@itb-bangkalan.ac.id` | `password` | Pembimbing Mahasiswa A (uji IDOR dosen) |
-| **Dosen Pembimbing B** | `dosen.b@itb-bangkalan.ac.id` | `password` | Pembimbing Mahasiswa B (uji IDOR dosen) |
-| **Mahasiswa A (Fahrul Rhezi)** | `fahrul.rhezi@student.itb-bangkalan.ac.id` | `password` | NIM `250411100101` (Angkatan 2025, Dosen A) |
-| **Mahasiswa B (Rahmad Bagus Setyawan)** | `rahmad.bagus@student.itb-bangkalan.ac.id` | `password` | NIM `250411100102` (Angkatan 2025, Dosen B) |
-| **Risma Putri Murdiono** | `risma.putri@student.itb-bangkalan.ac.id` | `password` | NIM `250411100103` (Angkatan 2025, Dosen A) |
-| **Muhammad Faisal Arifin** | `faisal.arifin@student.itb-bangkalan.ac.id` | `password` | NIM `250411100104` (Angkatan 2025, Dosen B) |
-| **Mustofa** | `mustofa@student.itb-bangkalan.ac.id` | `password` | NIM `250411100105` (Angkatan 2025, Dosen A) |
-| **Muhammad Maulana Ramadhan** | `maulana.ramadhan@student.itb-bangkalan.ac.id` | `password` | NIM `250411100106` (Angkatan 2025, Dosen B) |
-| **Wildan Firdaus** | `wildan.firdaus@student.itb-bangkalan.ac.id` | `password` | NIM `250411100107` (Angkatan 2025, Dosen A) |
-| **Miftahul Ulum** | `miftahul.ulum@student.itb-bangkalan.ac.id` | `password` | NIM `250411100108` (Angkatan 2025, Dosen B) |
-| **Akbar Imam Maulana** | `akbar.imam@student.itb-bangkalan.ac.id` | `password` | NIM `250411100109` (Angkatan 2025, Dosen A) |
+| **Admin Kampus (BAAK)** | `admin@campus.itb.ac.id` | `password` | Kelola master data, pengguna, & verifikasi sertifikat |
+| **Dosen Pembimbing A–E** | `dosen.a@campus.itb.ac.id` s.d. `dosen.e@campus.itb.ac.id` | `password` | 5 dosen pembimbing (1 per Prodi: TIF, SIF, RPL, TEL, TIN) |
+| **Mahasiswa (36 Akun)** | `<NIM>@campus.itb.ac.id` (mis. `250411100101@campus.itb.ac.id`) | `password` | 9 mahasiswa inti Angkatan 2025 + 27 mahasiswa dummy lintas angkatan (2022–2025) & 5 Prodi |
+| **Login Alternatif** | Bisa langsung mengetik **NIM** (mis. `250411100101`) atau **NIDN** | `password` | Mendukung login via Email Kampus, NIM, maupun NIDN |
 
 ---
 

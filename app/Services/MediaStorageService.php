@@ -18,7 +18,7 @@ use RuntimeException;
  */
 class MediaStorageService
 {
-    public const ALLOWED_FOLDERS = ['sertifikat', 'portofolio', 'foto-profil'];
+    public const ALLOWED_FOLDERS = ['sertifikat', 'portofolio', 'foto-profil', 'foto-dosen'];
 
     public function isSupabaseEnabled(): bool
     {

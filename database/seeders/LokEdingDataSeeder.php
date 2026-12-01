@@ -18,9 +18,9 @@ class LokEdingDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::where('email', 'admin@itb-bangkalan.ac.id')->firstOrFail();
+        $admin = User::where('email', 'admin@campus.itb.ac.id')->firstOrFail();
         $kategoris = Kategori::all()->keyBy('slug');
-        $mahasiswas = Mahasiswa::with(['user', 'dosen'])->get()->keyBy('nim');
+        $mahasiswas = Mahasiswa::with(['user', 'dosen', 'programStudi'])->get()->keyBy('nim');
 
         $sertifikatSeed = [
             // 1. Fahrul Rhezi (250411100101 — Mahasiswa A, punya disetujui, menunggu, ditolak)
@@ -606,6 +606,176 @@ class LokEdingDataSeeder extends Seeder
                 );
             }
         }
+
+        // Data Dummy Realistis untuk 27 Mahasiswa Tambahan Lintas Prodi & Angkatan (2022–2025)
+        $this->seedDataMahasiswaTambahan($mahasiswas, $kategoris, $admin);
+    }
+
+    /**
+     * Mengisi sertifikat, portofolio, keahlian, dan pengalaman realistis untuk seluruh mahasiswa dummy tambahan.
+     */
+    private function seedDataMahasiswaTambahan($mahasiswas, $kategoris, User $admin): void
+    {
+        $nimInti = [
+            '250411100101', '250411100102', '250411100103', '250411100104', '250411100105',
+            '250411100106', '250411100107', '250411100108', '250411100109',
+        ];
+
+        $templateProdi = [
+            'TIF' => [
+                'sertif' => [
+                    ['sertifikasi-profesi', 'Sertifikasi Pengembangan Web Backend & API', 'LSP Informatika Indonesia'],
+                    ['kompetisi-lomba', 'Finalis Kompetisi Pemrograman & Rekayasa Aplikasi Jatim', 'APTIKOM Wilayah VII'],
+                ],
+                'porto' => ['Sistem Informasi Manajemen Layanan Digital Daerah', 'Laravel 13, PostgreSQL, Bootstrap 5, REST API'],
+                'skills' => [['Laravel & PHP 8', 'Mahir'], ['PostgreSQL & SQL', 'Menengah'], ['Git & CI/CD', 'Menengah']],
+                'exp' => ['Asisten Praktikum Algoritma & Struktur Data', 'Laboratorium Informatika — Institut Teknologi Bangkalan', 'Asisten'],
+            ],
+            'SIF' => [
+                'sertif' => [
+                    ['sertifikasi-profesi', 'Sertifikasi Analisis Proses Bisnis & Tata Kelola TI', 'LSP Sistem Informasi Nusantara'],
+                    ['seminar-workshop', 'Workshop Visualisasi Data & Business Intelligence', 'Pusat Riset Data Institut Teknologi Bangkalan'],
+                ],
+                'porto' => ['Dashboard Analitik Kinerja Pelayanan Publik Bangkalan', 'SQL Analytics, Laravel, Chart KPI, BPMN'],
+                'skills' => [['Analisis Proses Bisnis', 'Mahir'], ['SQL & Pelaporan KPI', 'Mahir'], ['Manajemen Proyek TI', 'Menengah']],
+                'exp' => ['Staf Divisi Riset & Sistem Informasi', 'Himpunan Mahasiswa Sistem Informasi — ITB', 'Organisasi'],
+            ],
+            'RPL' => [
+                'sertif' => [
+                    ['sertifikasi-profesi', 'Sertifikasi Quality Assurance & Rekayasa Perangkat Lunak', 'BNSP & LSP Rekayasa Digital'],
+                    ['kompetisi-lomba', 'Penghargaan Desain Antarmuka Aplikasi Publik Terbaik', 'Festival Teknologi Madura'],
+                ],
+                'porto' => ['Aplikasi Web Kolaborasi Tugas Akhir & Review Kode', 'Laravel 13, Bootstrap 5, PHPUnit, Figma'],
+                'skills' => [['Rekayasa Perangkat Lunak', 'Mahir'], ['UI/UX & Aksesibilitas', 'Menengah'], ['Pengujian Otomatis', 'Menengah']],
+                'exp' => ['Pengembang Antarmuka Magang', 'Studio Perangkat Lunak Mitra Surabaya', 'Magang'],
+            ],
+            'TEL' => [
+                'sertif' => [
+                    ['sertifikasi-profesi', 'Kompetensi Otomasi PLC & Mikrokontroler Industri', 'Balai Pelatihan Teknologi Elektro Jatim'],
+                    ['kompetisi-lomba', 'Peserta Kontes Robot & Telemetri IoT Nasional', 'Puspresnas Kemdiktisaintek'],
+                ],
+                'porto' => ['Node Sensor IoT Pemantau Suhu & Kelembapan Gudang', 'ESP32, C++, MQTT, Laravel API'],
+                'skills' => [['Mikrokontroler ESP32', 'Mahir'], ['Otomasi PLC & Sensor', 'Menengah'], ['Jaringan & Telemetri', 'Dasar']],
+                'exp' => ['Asisten Laboratorium Elektronika & Kendali', 'Laboratorium Teknik Elektro — ITB', 'Asisten'],
+            ],
+            'TIN' => [
+                'sertif' => [
+                    ['sertifikasi-profesi', 'Sertifikasi Dasar Pengendalian Mutu & Lean Six Sigma', 'Lembaga Produktivitas Industri Indonesia'],
+                    ['magang-industri', 'Kerja Praktik Optimalisasi Lini Produksi & Pergudangan', 'PT Kawasan Industri Gresik'],
+                ],
+                'porto' => ['Model Simulasi Antrean & Persediaan Bahan Baku UMKM', 'SQL, Statistical QC, Excel Modeling, Laravel'],
+                'skills' => [['Pengendalian Mutu Statistik', 'Mahir'], ['Manajemen Rantai Pasok', 'Menengah'], ['Simulasi Sistem Produksi', 'Menengah']],
+                'exp' => ['Koordinator Kepanitiaan Seminar Nasional Industri', 'Himpunan Mahasiswa Teknik Industri — ITB', 'Kepanitiaan'],
+            ],
+        ];
+
+        $idx = 0;
+        foreach ($mahasiswas as $nim => $mhs) {
+            if (in_array((string) $nim, $nimInti, true)) {
+                continue;
+            }
+            $idx++;
+            $kodeProdi = $mhs->programStudi->kode_prodi;
+            $tpl = $templateProdi[$kodeProdi] ?? $templateProdi['TIF'];
+
+            // 1. Sertifikat Utama (Disetujui — beberapa angkatan 2022 dibuat sudah kedaluwarsa agar realistis)
+            [$katSlug1, $judul1, $penyelenggara1] = $tpl['sertif'][0];
+            $nomor1 = sprintf('ITB-%s-%d-%04d', $kodeProdi, $mhs->angkatan, 1000 + $idx);
+            $terbit1 = sprintf('%d-%02d-%02d', min((int) date('Y'), $mhs->angkatan + 1), (($idx % 9) + 1), (($idx % 20) + 5));
+            $kedaluwarsa1 = ($idx <= 2) ? '2025-10-01' : sprintf('%d-12-31', (int) date('Y') + 2);
+            $file1 = 'sertifikat/sample-'.strtolower(preg_replace('/[^A-Za-z0-9]/', '-', $nomor1)).'.pdf';
+
+            $this->buatContohPdfSertifikat($file1, $judul1, $mhs->user->name, $mhs->nim, $penyelenggara1, $nomor1, $terbit1, (int) $mhs->angkatan);
+
+            $srt1 = Sertifikat::firstOrNew(['nomor_sertifikat' => $nomor1]);
+            $srt1->mahasiswa_id = $mhs->id;
+            $srt1->kategori_id = $kategoris[$katSlug1]->id;
+            $srt1->judul = $judul1;
+            $srt1->penyelenggara = $penyelenggara1;
+            $srt1->nomor_sertifikat = $nomor1;
+            $srt1->tanggal_terbit = $terbit1;
+            $srt1->tanggal_kedaluwarsa = $kedaluwarsa1;
+            $srt1->file_path = $file1;
+            $srt1->status_verifikasi = Sertifikat::STATUS_DISETUJUI;
+            $srt1->tautan_kredensial = 'https://kredensial.campus.itb.ac.id/verify/'.$nomor1;
+            $srt1->save();
+
+            if ($srt1->verifikasis()->count() === 0) {
+                Verifikasi::create([
+                    'sertifikat_id' => $srt1->id,
+                    'admin_id' => $admin->id,
+                    'status' => Sertifikat::STATUS_DISETUJUI,
+                    'catatan' => 'Nomor dokumen dan berkas resmi cocok dengan data BAAK Institut Teknologi Bangkalan.',
+                    'diverifikasi_pada' => now()->subDays(($idx % 25) + 1),
+                ]);
+            }
+
+            // 2. Sertifikat Kedua (sebagian disetujui, sebagian menunggu verifikasi untuk variasi antrean)
+            if ($idx % 2 === 1) {
+                [$katSlug2, $judul2, $penyelenggara2] = $tpl['sertif'][1];
+                $nomor2 = sprintf('ITB-KMP-%d-%04d', $mhs->angkatan, 2000 + $idx);
+                $terbit2 = sprintf('%d-%02d-15', min((int) date('Y'), max($mhs->angkatan, 2025)), (($idx % 10) + 1));
+                $status2 = ($idx % 6 === 1) ? Sertifikat::STATUS_MENUNGGU : Sertifikat::STATUS_DISETUJUI;
+                $file2 = 'sertifikat/sample-'.strtolower(preg_replace('/[^A-Za-z0-9]/', '-', $nomor2)).'.pdf';
+
+                $this->buatContohPdfSertifikat($file2, $judul2, $mhs->user->name, $mhs->nim, $penyelenggara2, $nomor2, $terbit2, (int) $mhs->angkatan);
+
+                $srt2 = Sertifikat::firstOrNew(['nomor_sertifikat' => $nomor2]);
+                $srt2->mahasiswa_id = $mhs->id;
+                $srt2->kategori_id = $kategoris[$katSlug2]->id;
+                $srt2->judul = $judul2;
+                $srt2->penyelenggara = $penyelenggara2;
+                $srt2->nomor_sertifikat = $nomor2;
+                $srt2->tanggal_terbit = $terbit2;
+                $srt2->tanggal_kedaluwarsa = null;
+                $srt2->file_path = $file2;
+                $srt2->status_verifikasi = $status2;
+                $srt2->save();
+
+                if ($status2 === Sertifikat::STATUS_DISETUJUI && $srt2->verifikasis()->count() === 0) {
+                    Verifikasi::create([
+                        'sertifikat_id' => $srt2->id,
+                        'admin_id' => $admin->id,
+                        'status' => Sertifikat::STATUS_DISETUJUI,
+                        'catatan' => 'Sertifikat kegiatan/lomba terverifikasi sah oleh staf BAAK.',
+                        'diverifikasi_pada' => now()->subDays(($idx % 18) + 2),
+                    ]);
+                }
+            }
+
+            // 3. Portofolio Karya
+            [$portoJudul, $portoTech] = $tpl['porto'];
+            Portofolio::updateOrCreate(
+                ['mahasiswa_id' => $mhs->id, 'judul' => "{$portoJudul} ({$kodeProdi})"],
+                [
+                    'deskripsi' => "Proyek terapan yang dirancang oleh {$mhs->user->name} pada Program Studi {$mhs->programStudi->nama} Institut Teknologi Bangkalan untuk mendukung efisiensi operasional mitra lokal.",
+                    'teknologi' => $portoTech,
+                    'tautan_demo' => null,
+                    'tautan_repo' => 'https://github.com/itb-bangkalan/proyek-'.$mhs->nim,
+                    'tahun' => min((int) date('Y'), $mhs->angkatan + 1),
+                ]
+            );
+
+            // 4. Keahlian
+            foreach ($tpl['skills'] as [$namaSkill, $tingkat]) {
+                Keahlian::updateOrCreate(
+                    ['mahasiswa_id' => $mhs->id, 'nama_keahlian' => $namaSkill],
+                    ['tingkat' => $tingkat]
+                );
+            }
+
+            // 5. Pengalaman
+            [$posisi, $org, $jenis] = $tpl['exp'];
+            Pengalaman::updateOrCreate(
+                ['mahasiswa_id' => $mhs->id, 'judul_posisi' => $posisi, 'organisasi' => $org],
+                [
+                    'jenis' => $jenis,
+                    'tanggal_mulai' => sprintf('%d-02-01', min((int) date('Y'), $mhs->angkatan + 1)),
+                    'tanggal_selesai' => null,
+                    'deskripsi' => "Berkontribusi aktif pada kegiatan akademik dan pengembangan kompetensi di lingkungan {$org}.",
+                ]
+            );
+        }
     }
 
     /**
@@ -619,8 +789,13 @@ class LokEdingDataSeeder extends Seeder
         string $nim,
         string $penyelenggara,
         string $nomor,
-        string $tanggalTerbit
+        string $tanggalTerbit,
+        int $angkatan = 2025
     ): void {
+        if (Storage::disk('public')->exists($relativePath)) {
+            return;
+        }
+
         $clean = static fn (string $text): string => str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', ' ', $text) ?? '');
 
         $lines = [
@@ -632,7 +807,7 @@ class LokEdingDataSeeder extends Seeder
             'BT /F1 11 Tf 0.816 0.922 0.886 rg 50 530 Td (ARSIP DOKUMEN SERTIFIKAT MAHASISWA TERVERIFIKASI) Tj ET',
             'BT /F2 15 Tf 0.043 0.075 0.149 rg 65 425 Td (DIBERIKAN KEPADA:) Tj ET',
             'BT /F2 20 Tf 0.169 0.286 0.388 rg 65 392 Td ('.$clean($namaMahasiswa).') Tj ET',
-            'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 368 Td (NIM: '.$clean($nim).' | Angkatan 2025) Tj ET',
+            'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 368 Td (NIM: '.$clean($nim).' | Angkatan '.$angkatan.') Tj ET',
             'BT /F2 13 Tf 0.043 0.075 0.149 rg 65 322 Td (ATAS PENCAPAIAN / PARTISIPASI:) Tj ET',
             'BT /F2 14 Tf 0.169 0.286 0.388 rg 65 296 Td ('.$clean(substr($judul, 0, 62)).') Tj ET',
             'BT /F1 12 Tf 0.26 0.34 0.41 rg 65 256 Td (Penyelenggara: '.$clean(substr($penyelenggara, 0, 58)).') Tj ET',

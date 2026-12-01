@@ -47,6 +47,11 @@
                                         <div class="font-mono-tabular text-secondary" style="font-size: 0.74rem;">
                                             {{ $srt->nomor_sertifikat }} · {{ $srt->penyelenggara }}
                                         </div>
+                                        @if ($srt->verifikasiTerakhir?->catatan)
+                                            <div class="mt-1 small" style="font-size: 0.75rem; color: {{ $srt->status_verifikasi === 'ditolak' ? 'var(--status-rejected)' : 'var(--text-secondary)' }};">
+                                                <i class="bi bi-chat-left-text me-1"></i>BAAK: {{ $srt->verifikasiTerakhir->catatan }}
+                                            </div>
+                                        @endif
                                     </td>
                                     <td><span class="lok-badge lok-badge-prodi">{{ $srt->kategori->nama }}</span></td>
                                     <td><x-status-badge :status="$srt->status_verifikasi" /></td>
@@ -133,8 +138,37 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Keahlian & Catatan Rekomendasi Pembimbing --}}
+    {{-- Kolom Kanan: Biodata Kontak, Keahlian & Catatan Rekomendasi Pembimbing --}}
     <div class="col-lg-4">
+        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="40">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Kontak &amp; Kelengkapan</h2>
+                <span class="lok-badge lok-badge-prodi font-mono-tabular">{{ $kelengkapan['persen'] }}%</span>
+            </div>
+            <div class="lok-progress-track mb-3">
+                <div class="lok-progress-fill" data-bar-width="{{ $kelengkapan['persen'] }}"></div>
+            </div>
+            <dl class="row small mb-0 g-2">
+                <dt class="col-4 text-secondary">Email</dt>
+                <dd class="col-8 font-mono-tabular text-break mb-0">{{ $mahasiswa->user->email }}</dd>
+
+                <dt class="col-4 text-secondary">No. HP/WA</dt>
+                <dd class="col-8 font-mono-tabular mb-0">
+                    @if ($mahasiswa->no_hp)
+                        @if ($mahasiswa->whatsappUrl())
+                            <a href="{{ $mahasiswa->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">
+                                <i class="bi bi-whatsapp me-1 text-success"></i>{{ $mahasiswa->no_hp }}
+                            </a>
+                        @else
+                            {{ $mahasiswa->no_hp }}
+                        @endif
+                    @else
+                        <span class="text-secondary">Belum diisi</span>
+                    @endif
+                </dd>
+            </dl>
+        </div>
+
         <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="60">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Keahlian Tercatat</h2>
             @if ($mahasiswa->keahlians->isEmpty())
@@ -207,18 +241,37 @@
                                         </span>
                                     @endif
                                 </div>
-                                <form method="POST" action="{{ route('dosen.bimbingan.catatan.destroy', $cat) }}"
-                                      data-confirm-delete="Hapus catatan pembimbing ini?">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Hapus">
-                                        <i class="bi bi-trash"></i>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-link btn-sm text-secondary p-0" title="Edit catatan"
+                                            data-bs-toggle="collapse" data-bs-target="#editCatatan{{ $cat->id }}">
+                                        <i class="bi bi-pencil"></i>
                                     </button>
-                                </form>
+                                    <form method="POST" action="{{ route('dosen.bimbingan.catatan.destroy', $cat) }}"
+                                          data-confirm-delete="Hapus catatan pembimbing ini?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link btn-sm text-danger p-0" title="Hapus">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                             <p class="small mb-1" style="color: var(--itb-midnight);">{{ $cat->isi_catatan }}</p>
                             <div class="font-mono-tabular text-secondary" style="font-size: 0.7rem;">
                                 {{ $cat->created_at?->translatedFormat('d M Y, H:i') }}
+                            </div>
+                            <div class="collapse mt-2 pt-2 border-top" id="editCatatan{{ $cat->id }}">
+                                <form method="POST" action="{{ route('dosen.bimbingan.catatan.update', $cat) }}" data-submit-loading>
+                                    @csrf
+                                    @method('PUT')
+                                    <select name="kategori_catatan" class="form-select form-select-sm mb-2">
+                                        @foreach (\App\Models\CatatanPembimbing::KATEGORI_LIST as $kat)
+                                            <option value="{{ $kat }}" @selected($cat->kategori_catatan === $kat)>{{ $kat }}</option>
+                                        @endforeach
+                                    </select>
+                                    <textarea name="isi_catatan" rows="3" required class="form-control form-control-sm mb-2">{{ $cat->isi_catatan }}</textarea>
+                                    <button type="submit" class="btn btn-primary btn-sm w-100" data-loading-text="Menyimpan...">Simpan Perubahan</button>
+                                </form>
                             </div>
                         </div>
                     @endforeach

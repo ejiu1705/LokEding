@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Mahasiswa;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,35 +15,68 @@ class UpdateProfilMahasiswaRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $rawSosmed = $this->input('sosial_media', []);
+        $cleanedSosmed = [];
+        if (is_array($rawSosmed)) {
+            foreach ($rawSosmed as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $platform = strtolower(trim((string) ($row['platform'] ?? '')));
+                $label = trim((string) ($row['label'] ?? ''));
+                $url = trim((string) ($row['url'] ?? ''));
+                // Abaikan baris kosong agar repeater dinamis tidak memicu error validasi palsu
+                if ($url === '' && $label === '') {
+                    continue;
+                }
+                $cleanedSosmed[] = [
+                    'platform' => $platform !== '' ? $platform : 'lainnya',
+                    'label' => $label,
+                    'url' => $url,
+                ];
+            }
+        }
+
         $this->merge([
             'name' => trim((string) $this->input('name')),
             'headline' => $this->filled('headline') ? trim((string) $this->input('headline')) : null,
             'bio' => $this->filled('bio') ? trim((string) $this->input('bio')) : null,
+            'no_hp' => $this->filled('no_hp') ? trim((string) $this->input('no_hp')) : null,
+            'tampilkan_no_hp' => $this->boolean('tampilkan_no_hp'),
+            'hapus_foto' => $this->boolean('hapus_foto'),
             'tautan_github' => $this->filled('tautan_github') ? trim((string) $this->input('tautan_github')) : null,
             'tautan_linkedin' => $this->filled('tautan_linkedin') ? trim((string) $this->input('tautan_linkedin')) : null,
             'tautan_website' => $this->filled('tautan_website') ? trim((string) $this->input('tautan_website')) : null,
+            'sosial_media' => $cleanedSosmed,
         ]);
     }
 
     /**
+     * NIM, Program Studi, dan Tahun Angkatan dikunci oleh BAAK (tidak dapat diubah sendiri oleh mahasiswa).
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
         $mahasiswa = $this->user()->mahasiswa;
-        $tahunSekarang = (int) date('Y');
+        $platformKeys = array_keys(Mahasiswa::SOSMED_PLATFORMS);
 
         return [
             'name' => ['required', 'string', 'max:120'],
-            'program_studi_id' => ['required', 'integer', 'exists:program_studis,id'],
-            'angkatan' => ['required', 'integer', 'min:2018', 'max:'.($tahunSekarang + 1)],
             'headline' => ['nullable', 'string', 'max:160'],
             'bio' => ['nullable', 'string', 'max:1500'],
+            'no_hp' => ['nullable', 'string', 'max:25', 'regex:/^[0-9+\-\s()]{8,25}$/'],
+            'tampilkan_no_hp' => ['boolean'],
+            'hapus_foto' => ['boolean'],
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9\-]+$/', Rule::unique('mahasiswas', 'slug')->ignore($mahasiswa->id)],
             'foto_profil' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'tautan_github' => ['nullable', 'url:http,https', 'max:255'],
             'tautan_linkedin' => ['nullable', 'url:http,https', 'max:255'],
             'tautan_website' => ['nullable', 'url:http,https', 'max:255'],
+            'sosial_media' => ['nullable', 'array', 'max:8'],
+            'sosial_media.*.platform' => ['required', 'string', Rule::in($platformKeys)],
+            'sosial_media.*.label' => ['nullable', 'string', 'max:40'],
+            'sosial_media.*.url' => ['required', 'url:http,https', 'max:255'],
         ];
     }
 
@@ -53,6 +87,7 @@ class UpdateProfilMahasiswaRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama lengkap wajib diisi.',
+            'no_hp.regex' => 'Format nomor telepon / WhatsApp tidak valid (gunakan 8–25 angka/simbol + -).',
             'slug.regex' => 'Slug profil hanya boleh huruf kecil, angka, dan tanda hubung.',
             'slug.unique' => 'Slug profil sudah digunakan mahasiswa lain.',
             'foto_profil.image' => 'Foto profil harus berupa file gambar valid.',
@@ -60,6 +95,10 @@ class UpdateProfilMahasiswaRequest extends FormRequest
             'tautan_github.url' => 'Tautan GitHub harus diawali http:// atau https://.',
             'tautan_linkedin.url' => 'Tautan LinkedIn harus diawali http:// atau https://.',
             'tautan_website.url' => 'Tautan website harus diawali http:// atau https://.',
+            'sosial_media.max' => 'Maksimal 8 tautan media sosial tambahan.',
+            'sosial_media.*.platform.in' => 'Platform media sosial yang dipilih tidak valid.',
+            'sosial_media.*.url.required' => 'Tautan URL media sosial wajib diisi jika baris ditambahkan.',
+            'sosial_media.*.url.url' => 'Tautan media sosial harus diawali http:// atau https://.',
         ];
     }
 
@@ -70,11 +109,12 @@ class UpdateProfilMahasiswaRequest extends FormRequest
     {
         return [
             'name' => 'nama lengkap',
-            'program_studi_id' => 'program studi',
+            'no_hp' => 'nomor telepon / WhatsApp',
             'foto_profil' => 'foto profil',
             'tautan_github' => 'tautan GitHub',
             'tautan_linkedin' => 'tautan LinkedIn',
             'tautan_website' => 'tautan website',
+            'sosial_media' => 'media sosial tambahan',
         ];
     }
 }

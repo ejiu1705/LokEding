@@ -58,13 +58,17 @@
                     @endif
                 </a>
                 @can('verifikasi-sertifikat')
-                    <a href="{{ route('admin.verifikasi.index') }}" class="lok-sidebar-link {{ request()->routeIs('admin.verifikasi.*') ? 'active' : '' }}"
+                    <a href="{{ route('admin.verifikasi.index') }}" class="lok-sidebar-link {{ request()->routeIs('admin.verifikasi.index') || request()->routeIs('admin.verifikasi.show') ? 'active' : '' }}"
                        title="Verifikasi Sertifikat{{ $adminVerifMenunggu > 0 ? ' — ' . $adminVerifMenunggu . ' permintaan persetujuan' : '' }}">
                         <i class="bi bi-patch-check"></i>
                         <span class="lok-sidebar-label">Verifikasi Sertifikat</span>
                         @if ($adminVerifMenunggu > 0)
                             <span class="lok-nav-badge is-alert" title="{{ $adminVerifMenunggu }} permintaan persetujuan sertifikat masuk">{{ $adminVerifMenunggu }}</span>
                         @endif
+                    </a>
+                    <a href="{{ route('admin.verifikasi.riwayat') }}" class="lok-sidebar-link {{ request()->routeIs('admin.verifikasi.riwayat') ? 'active' : '' }}" title="Riwayat Audit Verifikasi">
+                        <i class="bi bi-clock-history"></i>
+                        <span class="lok-sidebar-label">Riwayat Verifikasi</span>
                     </a>
                 @endcan
                 @can('kelola-kategori')
@@ -89,6 +93,10 @@
                         @endif
                     </a>
                 @endcan
+                <a href="{{ route('admin.profil.edit') }}" class="lok-sidebar-link {{ request()->routeIs('admin.profil.*') ? 'active' : '' }}" title="Profil Admin">
+                    <i class="bi bi-person-badge"></i>
+                    <span class="lok-sidebar-label">Profil Admin</span>
+                </a>
             @endrole
 
             @role('dosen')
@@ -169,6 +177,10 @@
                     <i class="bi bi-briefcase"></i>
                     <span class="lok-sidebar-label">Pengalaman</span>
                 </a>
+                <a href="{{ route('mahasiswa.profil.cetak') }}" class="lok-sidebar-link {{ request()->routeIs('mahasiswa.profil.cetak') ? 'active' : '' }}" title="Cetak CV / Portofolio PDF">
+                    <i class="bi bi-printer"></i>
+                    <span class="lok-sidebar-label">Cetak CV / PDF</span>
+                </a>
                 @if (! empty($b['mhs_nim']))
                     <a href="{{ route('profil.publik.nim', $b['mhs_nim']) }}" target="_blank" rel="noopener" class="lok-sidebar-link" title="Profil Publik Saya">
                         <i class="bi bi-box-arrow-up-right"></i>
@@ -203,7 +215,11 @@
         @auth
             <div class="d-flex align-items-center gap-2 mb-2 lok-sidebar-footer-user">
                 <div class="lok-avatar" style="width: 36px; height: 36px; font-size: 0.8rem;">
-                    {{ mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 2)) }}
+                    @if (! empty($b['avatar_url']))
+                        <img src="{{ $b['avatar_url'] }}" alt="{{ $user?->name }}">
+                    @else
+                        {{ mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 2)) }}
+                    @endif
                 </div>
                 <div class="min-w-0 flex-grow-1 lok-sidebar-label">
                     <div class="small fw-semibold text-white text-truncate">{{ $user?->name }}</div>

@@ -94,6 +94,9 @@ class PortofolioController extends Controller
         if ($request->hasFile('thumbnail_file')) {
             $this->media->delete($portofolio->thumbnail);
             $portofolio->thumbnail = $this->media->store($request->file('thumbnail_file'), 'portofolio');
+        } elseif (! empty($data['hapus_thumbnail']) && $portofolio->thumbnail) {
+            $this->media->delete($portofolio->thumbnail);
+            $portofolio->thumbnail = null;
         }
 
         $portofolio->fill([

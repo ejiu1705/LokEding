@@ -559,15 +559,57 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Submit Loading State
+    // 5. Submit Loading State + Validasi Klien Dropzone (mencegah hidden required macet & upload > 4 MB)
     document.querySelectorAll('form[data-submit-loading]').forEach((form) => {
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', (e) => {
+            // Cek berkas wajib atau melebihi batas ukuran pada dropzone
+            const zones = form.querySelectorAll('[data-dropzone]');
+            for (const zone of zones) {
+                const input = zone.querySelector('input[type="file"]');
+                if (!input) continue;
+                const maxBytes = Number(zone.getAttribute('data-max-bytes') || 4 * 1024 * 1024);
+                const isRequired = input.getAttribute('data-required-file') === '1';
+                const file = input.files && input.files[0];
+
+                if (isRequired && !file) {
+                    e.preventDefault();
+                    zone.style.borderColor = '#B91C1C';
+                    showToast('Berkas sertifikat wajib dipilih sebelum menyimpan.', 'error');
+                    zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
+                if (file && file.size > maxBytes) {
+                    e.preventDefault();
+                    zone.style.borderColor = '#B91C1C';
+                    const maxMb = (maxBytes / (1024 * 1024)).toFixed(0);
+                    showToast(`Ukuran berkas melebihi batas maksimal ${maxMb} MB.`, 'error');
+                    zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
             const btn = form.querySelector('button[type="submit"]');
             if (!btn || btn.disabled) return;
             const loadingText = btn.getAttribute('data-loading-text') || 'Memproses...';
             btn.disabled = true;
             btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${esc(loadingText)}`;
         });
+    });
+
+    // 5b. Toggle Show/Hide Kata Sandi (Login & Ubah Kata Sandi)
+    document.addEventListener('click', (e) => {
+        const toggle = e.target.closest('[data-toggle-password]');
+        if (!toggle) return;
+        const targetId = toggle.getAttribute('data-toggle-password');
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        const icon = toggle.querySelector('i');
+        if (icon) {
+            icon.className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
     });
 
     // 6. Interactive Certificate Preview Lightbox Modal

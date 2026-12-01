@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Keahlian;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,8 +26,30 @@ class StoreKeahlianRequest extends FormRequest
      */
     public function rules(): array
     {
+        $mahasiswaId = $this->user()?->mahasiswa?->id;
+        /** @var Keahlian|null $editing */
+        $editing = $this->route('keahlian');
+
         return [
-            'nama_keahlian' => ['required', 'string', 'max:100'],
+            'nama_keahlian' => [
+                'required',
+                'string',
+                'max:100',
+                function (string $attribute, mixed $value, Closure $fail) use ($mahasiswaId, $editing): void {
+                    if (! $mahasiswaId) {
+                        return;
+                    }
+                    $duplikat = Keahlian::query()
+                        ->where('mahasiswa_id', $mahasiswaId)
+                        ->when($editing, fn ($q) => $q->where('id', '!=', $editing->id))
+                        ->whereRaw('LOWER(nama_keahlian) = ?', [mb_strtolower(trim((string) $value))])
+                        ->exists();
+
+                    if ($duplikat) {
+                        $fail('Keahlian tersebut sudah tercatat di profil Anda.');
+                    }
+                },
+            ],
             'tingkat' => ['required', 'string', Rule::in(Keahlian::TINGKAT_LIST)],
         ];
     }

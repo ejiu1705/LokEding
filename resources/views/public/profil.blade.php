@@ -1,9 +1,31 @@
 @extends('layouts.public')
 
-@section('title', $mahasiswa->user->name . ' (' . $mahasiswa->nim . ') — Profil Publik LokEding ITB')
+@section('title', $mahasiswa->user->name . ' (' . $mahasiswa->nim . ') — Profil Publik LokEding Institut Teknologi Bangkalan')
+
+@push('meta')
+    <meta name="description" content="{{ $mahasiswa->headline ?: 'Profil akademik dan sertifikat terverifikasi ' . $mahasiswa->user->name . ' — Institut Teknologi Bangkalan.' }}">
+    <meta property="og:title" content="{{ $mahasiswa->user->name }} ({{ $mahasiswa->nim }}) — LokEding Institut Teknologi Bangkalan">
+    <meta property="og:description" content="{{ $mahasiswa->headline ?: 'Mahasiswa ' . $mahasiswa->programStudi->nama . ' Institut Teknologi Bangkalan · ' . $mahasiswa->sertifikatDisetujui->count() . ' Sertifikat Terverifikasi.' }}">
+    <meta property="og:type" content="profile">
+    <meta property="og:url" content="{{ route('profil.publik.nim', $mahasiswa->nim) }}">
+@endpush
 
 @section('content')
-<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1320px;">
+@php
+    $isOwner = auth()->check() && auth()->id() === $mahasiswa->user_id;
+    $daftarSosmed = $mahasiswa->daftarTautanSosial();
+@endphp
+
+@if (! $isOwner)
+    <div class="lok-print-denied-banner">
+        <strong>Cetak CV / Portofolio PDF Khusus Pemilik Akun</strong>
+        <p class="small mb-0 mt-1">
+            Demi privasi dan keaslian dokumen, pencetakan CV/Portofolio PDF resmi hanya dapat diakses oleh mahasiswa pemilik akun setelah login di LokEding Institut Teknologi Bangkalan.
+        </p>
+    </div>
+@endif
+
+<div class="container-fluid px-3 px-md-4 py-4 {{ ! $isOwner ? 'lok-print-owner-only' : '' }}" style="max-width: 1320px;">
     {{-- Kartu Header Profil 2 Lapis (Terinspirasi keterbacaan struktur LinkedIn, beridentitas Swiss Academic ITB) --}}
     <div class="lok-card overflow-hidden mb-4" data-reveal>
         <div class="lok-blueprint-surface lok-profile-banner p-4 d-flex justify-content-between align-items-start">
@@ -54,9 +76,11 @@
                             data-copy-label="Tautan profil {{ $mahasiswa->user->name }} disalin ke clipboard.">
                         <i class="bi bi-share me-1"></i>Salin Tautan Profil
                     </button>
-                    <button type="button" onclick="window.print()" class="btn btn-mint btn-sm">
-                        <i class="bi bi-printer me-1"></i>Cetak / PDF
-                    </button>
+                    @if ($isOwner)
+                        <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-mint btn-sm">
+                            <i class="bi bi-printer me-1"></i>Cetak CV / PDF
+                        </a>
+                    @endif
                     <a href="{{ route('direktori.index') }}" class="btn btn-outline-slate btn-sm">
                         <i class="bi bi-arrow-left me-1"></i>Direktori
                     </a>
@@ -300,26 +324,29 @@
             </div>
 
             <div class="lok-card p-4" data-reveal data-reveal-delay="160">
-                <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Tautan Eksternal</h2>
-                @if (! $mahasiswa->tautan_github && ! $mahasiswa->tautan_linkedin && ! $mahasiswa->tautan_website)
-                    <div class="small text-secondary">Belum ada tautan eksternal tercantum.</div>
+                <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Kontak &amp; Media Sosial</h2>
+                @if (empty($daftarSosmed) && ! ($mahasiswa->tampilkan_no_hp && $mahasiswa->no_hp))
+                    <div class="small text-secondary">Belum ada kontak atau tautan media sosial yang ditampilkan.</div>
                 @else
                     <div class="d-grid gap-2">
-                        @if ($mahasiswa->tautan_github)
-                            <a href="{{ $mahasiswa->tautan_github }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-slate btn-sm text-start">
-                                <i class="bi bi-github me-2"></i>Profil GitHub
-                            </a>
+                        @if ($mahasiswa->tampilkan_no_hp && $mahasiswa->no_hp)
+                            @if ($mahasiswa->whatsappUrl())
+                                <a href="{{ $mahasiswa->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm text-start d-flex align-items-center justify-content-between">
+                                    <span><i class="bi bi-whatsapp me-2"></i>{{ $mahasiswa->no_hp }}</span>
+                                    <i class="bi bi-box-arrow-up-right small"></i>
+                                </a>
+                            @else
+                                <div class="small font-mono-tabular px-2 py-1 rounded border bg-light">
+                                    <i class="bi bi-telephone me-2"></i>{{ $mahasiswa->no_hp }}
+                                </div>
+                            @endif
                         @endif
-                        @if ($mahasiswa->tautan_linkedin)
-                            <a href="{{ $mahasiswa->tautan_linkedin }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-slate btn-sm text-start">
-                                <i class="bi bi-linkedin me-2"></i>Profil LinkedIn
+                        @foreach ($daftarSosmed as $sosmed)
+                            <a href="{{ $sosmed['url'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-slate btn-sm text-start d-flex align-items-center justify-content-between">
+                                <span class="text-truncate"><i class="bi {{ $sosmed['icon'] }} me-2"></i>{{ $sosmed['label'] }}</span>
+                                <i class="bi bi-box-arrow-up-right small flex-shrink-0 ms-2"></i>
                             </a>
-                        @endif
-                        @if ($mahasiswa->tautan_website)
-                            <a href="{{ $mahasiswa->tautan_website }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-slate btn-sm text-start">
-                                <i class="bi bi-globe me-2"></i>Website Pribadi
-                            </a>
-                        @endif
+                        @endforeach
                     </div>
                 @endif
             </div>
@@ -327,9 +354,20 @@
             <div class="lok-card p-4" data-reveal data-reveal-delay="200">
                 <h2 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Dosen Pembimbing Akademik</h2>
                 @if ($mahasiswa->dosen)
-                    <div class="fw-semibold small" style="color: var(--itb-slate);">{{ $mahasiswa->dosen->user->name }}</div>
-                    <div class="font-mono-tabular text-secondary" style="font-size: 0.75rem;">NIDN {{ $mahasiswa->dosen->nidn }}</div>
-                    <div class="small text-secondary mt-1">{{ $mahasiswa->dosen->jabatan }}</div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="lok-avatar" style="width: 44px; height: 44px; font-size: 0.85rem;">
+                            @if ($mahasiswa->dosen->fotoUrl())
+                                <img src="{{ $mahasiswa->dosen->fotoUrl() }}" alt="{{ $mahasiswa->dosen->user->name }}">
+                            @else
+                                {{ $mahasiswa->dosen->inisial() }}
+                            @endif
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-semibold small text-truncate" style="color: var(--itb-slate);">{{ $mahasiswa->dosen->user->name }}</div>
+                            <div class="font-mono-tabular text-secondary" style="font-size: 0.74rem;">NIDN {{ $mahasiswa->dosen->nidn }}</div>
+                            <div class="small text-secondary">{{ $mahasiswa->dosen->jabatan }}</div>
+                        </div>
+                    </div>
                 @else
                     <div class="small text-secondary">Pembimbing akademik belum ditetapkan.</div>
                 @endif

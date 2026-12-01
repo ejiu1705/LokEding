@@ -12,6 +12,15 @@
             <strong>Perhatian Integritas Verifikasi:</strong> Sertifikat ini sudah berstatus <strong>Disetujui</strong>. Jika Anda mengubah judul, penyelenggara, nomor sertifikat, tanggal, atau berkas, statusnya akan otomatis kembali ke <strong>Menunggu</strong> untuk diperiksa ulang oleh Admin BAAK.
         </div>
     </div>
+@elseif ($sertifikat->status_verifikasi === \App\Models\Sertifikat::STATUS_DITOLAK)
+    <div class="alert border-0 shadow-sm d-flex align-items-start gap-2 mb-4" style="max-width: 880px; background: var(--status-rejected-bg); color: var(--status-rejected); border-left: 3px solid var(--status-rejected) !important;">
+        <i class="bi bi-x-octagon-fill fs-5 mt-0"></i>
+        <div class="small">
+            <strong>Alasan Penolakan BAAK:</strong>
+            {{ $sertifikat->verifikasiTerakhir?->catatan ?: 'Mohon periksa kesesuaian metadata dan kejelasan berkas lalu unggah ulang.' }}
+            <div class="mt-1 opacity-75">Setelah Anda menyimpan perbaikan di bawah, sertifikat akan otomatis diajukan kembali ke antrean verifikasi.</div>
+        </div>
+    </div>
 @endif
 
 <div class="lok-card p-4" style="max-width: 880px;" data-reveal>

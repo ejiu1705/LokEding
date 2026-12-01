@@ -64,13 +64,21 @@
                 </div>
 
                 <div class="p-4">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                        <div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div class="min-w-0 flex-grow-1">
                             <span class="lok-badge lok-badge-prodi mb-2">{{ $hasil->kategori->nama }}</span>
                             <h2 class="h4 fw-bold mb-1" style="color: var(--itb-midnight);">{{ $hasil->judul }}</h2>
                             <div class="small text-secondary">{{ $hasil->penyelenggara }}</div>
+                            <div class="mt-2">
+                                <span class="lok-badge-tech fw-bold fs-6 text-break">{{ $hasil->nomor_sertifikat }}</span>
+                            </div>
                         </div>
-                        <span class="lok-badge-tech fw-bold fs-6 text-break">{{ $hasil->nomor_sertifikat }}</span>
+                        @if (! empty($qrCodeSvg))
+                            <div class="text-center p-2 rounded-3 border bg-white flex-shrink-0" style="width: 112px;">
+                                <img src="{{ $qrCodeSvg }}" alt="QR Verifikasi {{ $hasil->nomor_sertifikat }}" class="img-fluid d-block mx-auto" style="width: 88px; height: 88px;">
+                                <div class="font-mono-tabular text-secondary mt-1" style="font-size: 0.62rem;">SCAN VERIFIKASI</div>
+                            </div>
+                        @endif
                     </div>
 
                     <dl class="row small g-2 border-top pt-3 mb-4">

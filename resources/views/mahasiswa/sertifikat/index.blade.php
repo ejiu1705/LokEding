@@ -60,7 +60,12 @@
             <div class="col-md-6 col-xl-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
                 <div class="lok-card lok-card-interactive h-100 d-flex flex-column p-4">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                        <span class="lok-badge lok-badge-prodi">{{ $sertifikat->kategori->nama }}</span>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="lok-badge lok-badge-prodi">{{ $sertifikat->kategori->nama }}</span>
+                            @if ($sertifikat->isKedaluwarsa())
+                                <span class="lok-badge lok-badge-ditolak" style="font-size: 0.68rem;">Kedaluwarsa</span>
+                            @endif
+                        </div>
                         <x-status-badge :status="$sertifikat->status_verifikasi" />
                     </div>
 
@@ -78,7 +83,10 @@
 
                     @if ($sertifikat->status_verifikasi === 'ditolak' && $sertifikat->verifikasiTerakhir?->catatan)
                         <div class="p-2 rounded mb-3 small" style="background: var(--status-rejected-bg); color: var(--status-rejected); font-size: 0.78rem;">
-                            <i class="bi bi-info-circle me-1"></i>{{ $sertifikat->verifikasiTerakhir->catatan }}
+                            <div class="mb-1"><i class="bi bi-info-circle me-1"></i>{{ $sertifikat->verifikasiTerakhir->catatan }}</div>
+                            <a href="{{ route('mahasiswa.sertifikat.edit', $sertifikat) }}" class="fw-bold text-decoration-underline" style="color: inherit;">
+                                Perbaiki &amp; Ajukan Ulang <i class="bi bi-arrow-right"></i>
+                            </a>
                         </div>
                     @endif
 

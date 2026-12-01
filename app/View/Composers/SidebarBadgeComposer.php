@@ -44,7 +44,8 @@ class SidebarBadgeComposer
             'mhs_sertifikat_menunggu' => 0,
             'mhs_profil_belum_lengkap' => 0,
 
-            // Lonceng Topbar
+            // Lonceng Topbar & Avatar Sidebar
+            'avatar_url' => null,
             'notif_total' => 0,
             'notif_tone' => 'pending',
             'notif_items' => [],
@@ -87,13 +88,15 @@ class SidebarBadgeComposer
                     'icon' => 'bi-person-exclamation',
                     'title' => "{$tanpaDosen} mahasiswa belum memiliki dosen wali",
                     'meta' => 'Tetapkan perwalian melalui Kelola Pengguna',
-                    'url' => route('admin.pengguna.index', ['role' => 'mahasiswa']),
+                    'url' => route('admin.pengguna.index', ['role' => 'mahasiswa', 'tanpa_dosen' => 1]),
                 ];
             }
         }
 
         if ($user->hasRole('dosen')) {
-            $dosenId = Dosen::where('user_id', $user->id)->value('id');
+            $dosen = Dosen::where('user_id', $user->id)->first();
+            $dosenId = $dosen?->id;
+            $data['avatar_url'] = $dosen?->fotoUrl();
             if ($dosenId) {
                 $menunggu = Sertifikat::menunggu()
                     ->whereHas('mahasiswa', fn ($q) => $q->where('dosen_id', $dosenId))
@@ -149,6 +152,7 @@ class SidebarBadgeComposer
                 );
 
                 $data['mhs_nim'] = $mhs->nim;
+                $data['avatar_url'] = $mhs->fotoUrl();
                 $data['mhs_catatan_baru'] = $mhs->catatan_belum_dibaca_count;
                 $data['mhs_sertifikat_ditolak'] = $mhs->ditolak_count;
                 $data['mhs_sertifikat_menunggu'] = $mhs->menunggu_count;

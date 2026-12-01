@@ -19,6 +19,7 @@ class StorePortofolioRequest extends FormRequest
             'teknologi' => trim((string) $this->input('teknologi')),
             'tautan_demo' => $this->filled('tautan_demo') ? trim((string) $this->input('tautan_demo')) : null,
             'tautan_repo' => $this->filled('tautan_repo') ? trim((string) $this->input('tautan_repo')) : null,
+            'hapus_thumbnail' => $this->boolean('hapus_thumbnail'),
         ]);
     }
 
@@ -34,6 +35,7 @@ class StorePortofolioRequest extends FormRequest
             'tautan_demo' => ['nullable', 'url:http,https', 'max:255'],
             'tautan_repo' => ['nullable', 'url:http,https', 'max:255'],
             'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'hapus_thumbnail' => ['boolean'],
             'tahun' => ['required', 'integer', 'min:2018', 'max:'.((int) date('Y') + 1)],
         ];
     }
