@@ -104,6 +104,13 @@ class Sertifikat extends Model
         return url('/media/'.ltrim($this->file_path, '/'));
     }
 
+    public function downloadUrl(): ?string
+    {
+        $url = $this->fileUrl();
+
+        return $url ? $url.'?download=1' : null;
+    }
+
     public function isPdf(): bool
     {
         return $this->file_path !== null && str_ends_with(strtolower($this->file_path), '.pdf');

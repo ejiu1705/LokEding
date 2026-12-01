@@ -31,8 +31,8 @@
                         </a>
                     @endif
                     @if ($sertifikat->fileUrl())
-                        <a href="{{ $sertifikat->fileUrl() }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
-                            <i class="bi bi-download me-1"></i>Buka Penuh
+                        <a href="{{ $sertifikat->downloadUrl() }}" class="btn btn-mint btn-sm" download>
+                            <i class="bi bi-download me-1"></i>Unduh Berkas
                         </a>
                     @endif
                 </div>
@@ -43,8 +43,11 @@
                         <i class="bi bi-file-earmark-x fs-1 d-block mb-2"></i>Tidak ada berkas terlampir pada sertifikat ini.
                     </div>
                 @elseif ($sertifikat->isPdf())
-                    <iframe src="{{ $sertifikat->fileUrl() }}" title="{{ $sertifikat->judul }}"
-                            class="w-100 rounded border bg-white" style="height: clamp(340px, 58vh, 520px);"></iframe>
+                    <div data-pdf-viewer
+                         data-pdf-url="{{ $sertifikat->fileUrl() }}"
+                         data-pdf-title="{{ $sertifikat->judul }}">
+                        <div class="p-5 text-center text-secondary small">Memuat pratinjau dokumen PDF...</div>
+                    </div>
                 @else
                     <img src="{{ $sertifikat->fileUrl() }}" alt="{{ $sertifikat->judul }}"
                          class="img-fluid rounded border d-block mx-auto" style="max-height: 520px;">

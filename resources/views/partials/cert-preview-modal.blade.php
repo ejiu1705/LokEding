@@ -14,8 +14,8 @@
             </div>
             <div class="modal-footer bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-modal-download>
-                        <i class="bi bi-download me-1"></i>Buka / Unduh Berkas
+                    <a href="#" class="btn btn-primary btn-sm" data-modal-download download>
+                        <i class="bi bi-download me-1"></i>Unduh Berkas
                     </a>
                     <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-slate btn-sm d-none" data-modal-cred>
                         <i class="bi bi-box-arrow-up-right me-1"></i>Tautan Kredensial

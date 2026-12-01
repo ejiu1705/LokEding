@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Sertifikat;
 use App\Services\MediaStorageService;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -13,13 +14,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * [Tambahan di Luar Modul]
  * Penyajian berkas media aman untuk lingkungan lokal & Vercel Serverless.
- * Mendukung penyimpanan lokal, Supabase Storage (permanen di Vercel),
+ * Mendukung penyimpanan lokal, Supabase Storage / Vercel Private Blob,
  * proteksi path traversal, kontrol privasi sertifikat belum disetujui,
+ * mode pratinjau inline anti-hijack (?preview=1) dan unduh eksplisit (?download=1),
  * serta fallback PDF dinamis untuk data contoh seeder.
  */
 class MediaController extends Controller
 {
-    public function show(string $path, MediaStorageService $media): Response|BinaryFileResponse|StreamedResponse
+    public function show(Request $request, string $path, MediaStorageService $media): Response|BinaryFileResponse|StreamedResponse
     {
         $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
 
@@ -56,12 +58,18 @@ class MediaController extends Controller
         }
 
         $cacheHeader = $isPrivateCert ? 'private, no-store' : 'public, max-age=86400';
+        $isDownload = $request->boolean('download');
+        $isPreviewStream = $request->boolean('preview') && ! $isDownload;
+        $safeFilename = basename($cleanPath);
+        $dispositionHeader = ($isDownload ? 'attachment' : 'inline').'; filename="'.$safeFilename.'"';
 
         if (Storage::disk('public')->exists($cleanPath)) {
             $mime = Storage::disk('public')->mimeType($cleanPath) ?: 'application/octet-stream';
+            $contentType = $isPreviewStream ? 'application/octet-stream' : $mime;
 
-            return Storage::disk('public')->response($cleanPath, null, [
-                'Content-Type' => $mime,
+            return response(Storage::disk('public')->get($cleanPath), 200, [
+                'Content-Type' => $contentType,
+                'Content-Disposition' => $dispositionHeader,
                 'X-Content-Type-Options' => 'nosniff',
                 'Cache-Control' => $cacheHeader,
             ]);
@@ -70,9 +78,11 @@ class MediaController extends Controller
         // Ambil berkas permanen dari Cloud Storage (Supabase Storage atau Vercel Private Blob)
         $remote = $media->fetchFromCloud($cleanPath);
         if ($remote !== null) {
+            $contentType = $isPreviewStream ? 'application/octet-stream' : $remote['mime'];
+
             return response($remote['body'], 200, [
-                'Content-Type' => $remote['mime'],
-                'Content-Disposition' => 'inline; filename="'.basename($cleanPath).'"',
+                'Content-Type' => $contentType,
+                'Content-Disposition' => $dispositionHeader,
                 'X-Content-Type-Options' => 'nosniff',
                 'Cache-Control' => $cacheHeader,
             ]);
@@ -92,8 +102,8 @@ class MediaController extends Controller
             );
 
             return response($pdf, 200, [
-                'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="'.basename($cleanPath).'"',
+                'Content-Type' => $isPreviewStream ? 'application/octet-stream' : 'application/pdf',
+                'Content-Disposition' => $dispositionHeader,
                 'X-Content-Type-Options' => 'nosniff',
                 'Cache-Control' => $cacheHeader,
             ]);

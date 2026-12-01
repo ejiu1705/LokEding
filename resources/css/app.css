@@ -1176,6 +1176,49 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
 }
 
 /* ==========================================================================
+   Inline PDF.js Canvas Viewer (Anti-Auto-Download / Anti-IDM Hijack)
+   ========================================================================== */
+.lok-pdf-viewer {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #E8EEF2;
+}
+
+.lok-pdf-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.75rem;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.76rem;
+}
+
+.lok-pdf-stage {
+    max-height: clamp(340px, 60vh, 520px);
+    overflow: auto;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.lok-pdf-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #FFFFFF;
+    border-radius: 6px;
+    box-shadow: 0 8px 22px -12px rgba(11, 19, 38, 0.35);
+    border: 1px solid rgba(43, 73, 99, 0.14);
+}
+
+/* ==========================================================================
    Strict Accessibility: Reduced Motion
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {

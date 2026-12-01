@@ -271,7 +271,20 @@ class OwaspSecurityAuditTest extends TestCase
         $res->assertOk();
         $res->assertHeader('Content-Type', 'application/pdf');
         $res->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringStartsWith('inline;', (string) $res->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF-1.4', $res->getContent());
+
+        // Mode ?preview=1 menyajikan octet-stream inline agar viewer PDF.js tidak dibajak download manager
+        $previewRes = $this->get('/media/'.$sampleCert->file_path.'?preview=1');
+        $previewRes->assertOk();
+        $previewRes->assertHeader('Content-Type', 'application/octet-stream');
+        $this->assertStringStartsWith('inline;', (string) $previewRes->headers->get('Content-Disposition'));
+
+        // Mode ?download=1 memaksa attachment hanya saat pengguna mengklik tombol Unduh
+        $dlRes = $this->get('/media/'.$sampleCert->file_path.'?download=1');
+        $dlRes->assertOk();
+        $dlRes->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('attachment;', (string) $dlRes->headers->get('Content-Disposition'));
     }
 
     public function test_supabase_storage_upload_proxy_dan_hapus_berjalan_aman(): void

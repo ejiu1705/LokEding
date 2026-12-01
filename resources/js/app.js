@@ -3,9 +3,175 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { animate as motionAnimate, hover as motionHover, press as motionPress } from 'motion';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 window.bootstrap = bootstrap;
 gsap.registerPlugin(ScrollTrigger);
+
+let pdfJsPromise = null;
+
+function withQueryParam(rawUrl, key, value) {
+    try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        parsed.searchParams.set(key, value);
+        return parsed.toString();
+    } catch {
+        const sep = rawUrl.includes('?') ? '&' : '?';
+        return `${rawUrl}${sep}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+    }
+}
+
+async function getPdfJs() {
+    if (!pdfJsPromise) {
+        pdfJsPromise = import('pdfjs-dist').then((mod) => {
+            mod.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+            return mod;
+        });
+    }
+    return pdfJsPromise;
+}
+
+/**
+ * [Tambahan di Luar Modul]
+ * Merender berkas PDF langsung ke <canvas> menggunakan Mozilla PDF.js (via ?preview=1)
+ * agar dokumen tampil seketika di semua browser/IDM/mobile tanpa memicu dialog unduh otomatis.
+ */
+async function renderPdfIntoContainer(container, url, title = 'Pratinjau Dokumen PDF') {
+    const token = String(Number(container.dataset.pdfRenderToken || '0') + 1);
+    container.dataset.pdfRenderToken = token;
+
+    const previewUrl = withQueryParam(url, 'preview', '1');
+    const downloadUrl = withQueryParam(url, 'download', '1');
+
+    container.innerHTML = `
+        <div class="lok-pdf-viewer">
+            <div class="lok-pdf-toolbar">
+                <span class="font-mono-tabular text-secondary fw-semibold" data-pdf-status>
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Memuat pratinjau PDF...
+                </span>
+                <div class="d-inline-flex align-items-center gap-1">
+                    <button type="button" class="btn btn-outline-slate btn-sm py-0 px-2" data-pdf-zoom-out title="Perkecil" disabled>
+                        <i class="bi bi-dash"></i>
+                    </button>
+                    <span class="font-mono-tabular px-1 text-secondary" data-pdf-zoom-label style="min-width: 44px; text-align: center;">100%</span>
+                    <button type="button" class="btn btn-outline-slate btn-sm py-0 px-2" data-pdf-zoom-in title="Perbesar" disabled>
+                        <i class="bi bi-plus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="lok-pdf-stage" data-pdf-stage data-lenis-prevent>
+                <div class="py-5 text-center text-secondary small">Menyiapkan halaman dokumen...</div>
+            </div>
+        </div>
+    `;
+
+    const statusEl = container.querySelector('[data-pdf-status]');
+    const stageEl = container.querySelector('[data-pdf-stage]');
+    const zoomOutBtn = container.querySelector('[data-pdf-zoom-out]');
+    const zoomInBtn = container.querySelector('[data-pdf-zoom-in]');
+    const zoomLabel = container.querySelector('[data-pdf-zoom-label]');
+
+    try {
+        const [pdfjsLib, response] = await Promise.all([
+            getPdfJs(),
+            fetch(previewUrl, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            }),
+        ]);
+
+        if (container.dataset.pdfRenderToken !== token) return;
+
+        if (!response.ok) {
+            throw new Error(`Dokumen tidak dapat dimuat (HTTP ${response.status}).`);
+        }
+
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (container.dataset.pdfRenderToken !== token) return;
+
+        const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+        if (container.dataset.pdfRenderToken !== token) return;
+
+        let zoom = 1.0;
+        const totalPages = pdfDoc.numPages;
+
+        const renderPages = async () => {
+            if (container.dataset.pdfRenderToken !== token) return;
+            stageEl.innerHTML = '';
+
+            const availWidth = stageEl.clientWidth > 160 ? stageEl.clientWidth - 28 : 660;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                if (container.dataset.pdfRenderToken !== token) return;
+
+                const page = await pdfDoc.getPage(pageNum);
+                const baseVp = page.getViewport({ scale: 1 });
+                const fitScale = Math.min(1.8, Math.max(0.55, availWidth / baseVp.width));
+                const cssScale = fitScale * zoom;
+                const renderViewport = page.getViewport({ scale: cssScale * dpr });
+                const cssViewport = page.getViewport({ scale: cssScale });
+
+                const canvas = document.createElement('canvas');
+                canvas.className = 'lok-pdf-canvas';
+                canvas.width = Math.floor(renderViewport.width);
+                canvas.height = Math.floor(renderViewport.height);
+                canvas.style.width = `${Math.floor(cssViewport.width)}px`;
+                canvas.style.maxWidth = zoom > 1 ? 'none' : '100%';
+                canvas.setAttribute('aria-label', `${title} — Halaman ${pageNum}`);
+                stageEl.appendChild(canvas);
+
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+                }
+            }
+
+            if (container.dataset.pdfRenderToken !== token) return;
+            if (statusEl) {
+                statusEl.textContent = `${totalPages} halaman · Pratinjau Langsung`;
+            }
+            if (zoomLabel) {
+                zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+            }
+            if (zoomOutBtn) zoomOutBtn.disabled = zoom <= 0.75;
+            if (zoomInBtn) zoomInBtn.disabled = zoom >= 2.0;
+        };
+
+        if (zoomOutBtn) {
+            zoomOutBtn.addEventListener('click', () => {
+                if (zoom > 0.75) {
+                    zoom = Math.max(0.75, Number((zoom - 0.25).toFixed(2)));
+                    renderPages();
+                }
+            });
+        }
+        if (zoomInBtn) {
+            zoomInBtn.addEventListener('click', () => {
+                if (zoom < 2.0) {
+                    zoom = Math.min(2.0, Number((zoom + 0.25).toFixed(2)));
+                    renderPages();
+                }
+            });
+        }
+
+        await renderPages();
+    } catch (err) {
+        if (container.dataset.pdfRenderToken !== token) return;
+        if (statusEl) statusEl.textContent = 'Pratinjau tidak tersedia';
+        if (stageEl) {
+            stageEl.innerHTML = `
+                <div class="p-4 text-center text-secondary small">
+                    <i class="bi bi-file-earmark-pdf fs-2 d-block mb-2" style="color: var(--itb-slate);"></i>
+                    <div class="mb-3">${esc(err?.message || 'Gagal merender pratinjau PDF di browser ini.')}</div>
+                    <a href="${esc(downloadUrl)}" class="btn btn-primary btn-sm" download>
+                        <i class="bi bi-download me-1"></i>Unduh Dokumen PDF
+                    </a>
+                </div>
+            `;
+        }
+    }
+}
 
 /**
  * Fungsi esc() anti-XSS untuk merender data API ke DOM (Modul IV & VI).
@@ -612,10 +778,26 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 6. Interactive Certificate Preview Lightbox Modal
+    // 6. Interactive Certificate Preview Lightbox Modal + Inline PDF.js Viewers
+    document.querySelectorAll('[data-pdf-viewer]').forEach((viewerEl) => {
+        const pdfUrl = viewerEl.getAttribute('data-pdf-url') || '';
+        const pdfTitle = viewerEl.getAttribute('data-pdf-title') || 'Pratinjau Sertifikat';
+        if (pdfUrl) {
+            renderPdfIntoContainer(viewerEl, pdfUrl, pdfTitle);
+        }
+    });
+
     const previewModalEl = document.getElementById('lokCertPreviewModal');
     if (previewModalEl) {
         const modal = new bootstrap.Modal(previewModalEl);
+        previewModalEl.addEventListener('hidden.bs.modal', () => {
+            const bodyEl = previewModalEl.querySelector('[data-modal-viewer]');
+            if (bodyEl) {
+                bodyEl.dataset.pdfRenderToken = String(Number(bodyEl.dataset.pdfRenderToken || '0') + 1);
+                bodyEl.innerHTML = '<div class="p-4 text-center text-secondary small">Memuat pratinjau dokumen...</div>';
+            }
+        });
+
         document.addEventListener('click', (e) => {
             const trigger = e.target.closest('[data-cert-preview]');
             if (!trigger) return;
@@ -637,6 +819,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (titleEl) titleEl.textContent = title;
             if (metaEl) metaEl.textContent = `${issuer} · No. ${number} · Terbit ${date}`;
 
+            if (dlEl) {
+                dlEl.href = url ? withQueryParam(url, 'download', '1') : '#';
+                dlEl.setAttribute('download', '');
+                dlEl.classList.toggle('d-none', !url);
+            }
+            if (credEl) {
+                credEl.href = credUrl || '#';
+                credEl.classList.toggle('d-none', !credUrl);
+            }
+
+            modal.show();
+
             if (bodyEl) {
                 bodyEl.innerHTML = '';
                 if (!url) {
@@ -645,14 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     empty.innerHTML = '<i class="bi bi-file-earmark-x fs-1 d-block mb-2"></i>Berkas dokumen belum tersedia.';
                     bodyEl.appendChild(empty);
                 } else if (isPdf) {
-                    const frame = document.createElement('iframe');
-                    frame.src = url;
-                    frame.title = title;
-                    frame.style.width = '100%';
-                    frame.style.height = 'clamp(320px, 60vh, 480px)';
-                    frame.style.border = '0';
-                    frame.className = 'rounded';
-                    bodyEl.appendChild(frame);
+                    renderPdfIntoContainer(bodyEl, url, title);
                 } else {
                     const img = document.createElement('img');
                     img.src = url;
@@ -662,17 +849,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     bodyEl.appendChild(img);
                 }
             }
-
-            if (dlEl) {
-                dlEl.href = url || '#';
-                dlEl.classList.toggle('d-none', !url);
-            }
-            if (credEl) {
-                credEl.href = credUrl || '#';
-                credEl.classList.toggle('d-none', !credUrl);
-            }
-
-            modal.show();
         });
     }
 

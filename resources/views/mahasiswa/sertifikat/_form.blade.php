@@ -79,9 +79,23 @@
         <div data-dropzone-preview></div>
     </div>
     @if (isset($sertifikat) && $sertifikat->fileUrl())
-        <div class="mt-2 small text-secondary">
-            <i class="bi bi-paperclip me-1"></i>Berkas tersimpan saat ini:
-            <a href="{{ $sertifikat->fileUrl() }}" target="_blank" rel="noopener" class="fw-semibold">Lihat dokumen terunggah</a>
+        <div class="mt-2 small text-secondary d-flex flex-wrap align-items-center gap-2">
+            <span><i class="bi bi-paperclip me-1"></i>Berkas tersimpan saat ini:</span>
+            <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none"
+                    data-cert-preview
+                    data-cert-title="{{ $sertifikat->judul }}"
+                    data-cert-issuer="{{ $sertifikat->penyelenggara }}"
+                    data-cert-number="{{ $sertifikat->nomor_sertifikat }}"
+                    data-cert-date="{{ $sertifikat->tanggal_terbit?->translatedFormat('d M Y') ?? '-' }}"
+                    data-cert-url="{{ $sertifikat->fileUrl() }}"
+                    data-cert-pdf="{{ $sertifikat->isPdf() ? '1' : '0' }}"
+                    data-cert-cred="{{ $sertifikat->tautan_kredensial ?? '' }}">
+                <i class="bi bi-eye me-1"></i>Pratinjau Dokumen
+            </button>
+            <span class="text-secondary">·</span>
+            <a href="{{ $sertifikat->downloadUrl() }}" class="fw-semibold text-decoration-none" download>
+                <i class="bi bi-download me-1"></i>Unduh
+            </a>
         </div>
     @endif
     @error('file_sertifikat')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
