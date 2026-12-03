@@ -23,7 +23,6 @@ class PasswordController extends Controller
             'password' => Hash::make($request->validated('password')),
         ]);
 
-        // Cabut seluruh token API lama, regenerasi session saat ini, & matikan sesi perangkat lain (OWASP Session Security)
         $user->tokens()->delete();
         $request->session()->regenerate();
 

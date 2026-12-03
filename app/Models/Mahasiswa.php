@@ -15,10 +15,6 @@ class Mahasiswa extends Model
     protected $table = 'mahasiswas';
 
     /**
-     * Daftar platform media sosial resmi yang didukung selain GitHub, LinkedIn, dan Website.
-     * Field `domains` membatasi domain resmi agar tautan wajib cocok dengan platform yang dipilih
-     * (kosong pada `lainnya` untuk mengizinkan tautan bebas berprotokol http/https).
-     *
      * @var array<string, array{label: string, icon: string, placeholder: string, domains: list<string>}>
      */
     public const SOSMED_PLATFORMS = [
@@ -36,8 +32,6 @@ class Mahasiswa extends Model
     ];
 
     /**
-     * Domain resmi untuk field tautan utama (GitHub & LinkedIn).
-     *
      * @var array<string, list<string>>
      */
     public const PRIMARY_LINK_DOMAINS = [
@@ -46,9 +40,6 @@ class Mahasiswa extends Model
     ];
 
     /**
-     * Memeriksa apakah host URL cocok secara ketat (domain utama atau subdomain sah)
-     * dengan daftar domain resmi platform. Mencegah pemalsuan seperti fakeinstagram.com.
-     *
      * @param  list<string>  $allowedDomains
      */
     public static function urlCocokDomain(string $url, array $allowedDomains): bool
@@ -85,9 +76,6 @@ class Mahasiswa extends Model
     }
 
     /**
-     * Kolom user_id dan dosen_id tidak dimasukkan ke $fillable bebas mahasiswa
-     * untuk mencegah manipulasi kepemilikan/perwalian via Mass Assignment (Modul VI).
-     *
      * @var list<string>
      */
     protected $fillable = [
@@ -163,9 +151,6 @@ class Mahasiswa extends Model
         return $this->hasMany(CatatanPembimbing::class);
     }
 
-    /**
-     * Local Query Scope untuk pencarian nama, NIM, atau headline (Modul II & III).
-     */
     public function scopeCari(Builder $query, ?string $kataKunci): Builder
     {
         $kataKunci = trim((string) $kataKunci);
@@ -234,9 +219,6 @@ class Mahasiswa extends Model
         return url('/media/'.ltrim($this->foto_profil, '/'));
     }
 
-    /**
-     * Menghasilkan tautan WhatsApp yang aman jika nomor telepon valid.
-     */
     public function whatsappUrl(): ?string
     {
         if (! $this->no_hp) {
@@ -256,8 +238,6 @@ class Mahasiswa extends Model
     }
 
     /**
-     * Gabungan terstruktur seluruh tautan eksternal (GitHub, LinkedIn, Website + Media Sosial Dinamis).
-     *
      * @return list<array{platform: string, label: string, icon: string, url: string}>
      */
     public function daftarTautanSosial(): array
@@ -314,8 +294,6 @@ class Mahasiswa extends Model
     }
 
     /**
-     * Menghitung persentase kelengkapan profil untuk indikator progres Dashboard Mahasiswa.
-     *
      * @return array{persen: int, item: list<array{label: string, selesai: bool}>}
      */
     public function ringkasanKelengkapan(int $jumlahSertifikat, int $jumlahPortofolio, int $jumlahKeahlian, int $jumlahPengalaman): array

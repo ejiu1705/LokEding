@@ -129,7 +129,6 @@ class PenggunaController extends Controller
         $this->authorize('kelola-pengguna');
         $data = $request->validated();
 
-        // Cegah Admin menurunkan perannya sendiri sehingga terkunci dari panel BAAK
         if ($request->user()->id === $pengguna->id && $data['role'] !== 'admin') {
             return redirect()->back()
                 ->withInput()
@@ -173,7 +172,6 @@ class PenggunaController extends Controller
                 $mhs->save();
             }
 
-            // Saat kata sandi direset oleh Admin, cabut seluruh token API & sesi aktif pengguna tersebut
             if ($passwordChanged) {
                 $pengguna->tokens()->delete();
                 if (config('session.driver') === 'database') {
@@ -198,13 +196,11 @@ class PenggunaController extends Controller
                 ->with('error', 'Anda tidak dapat menghapus akun admin yang sedang digunakan.');
         }
 
-        // Jaga integritas log audit verifikasi (mencegah cascade delete pada tabel verifikasis)
         if ($pengguna->verifikasis()->exists()) {
             return redirect()->route('admin.pengguna.index')
                 ->with('error', 'Akun verifikator ini tidak dapat dihapus karena tercatat pada riwayat audit verifikasi sertifikat.');
         }
 
-        // Kumpulkan daftar berkas fisik, hapus akun dari DB terlebih dahulu, baru hapus berkas fisik agar aman dari gagal DB
         $pengguna->load(['mahasiswa.sertifikats', 'mahasiswa.portofolios', 'dosen']);
         $pathsToDelete = [];
         if ($pengguna->mahasiswa) {

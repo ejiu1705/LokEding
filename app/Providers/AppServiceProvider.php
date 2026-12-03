@@ -30,7 +30,6 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
     }
 
     public function boot(): void
@@ -39,14 +38,11 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Modul III: Gunakan gaya paginasi Bootstrap 5
         Paginator::useBootstrapFive();
 
-        // Modul II & III & VI: Proteksi N+1 Lazy Loading & Anti-Mass Assignment ketat
         Model::preventLazyLoading(! app()->isProduction());
         Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
 
-        // Modul VI: Pendaftaran Policy Anti-IDOR / BOLA
         Gate::policy(Sertifikat::class, SertifikatPolicy::class);
         Gate::policy(Portofolio::class, PortofolioPolicy::class);
         Gate::policy(Keahlian::class, KeahlianPolicy::class);
@@ -54,19 +50,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Mahasiswa::class, MahasiswaPolicy::class);
         Gate::policy(Kategori::class, KategoriPolicy::class);
 
-        // Modul VI: Gate Anti-BFLA
         Gate::define('verifikasi-sertifikat', fn (User $user): bool => $user->hasRole('admin'));
         Gate::define('kelola-kategori', fn (User $user): bool => $user->hasRole('admin'));
         Gate::define('kelola-prodi', fn (User $user): bool => $user->hasRole('admin'));
         Gate::define('kelola-pengguna', fn (User $user): bool => $user->hasRole('admin'));
         Gate::define('lihat-bimbingan', fn (User $user): bool => $user->hasAnyRole(['dosen', 'admin']));
 
-        // Modul V & VI: Pembatasan percobaan login & endpoint API/media publik
         RateLimiter::for('login-attempt', fn (Request $request) => Limit::perMinute(10)->by(strtolower((string) $request->input('email')).'|'.$request->ip()));
         RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
         RateLimiter::for('media-access', fn (Request $request) => Limit::perMinute(120)->by(($request->user()?->id ?? 'guest').'|'.$request->ip()));
 
-        // Notifikasi angka dinamis untuk sidebar dan lonceng topbar sesuai peran & fungsinya
         View::composer(['partials.sidebar-nav', 'partials.topbar-notif'], SidebarBadgeComposer::class);
     }
 }

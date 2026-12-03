@@ -17,7 +17,6 @@
 @endsection
 
 @section('content')
-{{-- Ringkasan Identitas & Tautan Profil Publik --}}
 <div class="lok-blueprint-surface rounded-3 p-4 mb-4" data-reveal>
     <div class="row align-items-center g-3">
         <div class="col-lg-8">
@@ -56,7 +55,6 @@
     </div>
 </div>
 
-{{-- 4 KPI Utama dengan Count-Up Tabular --}}
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$mahasiswa->sertifikat_disetujui_count"
@@ -77,7 +75,6 @@
 </div>
 
 <div class="row g-4">
-    {{-- Kolom Kiri: Sertifikat Terbaru + Catatan Pembimbing --}}
     <div class="col-lg-8">
         <div class="lok-card mb-4" data-reveal data-reveal-delay="80">
             <div class="lok-card-header">
@@ -156,7 +153,6 @@
             @endif
         </div>
 
-        {{-- Catatan Dosen Pembimbing --}}
         <div class="lok-card" data-reveal data-reveal-delay="140">
             <div class="lok-card-header">
                 <div>
@@ -200,7 +196,6 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Ring Kelengkapan Profil & Pintasan Cepat --}}
     <div class="col-lg-4">
         <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="120">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Kelengkapan Profil Publik</h2>

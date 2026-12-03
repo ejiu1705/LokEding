@@ -26,7 +26,6 @@
 @endif
 
 <div class="container-fluid px-3 px-md-4 py-4 {{ ! $isOwner ? 'lok-print-owner-only' : '' }}" style="max-width: 1320px;">
-    {{-- Kartu Header Profil 2 Lapis (Terinspirasi keterbacaan struktur LinkedIn, beridentitas Swiss Academic ITB) --}}
     <div class="lok-card overflow-hidden mb-4" data-reveal>
         <div class="lok-blueprint-surface lok-profile-banner p-4 d-flex justify-content-between align-items-start">
             <span class="lok-reg-tag">
@@ -87,7 +86,6 @@
                 </div>
             </div>
 
-            {{-- Tab Filter Seksi Interaktif --}}
             <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top lok-no-print" id="profileSectionTabs">
                 <button type="button" class="lok-filter-pill active" data-tab="semua">Semua Bagian</button>
                 <button type="button" class="lok-filter-pill" data-tab="sertifikat">
@@ -103,11 +101,8 @@
         </div>
     </div>
 
-    {{-- Konten 2 Kolom Desktop (8/12 + 4/12) dan 1 Kolom Mobile --}}
     <div class="row g-4">
-        {{-- Kolom Utama (8/12) --}}
         <div class="col-lg-8 d-flex flex-column gap-4">
-            {{-- 1. Tentang --}}
             <section class="lok-card p-4" data-section-panel="tentang" data-reveal>
                 <h2 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">
                     <i class="bi bi-person-lines-fill me-2" style="color: var(--itb-cerulean);"></i>Tentang Mahasiswa
@@ -117,7 +112,6 @@
                 </p>
             </section>
 
-            {{-- 2. Sertifikat Terverifikasi (HANYA status disetujui!) --}}
             <section class="lok-card p-4" data-section-panel="sertifikat" data-reveal data-reveal-delay="60">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
@@ -187,7 +181,6 @@
                 @endif
             </section>
 
-            {{-- 3. Portofolio Karya --}}
             <section class="lok-card p-4" data-section-panel="portofolio" data-reveal data-reveal-delay="100">
                 <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">
                     <i class="bi bi-kanban-fill me-2" style="color: var(--itb-cerulean);"></i>Portofolio Karya
@@ -242,7 +235,6 @@
                 @endif
             </section>
 
-            {{-- 4. Pengalaman & Pencapaian --}}
             <section class="lok-card p-4" data-section-panel="pengalaman" data-reveal data-reveal-delay="140">
                 <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">
                     <i class="bi bi-briefcase-fill me-2" style="color: var(--itb-cerulean);"></i>Pengalaman &amp; Pencapaian
@@ -273,7 +265,6 @@
             </section>
         </div>
 
-        {{-- Kolom Samping (4/12): Statistik Ringkas, Keahlian, Tautan Eksternal, Dosen Pembimbing --}}
         <div class="col-lg-4 d-flex flex-column gap-4">
             <div class="lok-card p-4" data-reveal data-reveal-delay="80">
                 <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Statistik Ringkas</h2>

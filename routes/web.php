@@ -18,9 +18,6 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
-// =========================================================================
-// 1. Rute Publik (Pengunjung, Rekruter & Panitia Beasiswa tanpa login)
-// =========================================================================
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/direktori', [PublicController::class, 'direktori'])->name('direktori.index');
 Route::get('/cek-sertifikat', [PublicController::class, 'cekSertifikat'])
@@ -29,9 +26,6 @@ Route::get('/cek-sertifikat', [PublicController::class, 'cekSertifikat'])
 Route::get('/m/{nim}', [PublicController::class, 'profilByNim'])->name('profil.publik.nim');
 Route::get('/profil/{slug}', [PublicController::class, 'profilBySlug'])->name('profil.publik.slug');
 
-// =========================================================================
-// 2. Autentikasi Internal Kampus (Tanpa Register Mandiri — Akun Dikelola BAAK)
-// =========================================================================
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
@@ -41,18 +35,13 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    // Ubah kata sandi mandiri untuk seluruh civitas (Admin, Dosen, Mahasiswa)
     Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('akun.password.edit');
     Route::put('/akun/kata-sandi', [PasswordController::class, 'update'])->name('akun.password.update');
 
-    // Pengalih pintar menuju dashboard sesuai peran Spatie
     Route::get('/dashboard', fn () => redirect()->route(auth()->user()->dashboardRouteName()))
         ->name('dashboard');
 });
 
-// =========================================================================
-// 3. Rute Mahasiswa (role:mahasiswa + Policy Anti-IDOR per Model)
-// =========================================================================
 Route::middleware(['auth', 'role:mahasiswa'])
     ->prefix('mahasiswa')
     ->name('mahasiswa.')
@@ -60,7 +49,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::get('/dashboard', [MahasiswaDashboardController::class, 'index'])->name('dashboard');
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
-        // Cetak CV / Portofolio PDF khusus pemilik akun yang sedang login (anti-IDOR)
+
         Route::get('/profil/cetak', [ProfilController::class, 'cetak'])->name('profil.cetak');
 
         Route::resource('sertifikat', SertifikatController::class);
@@ -69,9 +58,6 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::resource('pengalaman', PengalamanController::class);
     });
 
-// =========================================================================
-// 4. Rute Dosen Pembimbing (role:dosen + Gate + MahasiswaPolicy Anti-IDOR)
-// =========================================================================
 Route::middleware(['auth', 'role:dosen', 'can:lihat-bimbingan'])
     ->prefix('dosen')
     ->name('dosen.')
@@ -88,9 +74,6 @@ Route::middleware(['auth', 'role:dosen', 'can:lihat-bimbingan'])
         Route::put('/profil', [DosenDashboardController::class, 'updateProfil'])->name('profil.update');
     });
 
-// =========================================================================
-// 5. Rute Admin Kampus / BAAK (role:admin + Gate Anti-BFLA)
-// =========================================================================
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -112,10 +95,6 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('pengguna', PenggunaController::class)->middleware('can:kelola-pengguna');
     });
 
-// =========================================================================
-// 6. Penyajian Media Storage Aman untuk Lokal & Vercel Serverless (Modul VII)
-//    Menggunakan prefix /media agar tidak bentrok dengan rute internal storage.local Laravel 13
-// =========================================================================
 Route::get('/media/{path}', [MediaController::class, 'show'])
     ->where('path', '.*')
     ->middleware('throttle:media-access')

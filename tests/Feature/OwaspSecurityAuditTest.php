@@ -53,7 +53,6 @@ class OwaspSecurityAuditTest extends TestCase
             'tahun' => 2026,
         ])->assertSessionHasErrors('tautan_demo');
 
-        // Sosial media dinamis juga menolak skema javascript:
         $this->actingAs($mhsA)->put(route('mahasiswa.profil.update'), [
             'name' => 'Fahrul Rhezi',
             'slug' => $mhsA->mahasiswa->slug,
@@ -101,7 +100,6 @@ class OwaspSecurityAuditTest extends TestCase
         $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $kategori = Kategori::firstOrFail();
 
-        // Tanggal terbit di masa depan wajib ditolak
         $this->actingAs($mhsA)->post(route('mahasiswa.sertifikat.store'), [
             'kategori_id' => $kategori->id,
             'judul' => 'Sertifikat Masa Depan',
@@ -111,7 +109,6 @@ class OwaspSecurityAuditTest extends TestCase
             'file_sertifikat' => UploadedFile::fake()->create('future.pdf', 100, 'application/pdf'),
         ])->assertSessionHasErrors('tanggal_terbit');
 
-        // Tanggal mulai pengalaman di masa depan wajib ditolak
         $this->actingAs($mhsA)->post(route('mahasiswa.pengalaman.store'), [
             'judul_posisi' => 'Magang Masa Depan',
             'organisasi' => 'PT Uji',
@@ -119,7 +116,6 @@ class OwaspSecurityAuditTest extends TestCase
             'tanggal_mulai' => '2099-05-01',
         ])->assertSessionHasErrors('tanggal_mulai');
 
-        // Anti duplikasi keahlian (case-insensitive) untuk mahasiswa yang sama
         $existingSkill = $mhsA->mahasiswa->keahlians()->firstOrFail();
         $this->actingAs($mhsA)->post(route('mahasiswa.keahlian.store'), [
             'nama_keahlian' => strtoupper($existingSkill->nama_keahlian),
@@ -170,7 +166,7 @@ class OwaspSecurityAuditTest extends TestCase
     public function test_anti_idor_dosen_a_ditolak_403_membuka_bimbingan_dosen_b(): void
     {
         $dosenA = User::where('email', 'dosen.a@campus.itb.ac.id')->firstOrFail();
-        // Rahmad Bagus Setyawan (250411100102) adalah mahasiswa bimbingan Dosen B
+
         $mhsBimbinganDosenB = Mahasiswa::where('nim', '250411100102')->firstOrFail();
 
         $this->actingAs($dosenA)
@@ -238,12 +234,10 @@ class OwaspSecurityAuditTest extends TestCase
         $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $mhsB = User::where('email', '250411100102@campus.itb.ac.id')->firstOrFail();
 
-        // Anti path traversal & folder di luar whitelist harus 404
         $this->get('/media/sertifikat/../../.env')->assertNotFound();
         $this->get('/media/sertifikat/..secret.pdf')->assertNotFound();
         $this->get('/media/private/rahasia.pdf')->assertNotFound();
 
-        // Sertifikat belum disetujui (menunggu) milik Fahrul tidak boleh diakses publik atau mahasiswa lain (403)
         $pendingCert = Sertifikat::menunggu()
             ->where('mahasiswa_id', $mhsA->mahasiswa->id)
             ->whereNotNull('file_path')
@@ -252,7 +246,6 @@ class OwaspSecurityAuditTest extends TestCase
         $this->get('/media/'.$pendingCert->file_path)->assertForbidden();
         $this->actingAs($mhsB)->get('/media/'.$pendingCert->file_path)->assertForbidden();
 
-        // Pemilik, dosen pembimbing, dan admin BOLEH melihatnya (200 OK + Cache-Control private, no-store)
         $ownerRes = $this->actingAs($mhsA)->get('/media/'.$pendingCert->file_path)->assertOk();
         $this->assertStringContainsString('private', (string) $ownerRes->headers->get('Cache-Control'));
         $this->assertStringContainsString('no-store', (string) $ownerRes->headers->get('Cache-Control'));
@@ -260,7 +253,6 @@ class OwaspSecurityAuditTest extends TestCase
         $this->actingAs($dosenA)->get('/media/'.$pendingCert->file_path)->assertOk();
         $this->actingAs($admin)->get('/media/'.$pendingCert->file_path)->assertOk();
 
-        // Fallback PDF Vercel untuk file contoh seeder yang SUDAH DISETUJUI tetap dapat diakses publik
         $sampleCert = Sertifikat::disetujui()
             ->whereNotNull('file_path')
             ->where('file_path', 'like', 'sertifikat/sample-%')
@@ -275,13 +267,11 @@ class OwaspSecurityAuditTest extends TestCase
         $this->assertStringStartsWith('inline;', (string) $res->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF-1.4', $res->getContent());
 
-        // Mode ?preview=1 menyajikan octet-stream inline agar viewer PDF.js tidak dibajak download manager
         $previewRes = $this->get('/media/'.$sampleCert->file_path.'?preview=1');
         $previewRes->assertOk();
         $previewRes->assertHeader('Content-Type', 'application/octet-stream');
         $this->assertStringStartsWith('inline;', (string) $previewRes->headers->get('Content-Disposition'));
 
-        // Mode ?download=1 memaksa attachment hanya saat pengguna mengklik tombol Unduh
         $dlRes = $this->get('/media/'.$sampleCert->file_path.'?download=1');
         $dlRes->assertOk();
         $dlRes->assertHeader('Content-Type', 'application/pdf');
@@ -313,14 +303,12 @@ class OwaspSecurityAuditTest extends TestCase
 
         $this->assertMatchesRegularExpression('#^sertifikat/[A-Za-z0-9]{40}\.pdf$#', $storedPath);
 
-        // Proxy baca melalui /media/{path} saat disk lokal kosong (skenario cold start Vercel)
         $res = $this->get('/media/'.$storedPath);
         $res->assertOk();
         $res->assertHeader('Content-Type', 'application/pdf');
         $res->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertSame($fakePdfBytes, $res->getContent());
 
-        // Hapus objek dari Supabase Storage
         $service->delete($storedPath);
 
         Http::assertSentCount(3);
@@ -361,14 +349,12 @@ class OwaspSecurityAuditTest extends TestCase
 
         $this->assertMatchesRegularExpression('#^foto-profil/[A-Za-z0-9]{40}\.png$#', $storedPath);
 
-        // Proxy baca melalui /media/{path} dari Vercel Private Blob saat disk lokal kosong
         $res = $this->get('/media/'.$storedPath);
         $res->assertOk();
         $res->assertHeader('Content-Type', 'image/png');
         $res->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertSame($fakePngBytes, $res->getContent());
 
-        // Hapus objek dari Vercel Private Blob
         $service->delete($storedPath);
 
         Http::assertSentCount(3);
@@ -380,7 +366,6 @@ class OwaspSecurityAuditTest extends TestCase
         $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
         $kategori = Kategori::firstOrFail();
 
-        // 1. Web upload sertifikat TIDAK dapat di-bypass dengan header Accept: application/json
         $this->actingAs($mhsA)
             ->withHeader('Accept', 'application/json')
             ->post(route('mahasiswa.sertifikat.store'), [
@@ -395,7 +380,6 @@ class OwaspSecurityAuditTest extends TestCase
 
         $this->flushHeaders();
 
-        // 2. Admin tidak boleh menurunkan perannya sendiri (self-demotion guard)
         $this->actingAs($admin)
             ->put(route('admin.pengguna.update', $admin), [
                 'name' => $admin->name,
@@ -408,7 +392,6 @@ class OwaspSecurityAuditTest extends TestCase
             ->assertSessionHasErrors('role');
         $this->assertTrue($admin->fresh()->hasRole('admin'));
 
-        // 3. Reset kata sandi pengguna oleh Admin mencabut token API Sanctum pengguna tersebut
         $mhsA->createToken('stolen-api-token');
         $this->assertSame(1, $mhsA->tokens()->count());
         $this->actingAs($admin)
@@ -425,7 +408,6 @@ class OwaspSecurityAuditTest extends TestCase
             ->assertRedirect(route('admin.pengguna.index'));
         $this->assertSame(0, $mhsA->fresh()->tokens()->count());
 
-        // 4. Akun admin yang memiliki riwayat audit verifikasi tidak boleh dihapus oleh admin lain
         $admin2 = User::factory()->create(['email' => 'admin2@campus.itb.ac.id']);
         $admin2->syncRoles(['admin']);
         $this->actingAs($admin2)
@@ -434,7 +416,6 @@ class OwaspSecurityAuditTest extends TestCase
             ->assertSessionHas('error');
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
 
-        // 5. Cross-role url.intended: Mahasiswa yang sebelumnya mengakses /admin/dashboard diarahkan aman ke /mahasiswa/dashboard
         $this->app['auth']->logout();
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
         $this->post(route('login'), [
@@ -443,7 +424,6 @@ class OwaspSecurityAuditTest extends TestCase
         ])->assertRedirect(route('mahasiswa.dashboard'));
         $this->post(route('logout'));
 
-        // 6. Rate-limit login menyatukan percobaan gagal NIM + Email untuk akun yang sama (maks 5)
         for ($i = 0; $i < 3; $i++) {
             $this->post(route('login'), ['email' => '250411100103', 'password' => 'salah']);
         }
@@ -453,7 +433,6 @@ class OwaspSecurityAuditTest extends TestCase
         $this->post(route('login'), ['email' => '250411100103', 'password' => 'password'])
             ->assertSessionHasErrors('email');
 
-        // 7. API Sanctum mendukung NIM dan menyertakan expires_at (masa berlaku 7 hari)
         $apiLogin = $this->postJson('/api/v1/login', [
             'email' => '250411100102',
             'password' => 'password',

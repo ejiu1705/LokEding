@@ -12,7 +12,6 @@ class UpdateProgramStudiRequest extends StoreProgramStudiRequest
      */
     public function rules(): array
     {
-        /** @var ProgramStudi $prodi */
         $prodi = $this->route('prodi');
 
         return [

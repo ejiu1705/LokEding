@@ -12,7 +12,6 @@ class UpdateKategoriRequest extends StoreKategoriRequest
      */
     public function rules(): array
     {
-        /** @var Kategori $kategori */
         $kategori = $this->route('kategori');
 
         return [

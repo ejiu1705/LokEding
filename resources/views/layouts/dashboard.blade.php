@@ -19,23 +19,19 @@
     @stack('styles')
 </head>
 <body class="lok-interactive-body">
-    {{-- Kanvas Geometris Interaktif Latar Belakang [Tambahan di Luar Modul] --}}
     <canvas id="lokBgCanvas" class="lok-bg-canvas" aria-hidden="true"></canvas>
 
     <div class="lok-shell">
-        {{-- Desktop Collapsible Sidebar --}}
         <aside class="lok-sidebar lok-sidebar-desktop" id="lokDesktopSidebar" aria-label="Menu Navigasi Utama">
             @include('partials.sidebar-nav')
         </aside>
 
-        {{-- Mobile/Tablet Offcanvas Drawer (< 992px) --}}
         <div class="offcanvas offcanvas-start border-0 p-0" tabindex="-1" id="lokMobileSidebar"
              aria-labelledby="lokMobileSidebarLabel" style="width: 274px; background: var(--itb-midnight);">
             <div class="visually-hidden" id="lokMobileSidebarLabel">Navigasi LokEding</div>
             @include('partials.sidebar-nav')
         </div>
 
-        {{-- Main Workspace --}}
         <div class="lok-main">
             <div class="lok-blueprint-accent-bar"></div>
 

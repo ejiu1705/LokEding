@@ -79,7 +79,6 @@ class VerifikasiController extends Controller
             'verifikasis.admin',
         ]);
 
-        // Ambil 1 berkas menunggu berikutnya untuk navigasi antrean cepat BAAK
         $antreanBerikutnya = Sertifikat::menunggu()
             ->where('id', '!=', $sertifikat->id)
             ->latest()
@@ -121,9 +120,6 @@ class VerifikasiController extends Controller
             ->with('popup_title', 'Keputusan Verifikasi Tersimpan');
     }
 
-    /**
-     * Halaman Riwayat Log Audit Verifikasi Lengkap untuk BAAK.
-     */
     public function riwayat(Request $request): View
     {
         $this->authorize('verifikasi-sertifikat');
@@ -154,9 +150,6 @@ class VerifikasiController extends Controller
         return view('admin.verifikasi.riwayat', compact('logs', 'verifikators', 'status', 'adminId', 'cari'));
     }
 
-    /**
-     * [Tambahan di Luar Modul] Ekspor rekap sertifikat kampus format CSV (UTF-8 BOM + proteksi Formula Injection).
-     */
     public function eksporCsv(Request $request): StreamedResponse
     {
         $this->authorize('verifikasi-sertifikat');
@@ -195,7 +188,7 @@ class VerifikasiController extends Controller
 
         return response()->streamDownload(function () use ($rows, $safeCell): void {
             $out = fopen('php://output', 'w');
-            // UTF-8 BOM agar Excel membaca karakter Indonesia dengan benar
+
             fwrite($out, "\xEF\xBB\xBF");
 
             fputcsv($out, [

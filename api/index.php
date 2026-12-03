@@ -1,7 +1,5 @@
 <?php
 
-// Entry point Vercel Serverless Runtime (PHP 8.5 via vercel-php)
-// Pastikan direktori tulis sementara (/tmp) tersedia karena filesystem serverless bersifat read-only.
 $tmpDirs = [
     '/tmp/storage/app/private',
     '/tmp/storage/app/private_vault',
@@ -18,7 +16,6 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
-// Normalisasi SCRIPT_NAME agar Symfony/Laravel tidak memotong prefix /api pada rute REST API /api/v1/*
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
 

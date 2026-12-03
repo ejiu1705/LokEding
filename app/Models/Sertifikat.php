@@ -21,9 +21,6 @@ class Sertifikat extends Model
     public const STATUS_DITOLAK = 'ditolak';
 
     /**
-     * mahasiswa_id dan status_verifikasi sengaja TIDAK dimasukkan ke $fillable
-     * sebagai perlindungan Mass Assignment (Modul III & VI).
-     *
      * @var list<string>
      */
     protected $fillable = [
@@ -68,9 +65,6 @@ class Sertifikat extends Model
         return $this->hasOne(Verifikasi::class)->latestOfMany('diverifikasi_pada');
     }
 
-    /**
-     * Local Query Scopes (Modul II).
-     */
     public function scopeDisetujui(Builder $query): Builder
     {
         return $query->where('status_verifikasi', self::STATUS_DISETUJUI);

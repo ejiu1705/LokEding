@@ -48,7 +48,6 @@ class ProfilController extends Controller
                 $mahasiswa->foto_profil = null;
             }
 
-            // NIM, Program Studi, & Angkatan dikunci BAAK (tidak ditimpa dari form mahasiswa)
             $mahasiswa->fill([
                 'headline' => $data['headline'],
                 'bio' => $data['bio'],
@@ -77,9 +76,6 @@ class ProfilController extends Controller
             ->with('popup_title', 'Profil Akademik Diperbarui');
     }
 
-    /**
-     * Halaman Cetak CV / Portofolio PDF khusus pemilik akun yang sedang login (anti-IDOR).
-     */
     public function cetak(Request $request): View
     {
         $mahasiswa = $request->user()->mahasiswa()->with([

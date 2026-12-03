@@ -96,7 +96,6 @@
                     @error('bio')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- Foto Profil + Pratinjau & Hapus Foto --}}
                 <div class="mb-4">
                     <label class="form-label">Foto Profil <span class="text-secondary fw-normal">(JPG/PNG/WEBP, maks 4 MB)</span></label>
                     @if ($mahasiswa->fotoUrl())
@@ -128,7 +127,6 @@
                     @error('foto_profil')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
-                {{-- Tautan Utama (GitHub, LinkedIn, Website) --}}
                 <h3 class="h6 fw-bold mb-3 pt-3 border-top" style="color: var(--itb-midnight);">Tautan Utama &amp; Media Sosial (http/https)</h3>
                 <div class="row g-3 mb-4">
                         <div class="col-md-4">
@@ -156,7 +154,6 @@
                     </div>
                 </div>
 
-                {{-- Repeater Dinamis Media Sosial Lainnya --}}
                 <div class="p-3 rounded-3 border mb-4" style="background: var(--bg-canvas);">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                         <div>
@@ -400,7 +397,6 @@ document.addEventListener('DOMContentLoaded', () => {
         syncHint();
     });
 
-    // Capture-phase guard agar form tidak terkirim & tombol tidak terkunci bila ada tautan tidak cocok platform
     form.addEventListener('submit', (e) => {
         let firstInvalid = null;
 

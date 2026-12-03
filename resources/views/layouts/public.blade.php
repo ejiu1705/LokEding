@@ -20,43 +20,35 @@
     @stack('styles')
 </head>
 <body class="lok-interactive-body">
-    {{-- Kanvas Geometris Interaktif Latar Belakang [Tambahan di Luar Modul] --}}
     <canvas id="lokBgCanvas" class="lok-bg-canvas" aria-hidden="true"></canvas>
 
     <div class="lok-shell">
-        {{-- Desktop Collapsible Sidebar (Menggantikan Navbar Atas) --}}
         <aside class="lok-sidebar lok-sidebar-desktop" id="lokDesktopSidebar" aria-label="Menu Navigasi Utama">
             @include('partials.sidebar-nav')
         </aside>
 
-        {{-- Mobile/Tablet Offcanvas Drawer (< 992px) --}}
         <div class="offcanvas offcanvas-start border-0 p-0" tabindex="-1" id="lokMobileSidebar"
              aria-labelledby="lokMobileSidebarLabel" style="width: 274px; background: var(--itb-midnight);">
             <div class="visually-hidden" id="lokMobileSidebarLabel">Navigasi LokEding ITB</div>
             @include('partials.sidebar-nav')
         </div>
 
-        {{-- Area Konten Utama --}}
         <div class="lok-main">
             <div class="lok-blueprint-accent-bar"></div>
 
-            {{-- Slim Contextual Topbar (Kontrol Sidebar + Quick Search + Status Sesi) --}}
             <header class="lok-topbar d-flex align-items-center justify-content-between gap-2 gap-sm-3">
                 <div class="d-flex align-items-center gap-2 min-w-0">
-                    {{-- Tombol Drawer Mobile --}}
                     <button class="btn btn-outline-slate btn-sm d-lg-none" type="button"
                             data-bs-toggle="offcanvas" data-bs-target="#lokMobileSidebar"
                             aria-controls="lokMobileSidebar" aria-label="Buka menu navigasi">
                         <i class="bi bi-list fs-5"></i>
                     </button>
 
-                    {{-- Tombol Lipat/Bentang Sidebar Desktop --}}
                     <button class="btn btn-outline-slate btn-sm d-none d-lg-inline-flex align-items-center justify-content-center"
                             type="button" id="lokSidebarToggle" title="Lipat / Bentangkan Sidebar" aria-label="Lipat atau bentangkan sidebar">
                         <i class="bi bi-layout-sidebar-inset"></i>
                     </button>
 
-                    {{-- Pencarian Cepat Direktori --}}
                     <form method="GET" action="{{ route('direktori.index') }}" class="d-none d-md-flex align-items-center" style="width: 310px;">
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-white border-end-0 text-secondary">
@@ -68,7 +60,6 @@
                         </div>
                     </form>
 
-                    {{-- Mobile Brand Ringkas --}}
                     <a href="{{ route('home') }}" class="d-md-none text-decoration-none">
                         <x-brand-mark :size="26" />
                     </a>

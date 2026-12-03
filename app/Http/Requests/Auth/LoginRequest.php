@@ -30,8 +30,6 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Mendukung masuk menggunakan Email Kampus, NIM Mahasiswa, maupun NIDN Dosen.
-     *
      * @return array<string, mixed>
      */
     public function rules(): array

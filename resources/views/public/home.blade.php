@@ -3,7 +3,6 @@
 @section('title', 'LokEding — Sistem Sertifikat & Portofolio Mahasiswa Institut Teknologi Bangkalan')
 
 @section('content')
-{{-- Functional Academic Header (Anti-AI-Slop: Langsung fungsional ke pencarian & data nyata ITB) --}}
 <section class="lok-blueprint-surface py-4 py-lg-5">
     <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1320px;">
         <div class="row g-4 align-items-center">
@@ -21,7 +20,6 @@
                     Telusuri rekam jejak kompetensi, sertifikasi profesi tervalidasi BAAK, karya perangkat lunak, dan pengalaman organisasi mahasiswa aktif Institut Teknologi Bangkalan.
                 </p>
 
-                {{-- Pencarian Cepat Langsung ke Direktori --}}
                 <form method="GET" action="{{ route('direktori.index') }}" class="p-2 rounded-3 bg-white shadow-lg mb-3" style="max-width: 620px;">
                     <div class="row g-2 align-items-center">
                         <div class="col-md-6">
@@ -47,7 +45,6 @@
                     </div>
                 </form>
 
-                {{-- Filter Cepat Keahlian Populer dari Database --}}
                 @if ($keahlianPopuler->isNotEmpty())
                     <div class="d-flex flex-wrap align-items-center gap-2 small">
                         <span class="font-mono-tabular" style="color: rgba(208, 235, 226, 0.72); font-size: 0.74rem;">Keahlian:</span>
@@ -62,7 +59,6 @@
                 @endif
             </div>
 
-            {{-- Panel Kanan: Statistik Nyata Database ITB --}}
             <div class="col-lg-5" data-reveal data-reveal-delay="120">
                 <div class="rounded-3 p-4"
                      style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(208, 235, 226, 0.22);">
@@ -122,7 +118,6 @@
     </div>
 </section>
 
-{{-- Sebaran Program Studi ITB --}}
 <section class="py-4 border-bottom" style="background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(6px); border-color: var(--border-subtle) !important;">
     <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -150,7 +145,6 @@
     </div>
 </section>
 
-{{-- Direktori Mahasiswa Unggulan --}}
 <section class="py-5">
     <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-reveal>
@@ -238,7 +232,6 @@
     </div>
 </section>
 
-{{-- Sertifikat Terverifikasi Terbaru + Alur 4 Aktor --}}
 <section class="py-5 border-top" style="background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); border-color: var(--border-subtle) !important;">
     <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="row g-4">
@@ -322,7 +315,6 @@
     </div>
 </section>
 
-{{-- Seksi Eksplisit: Tujuan & Peruntukan LokEding Institut Teknologi Bangkalan --}}
 <section class="py-5 border-top" style="border-color: var(--border-subtle) !important;">
     <div class="container-fluid px-3 px-md-4" style="max-width: 1320px;">
         <div class="mb-4" data-reveal>

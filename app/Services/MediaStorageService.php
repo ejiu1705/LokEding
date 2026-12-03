@@ -9,13 +9,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-/**
- * [Tambahan di Luar Modul]
- * Layanan penyimpanan berkas media terpadu:
- * 1. Supabase Storage REST API (jika SUPABASE_URL + SUPABASE_SECRET_KEY dikonfigurasi).
- * 2. Vercel Private Blob Storage API (otomatis aktif saat BLOB_READ_WRITE_TOKEN tersedia di Vercel).
- * 3. Lokal Storage::disk('public') untuk lingkungan Laragon & pengujian PHPUnit.
- */
 class MediaStorageService
 {
     public const ALLOWED_FOLDERS = ['sertifikat', 'portofolio', 'foto-profil', 'foto-dosen'];
@@ -55,7 +48,6 @@ class MediaStorageService
             return $stored;
         }
 
-        // Nama acak kriptografis (OWASP Upload Security — tidak pernah memakai nama asli file pengguna)
         $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'bin');
         $ext = preg_replace('/[^a-z0-9]/', '', $ext) ?: 'bin';
         $relativePath = $folder.'/'.Str::random(40).'.'.$ext;
@@ -74,8 +66,6 @@ class MediaStorageService
     }
 
     /**
-     * Mengambil konten berkas dari cloud storage aktif (Supabase Storage atau Vercel Private Blob).
-     *
      * @return array{body: string, mime: string}|null
      */
     public function fetchFromCloud(string $cleanPath): ?array
@@ -95,8 +85,6 @@ class MediaStorageService
     }
 
     /**
-     * Mengambil konten berkas dari Supabase Storage (mendukung bucket privat maupun publik).
-     *
      * @return array{body: string, mime: string}|null
      */
     public function fetchFromSupabase(string $cleanPath): ?array
@@ -136,8 +124,6 @@ class MediaStorageService
     }
 
     /**
-     * Mengambil konten berkas dari Vercel Private Blob Store menggunakan Bearer token server-side.
-     *
      * @return array{body: string, mime: string}|null
      */
     public function fetchFromVercelBlob(string $cleanPath): ?array
@@ -281,10 +267,6 @@ class MediaStorageService
     }
 
     /**
-     * Header autentikasi Supabase:
-     * - Kunci modern `sb_secret_*`: cukup `apikey` (API gateway Supabase menyisipkan JWT internal).
-     * - Kunci legacy `service_role` (JWT): menyertakan `apikey` + `Authorization: Bearer`.
-     *
      * @return array<string, string>
      */
     private function authHeaders(): array

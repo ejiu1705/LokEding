@@ -19,7 +19,6 @@
 @endphp
 
 <div class="lok-card p-4 p-md-5 mx-auto bg-white" style="max-width: 920px;" data-reveal>
-    {{-- Kop Resmi Institut Teknologi Bangkalan --}}
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-4 border-bottom" style="border-color: var(--itb-midnight) !important; border-width: 2px !important;">
         <div>
             <div class="font-mono-tabular small fw-bold text-uppercase" style="color: var(--itb-slate); letter-spacing: 0.08em;">
@@ -57,7 +56,6 @@
         </div>
     </div>
 
-    {{-- Ringkasan Diri --}}
     @if ($mahasiswa->bio)
         <section class="mb-4">
             <h3 class="h6 fw-bold text-uppercase mb-2" style="color: var(--itb-slate); letter-spacing: 0.05em;">Ringkasan Akademik</h3>
@@ -65,7 +63,6 @@
         </section>
     @endif
 
-    {{-- Sertifikat Terverifikasi BAAK --}}
     <section class="mb-4">
         <h3 class="h6 fw-bold text-uppercase mb-2" style="color: var(--itb-slate); letter-spacing: 0.05em;">
             Sertifikat Terverifikasi BAAK ({{ $mahasiswa->sertifikatDisetujui->count() }})
@@ -101,7 +98,6 @@
         @endif
     </section>
 
-    {{-- Portofolio Karya --}}
     @if ($mahasiswa->portofolios->isNotEmpty())
         <section class="mb-4">
             <h3 class="h6 fw-bold text-uppercase mb-2" style="color: var(--itb-slate); letter-spacing: 0.05em;">
@@ -125,7 +121,6 @@
         </section>
     @endif
 
-    {{-- Keahlian & Pengalaman --}}
     <div class="row g-4 mb-4">
         <div class="col-md-5">
             <h3 class="h6 fw-bold text-uppercase mb-2" style="color: var(--itb-slate); letter-spacing: 0.05em;">Keahlian</h3>
@@ -159,7 +154,6 @@
         </div>
     </div>
 
-    {{-- Tautan Media Sosial & Pengesahan --}}
     @if (! empty($daftarSosmed))
         <section class="mb-4 pt-3 border-top">
             <h3 class="h6 fw-bold text-uppercase mb-2" style="color: var(--itb-slate); letter-spacing: 0.05em;">Tautan &amp; Media Sosial</h3>

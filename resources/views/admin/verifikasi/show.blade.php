@@ -17,7 +17,6 @@
 
 @section('content')
 <div class="row g-4">
-    {{-- Kolom Kiri: Pratinjau Berkas Dokumen --}}
     <div class="col-lg-7">
         <div class="lok-card overflow-hidden mb-4" data-reveal>
             <div class="lok-card-header">
@@ -55,7 +54,6 @@
             </div>
         </div>
 
-        {{-- Riwayat Audit Verifikasi --}}
         <div class="lok-card p-4" data-reveal data-reveal-delay="120">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Riwayat Log Verifikasi</h2>
             @if ($sertifikat->verifikasis->isEmpty())
@@ -80,7 +78,6 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Metadata + Formulir Keputusan Verifikasi --}}
     <div class="col-lg-5">
         <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="80">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -91,7 +88,6 @@
             <h2 class="h5 fw-bold mb-1" style="color: var(--itb-midnight);">{{ $sertifikat->judul }}</h2>
             <div class="small text-secondary mb-3">{{ $sertifikat->penyelenggara }}</div>
 
-            {{-- Kotak Sorotan Khusus Nomor Sertifikat + Tombol Salin untuk Validasi Eksternal --}}
             <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between gap-2"
                  style="background: var(--itb-mint-soft); border: 1px solid var(--itb-cerulean);">
                 <div class="min-w-0">

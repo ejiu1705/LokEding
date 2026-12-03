@@ -1,4 +1,3 @@
-{{-- [Tambahan di Luar Modul] Modal Pratinjau Interaktif Dokumen Sertifikat (PDF/Gambar) --}}
 <div class="modal fade" id="lokCertPreviewModal" tabindex="-1" aria-labelledby="lokCertPreviewTitle" aria-hidden="true" data-lenis-prevent>
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">

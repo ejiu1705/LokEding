@@ -18,7 +18,6 @@ class MahasiswaController extends Controller
         $keahlian = trim((string) $request->query('keahlian', ''));
         $urut = (string) $request->query('urut', 'sertifikat');
 
-        // Modul VI: Whitelist kolom pengurutan anti-SQL Injection
         $urutValid = ['sertifikat', 'terbaru', 'angkatan'];
         if (! in_array($urut, $urutValid, true)) {
             $urut = 'sertifikat';

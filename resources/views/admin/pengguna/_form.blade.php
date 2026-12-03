@@ -58,7 +58,6 @@
     @error('program_studi_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>
 
-{{-- Bidang Khusus Mahasiswa --}}
 <div id="mahasiswaFields" class="p-3 rounded-3 border mb-4" style="background: var(--bg-canvas);">
     <div class="small fw-bold mb-2" style="color: var(--itb-slate);">Data Akademik &amp; Perwalian Mahasiswa</div>
     <div class="row g-3">
@@ -89,7 +88,6 @@
     </div>
 </div>
 
-{{-- Bidang Khusus Dosen --}}
 <div id="dosenFields" class="p-3 rounded-3 border mb-4" style="background: var(--bg-canvas);">
     <div class="small fw-bold mb-2" style="color: var(--itb-slate);">Data Kepegawaian Dosen Pembimbing</div>
     <div class="row g-3">

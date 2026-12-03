@@ -2,15 +2,7 @@
 @import "bootstrap-icons/font/bootstrap-icons.css";
 @import "lenis/dist/lenis.css";
 
-/* ==========================================================================
-   LokEding — Institut Teknologi Bangkalan (ITB)
-   Editorial / Swiss Academic Design System (Anti-AI-Slop)
-   Palet Kustom: #0B1326 | #2B4963 | #5B93A4 | #D0EBE2
-   [Tambahan di Luar Modul] Custom CSS Tokens, Interactive Canvas & Motion
-   ========================================================================== */
-
 :root {
-    /* Palet Kustom Resmi */
     --itb-midnight: #0B1326;
     --itb-slate: #2B4963;
     --itb-slate-hover: #213A50;
@@ -19,7 +11,6 @@
     --itb-mint: #D0EBE2;
     --itb-mint-soft: #E9F5F1;
 
-    /* Permukaan Editorial & Teks Berkontras Tinggi */
     --bg-canvas: #EEF5F3;
     --bg-surface: #FFFFFF;
     --bg-surface-glass: rgba(255, 255, 255, 0.92);
@@ -30,7 +21,6 @@
     --text-secondary: #3E5263;
     --text-muted: #5A6F80;
 
-    /* Status Semantik Verifikasi */
     --status-approved: #15803D;
     --status-approved-bg: #E6F6EC;
     --status-pending: #B45309;
@@ -38,7 +28,6 @@
     --status-rejected: #B91C1C;
     --status-rejected-bg: #FCE9E9;
 
-    /* Override Token Bootstrap 5.3.3 */
     --bs-primary: #2B4963;
     --bs-primary-rgb: 43, 73, 99;
     --bs-secondary: #5B93A4;
@@ -52,7 +41,6 @@
     --bs-font-sans-serif: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Dimensi & Motion */
     --sidebar-width: 276px;
     --sidebar-collapsed-width: 78px;
     --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -61,7 +49,6 @@
     --duration-slow: 460ms;
 }
 
-/* Base Typography & Editorial Polish (scroll halus dikelola oleh Lenis) */
 html {
     scroll-behavior: auto;
 }
@@ -76,7 +63,6 @@ body {
     overflow-x: hidden;
 }
 
-/* Latar Belakang Interaktif Non-Polosan (Grid Koordinat Teknik ITB + Mint Wash) */
 .lok-interactive-body {
     background-color: #EDF5F3;
     background-image:
@@ -98,7 +84,6 @@ body {
     opacity: 0.75;
 }
 
-/* Override Inline <code> agar selaras palet ITB (menghilangkan pink bawaan Bootstrap) */
 code {
     font-family: var(--bs-font-monospace);
     font-size: 0.85em;
@@ -126,7 +111,6 @@ footer code {
     font-variant-numeric: tabular-nums;
 }
 
-/* Brand Mark Hover Craft */
 .lok-brand-mark {
     display: inline-flex;
     align-items: center;
@@ -142,7 +126,6 @@ footer code {
     box-shadow: 0 6px 16px -6px rgba(91, 147, 164, 0.55);
 }
 
-/* Custom Scrollbar Halus */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -161,9 +144,6 @@ footer code {
     background: var(--itb-cerulean);
 }
 
-/* ==========================================================================
-   Architectural Blueprint Surface (Header Beranimasi + Cursor Spotlight)
-   ========================================================================== */
 .lok-blueprint-surface {
     background-color: var(--itb-midnight);
     background-image:
@@ -177,7 +157,6 @@ footer code {
     color: #FFFFFF;
 }
 
-/* Sapuan garis drafting halus melintasi header */
 .lok-blueprint-surface::before {
     content: "";
     position: absolute;
@@ -217,7 +196,6 @@ footer code {
     50% { background-position: 100% 50%; }
 }
 
-/* Live Status Dot (Tenang & Profesional) */
 .lok-live-dot {
     width: 7px;
     height: 7px;
@@ -269,9 +247,6 @@ footer code {
     color: var(--itb-slate);
 }
 
-/* ==========================================================================
-   Buttons & Tactile Micro-Physics
-   ========================================================================== */
 .btn {
     border-radius: 7px;
     font-weight: 600;
@@ -367,7 +342,6 @@ footer code {
     transform: translateY(-1px);
 }
 
-/* Form Controls */
 .form-control,
 .form-select {
     border-radius: 7px;
@@ -390,9 +364,6 @@ footer code {
     margin-bottom: 0.35rem;
 }
 
-/* ==========================================================================
-   Surfaces, Interactive Cards & Spotlight Sheen
-   ========================================================================== */
 .lok-card {
     background-color: var(--bg-surface-glass);
     backdrop-filter: blur(6px);
@@ -431,7 +402,6 @@ footer code {
     gap: 0.75rem;
 }
 
-/* KPI Stat Card with Structural Left Rail & Spotlight (transform dikelola Motion spring) */
 .lok-stat-card {
     background-color: var(--bg-surface-glass);
     background-image: radial-gradient(
@@ -497,7 +467,6 @@ footer code {
     color: var(--itb-mint);
 }
 
-/* Status Badges */
 .lok-badge {
     display: inline-flex;
     align-items: center;
@@ -551,9 +520,6 @@ footer code {
     color: var(--itb-midnight);
 }
 
-/* ==========================================================================
-   Unified Collapsible Sidebar Shell (#0B1326 Deep Midnight)
-   ========================================================================== */
 .lok-shell {
     display: flex;
     min-height: 100vh;
@@ -641,14 +607,12 @@ footer code {
     color: var(--itb-mint);
 }
 
-/* Scroll Container Sidebar agar Footer Tidak Terpotong di Layar Pendek */
 .lok-sidebar-scroll {
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
 }
 
-/* Badge Angka Notifikasi Dinamis Sidebar */
 .lok-nav-badge {
     margin-left: auto;
     display: inline-flex;
@@ -694,7 +658,6 @@ footer code {
     border: 1px solid rgba(208, 235, 226, 0.2);
 }
 
-/* Desktop Collapsed Rail Mode */
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop {
     width: var(--sidebar-collapsed-width);
 }
@@ -763,9 +726,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     box-shadow: 0 10px 26px -18px rgba(11, 19, 38, 0.26);
 }
 
-/* ==========================================================================
-   Filter Pills, Tabs & Avatar
-   ========================================================================== */
 .lok-filter-pill {
     display: inline-flex;
     align-items: center;
@@ -833,9 +793,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     z-index: 2;
 }
 
-/* ==========================================================================
-   Skill Meter, Analytics Bars & Timeline
-   ========================================================================== */
 .lok-progress-track {
     height: 8px;
     border-radius: 4px;
@@ -892,9 +849,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     box-shadow: 0 0 0 4px rgba(91, 147, 164, 0.22);
 }
 
-/* ==========================================================================
-   Interactive Dropzone Upload [Tambahan di Luar Modul]
-   ========================================================================== */
 .lok-dropzone {
     border: 1.5px dashed var(--border-strong);
     border-radius: 9px;
@@ -915,9 +869,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     transform: scale(1.01);
 }
 
-/* ==========================================================================
-   Tables & Pagination
-   ========================================================================== */
 .lok-table thead th {
     background-color: var(--bg-canvas);
     color: var(--text-secondary);
@@ -960,9 +911,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     color: #FFFFFF;
 }
 
-/* ==========================================================================
-   Skeleton Shimmer & Toast Notification
-   ========================================================================== */
 .lok-skeleton {
     background: linear-gradient(90deg, #E2EEEC 25%, #F4FAF8 50%, #E2EEEC 75%);
     background-size: 200% 100%;
@@ -1010,9 +958,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ==========================================================================
-   Staggered Reveal Choreography (Digerakkan oleh GSAP + ScrollTrigger)
-   ========================================================================== */
 .js-ready [data-reveal] {
     opacity: 0;
     will-change: transform, opacity;
@@ -1022,7 +967,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     opacity: 1;
 }
 
-/* SVG Completeness Ring */
 .lok-ring-track {
     stroke: var(--bg-subtle);
 }
@@ -1032,7 +976,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     stroke-linecap: round;
 }
 
-/* Topbar Notification Bell Counter */
 .lok-topbar-notif-dot {
     position: absolute;
     top: -6px;
@@ -1067,7 +1010,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     color: var(--itb-mint);
 }
 
-/* Centered Animated Success Popup SVG Checkmark */
 .lok-popup-ring {
     stroke-dasharray: 184;
     stroke-dashoffset: 184;
@@ -1090,14 +1032,12 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     to { stroke-dashoffset: 0; }
 }
 
-/* Highlight Kartu Portofolio saat Dibuka via Anchor #portofolio-{id} */
 :target > .lok-portfolio-anchor {
     border-color: var(--itb-cerulean) !important;
     box-shadow: 0 0 0 3px rgba(91, 147, 164, 0.28) !important;
     background-color: #FFFFFF !important;
 }
 
-/* Responsive Adjustments */
 @media (max-width: 991.98px) {
     .lok-sidebar-desktop {
         display: none;
@@ -1108,9 +1048,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     }
 }
 
-/* ==========================================================================
-   Mode Cetak / Simpan PDF Bersih (@media print) [Tambahan di Luar Modul]
-   ========================================================================== */
 @media print {
     body,
     .lok-interactive-body {
@@ -1175,9 +1112,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     display: none;
 }
 
-/* ==========================================================================
-   Inline PDF.js Canvas Viewer (Anti-Auto-Download / Anti-IDM Hijack)
-   ========================================================================== */
 .lok-pdf-viewer {
     display: flex;
     flex-direction: column;
@@ -1218,9 +1152,6 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     border: 1px solid rgba(43, 73, 99, 0.14);
 }
 
-/* ==========================================================================
-   Strict Accessibility: Reduced Motion
-   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;

@@ -9,10 +9,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
-/**
- * Menghitung angka & daftar notifikasi aksi/permintaan tertunda pada sidebar dan lonceng topbar.
- * Di-cache per request memakai once() dan bebas N+1 Lazy Loading.
- */
 class SidebarBadgeComposer
 {
     public function compose(View $view): void
@@ -27,24 +23,21 @@ class SidebarBadgeComposer
     private function hitungNotifikasi(): array
     {
         $data = [
-            // Admin
+
             'admin_verifikasi_menunggu' => 0,
             'admin_tanpa_dosen' => 0,
             'admin_total_permintaan' => 0,
 
-            // Dosen
             'dosen_bimbingan_perhatian' => 0,
             'dosen_bimbingan_menunggu' => 0,
             'dosen_bimbingan_ditolak' => 0,
 
-            // Mahasiswa
             'mhs_nim' => null,
             'mhs_catatan_baru' => 0,
             'mhs_sertifikat_ditolak' => 0,
             'mhs_sertifikat_menunggu' => 0,
             'mhs_profil_belum_lengkap' => 0,
 
-            // Lonceng Topbar & Avatar Sidebar
             'avatar_url' => null,
             'notif_total' => 0,
             'notif_tone' => 'pending',

@@ -11,7 +11,6 @@
 @endsection
 
 @section('content')
-{{-- Filter & Pencarian (Modul III: when + withQueryString) --}}
 <div class="lok-card p-3 mb-4" data-reveal>
     <form method="GET" action="{{ route('mahasiswa.sertifikat.index') }}" class="row g-2 align-items-center">
         <div class="col-md-5">

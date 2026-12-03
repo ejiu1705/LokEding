@@ -15,10 +15,9 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $prodis = ProgramStudi::all()->keyBy('kode_prodi');
-        // Hitung bcrypt sekali saja agar seeding 42 akun (dan seluruh PHPUnit test) berjalan super cepat
+
         $defaultPasswordHash = Hash::make('password');
 
-        // 1. Admin Kampus (Staf BAAK Kemahasiswaan Institut Teknologi Bangkalan)
         $admin = User::updateOrCreate(
             ['email' => 'admin@campus.itb.ac.id'],
             [
@@ -29,7 +28,6 @@ class UserSeeder extends Seeder
         );
         $admin->syncRoles(['admin']);
 
-        // 2. 5 Dosen Pembimbing Akademik (1 homebase per Program Studi)
         $dosenData = [
             'A' => [
                 'email' => 'dosen.a@campus.itb.ac.id',
@@ -96,7 +94,6 @@ class UserSeeder extends Seeder
             $dosens[$kode] = $dosen;
         }
 
-        // 3. 9 Mahasiswa Inti Angkatan 2025 (NIM diawali 25, email resmi NIM@campus.itb.ac.id)
         $mahasiswaInti = [
             [
                 'name' => 'Fahrul Rhezi',
@@ -258,10 +255,8 @@ class UserSeeder extends Seeder
             ],
         ];
 
-        // 4. 27 Mahasiswa Dummy Realistis Lintas Prodi & Multi-Angkatan (2022–2025)
-        //    Format email seragam: NIM@campus.itb.ac.id, password seragam: password
         $mahasiswaDummy = [
-            // Angkatan 2022 (Tingkat Akhir / Siap Wisuda)
+
             ['Achmad Fauzi Rahman', '220411100001', 'TIF', 'A', 2022, 'Machine Learning & Computer Vision Researcher', '081331002201', true, [['platform' => 'kaggle', 'label' => 'Kaggle', 'url' => 'https://kaggle.com/achmadfauzi']]],
             ['Siti Nur Halimah', '220411100002', 'SIF', 'B', 2022, 'Enterprise ERP & Digital Governance Analyst', '081331002202', false, [['platform' => 'medium', 'label' => 'Medium', 'url' => 'https://medium.com/@sitinurhalimah']]],
             ['Bagas Adi Pratama', '220411100003', 'RPL', 'C', 2022, 'Software Architect & Microservices Enthusiast', '081331002203', true, [['platform' => 'youtube', 'label' => 'YouTube', 'url' => 'https://youtube.com/@bagaspratamadev']]],
@@ -269,7 +264,6 @@ class UserSeeder extends Seeder
             ['Hendra Kurniawan', '220411100005', 'TIN', 'E', 2022, 'Lean Manufacturing & Ergonomics Analyst', '081331002205', true, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/hendrakurniawan.tin']]],
             ['Nadia Safitri Putri', '220411100006', 'TIF', 'A', 2022, 'Frontend Performance & Design Systems Engineer', '081331002206', true, [['platform' => 'dribbble', 'label' => 'Dribbble', 'url' => 'https://dribbble.com/nadiasafitri']]],
 
-            // Angkatan 2023 (Magang Industri & PKM)
             ['Fajar Ramadhan Putra', '230411100011', 'TIF', 'A', 2023, 'Cloud Infrastructure & Kubernetes Learner', '081331002311', false, [['platform' => 'x', 'label' => 'X (Twitter)', 'url' => 'https://x.com/fajarcloud']]],
             ['Aulia Rahmawati', '230411100012', 'SIF', 'B', 2023, 'Data Analytics & Business Process Modeler', '081331002312', true, [['platform' => 'kaggle', 'label' => 'Kaggle', 'url' => 'https://kaggle.com/auliarahma']]],
             ['Rizky Maulana Yusuf', '230411100013', 'RPL', 'C', 2023, 'Flutter Mobile & REST API Developer', '081331002313', true, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/rizkyflutter']]],
@@ -279,7 +273,6 @@ class UserSeeder extends Seeder
             ['Mochammad Ilham', '230411100017', 'TIF', 'A', 2023, 'Cybersecurity Penetration Testing Enthusiast', '081331002317', false, [['platform' => 'x', 'label' => 'X Security', 'url' => 'https://x.com/ilhamsec']]],
             ['Lailatul Maghfiroh', '230411100018', 'SIF', 'B', 2023, 'IT Audit & Digital Transformation Student', '081331002318', true, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/lailatul.sif']]],
 
-            // Angkatan 2024 (Aktif Organisasi & Lomba)
             ['Dimas Anggara Wijaya', '240411100021', 'TIF', 'A', 2024, 'Backend PHP Laravel & PostgreSQL Developer', '081331002421', true, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/dimasanggara.dev']]],
             ['Anisa Fitriani', '240411100022', 'SIF', 'B', 2024, 'Product Management & UI Prototyping', '081331002422', true, [['platform' => 'behance', 'label' => 'Behance', 'url' => 'https://behance.net/anisafitriani']]],
             ['Alvin Hidayat', '240411100023', 'RPL', 'C', 2024, 'Full-Stack Web & TypeScript Enthusiast', '081331002423', false, [['platform' => 'x', 'label' => 'X (Twitter)', 'url' => 'https://x.com/alvinhidayat_ts']]],
@@ -288,7 +281,6 @@ class UserSeeder extends Seeder
             ['Nurul Aini Azzahra', '240411100026', 'TIN', 'E', 2024, 'Quality Assurance & Six Sigma Green Belt Learner', '081331002426', false, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/nurulaini.tin']]],
             ['Rendi Setiawan', '240411100027', 'TEL', 'D', 2024, 'Embedded C & Smart Agriculture Sensor', '081331002427', false, [['platform' => 'telegram', 'label' => 'Telegram', 'url' => 'https://t.me/rendisetiawan']]],
 
-            // Tambahan Angkatan 2025 (NIM awalan 25)
             ['Nabila Khairunnisa', '250411100110', 'SIF', 'B', 2025, 'Digital Business & SQL Reporting Student', '081331002510', true, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/nabilakhairunnisa']]],
             ['Yoga Pratama Putra', '250411100111', 'RPL', 'C', 2025, 'Web Engineering & Bootstrap UI Builder', '081331002511', false, [['platform' => 'tiktok', 'label' => 'TikTok Coding', 'url' => 'https://tiktok.com/@yogacodes']]],
             ['Syarifah Maulidiyah', '250411100112', 'TEL', 'D', 2025, 'Microcontroller & Digital Signal Student', '081331002512', true, [['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/syarifah.tel']]],

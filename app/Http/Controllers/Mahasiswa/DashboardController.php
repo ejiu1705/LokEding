@@ -37,7 +37,6 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        // Tandai SELURUH catatan belum dibaca milik mahasiswa agar badge tidak nyangkut jika > 4 catatan
         $catatanBelumDibacaIds = $mahasiswa->catatanPembimbings()
             ->whereNull('dibaca_pada')
             ->pluck('id');

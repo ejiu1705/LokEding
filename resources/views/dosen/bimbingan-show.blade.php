@@ -15,9 +15,7 @@
 
 @section('content')
 <div class="row g-4">
-    {{-- Kolom Kiri: Sertifikat, Portofolio, Pengalaman --}}
     <div class="col-lg-8">
-        {{-- Seluruh Sertifikat Mahasiswa (termasuk menunggu/ditolak untuk pembinaan) --}}
         <div class="lok-card mb-4" data-reveal>
             <div class="lok-card-header">
                 <div>
@@ -80,7 +78,6 @@
             @endif
         </div>
 
-        {{-- Portofolio Karya --}}
         <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="80">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Portofolio Karya ({{ $mahasiswa->portofolios->count() }})</h2>
             @if ($mahasiswa->portofolios->isEmpty())
@@ -113,7 +110,6 @@
             @endif
         </div>
 
-        {{-- Pengalaman --}}
         <div class="lok-card p-4" data-reveal data-reveal-delay="120">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Riwayat Pengalaman ({{ $mahasiswa->pengalamans->count() }})</h2>
             @if ($mahasiswa->pengalamans->isEmpty())
@@ -138,7 +134,6 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Biodata Kontak, Keahlian & Catatan Rekomendasi Pembimbing --}}
     <div class="col-lg-4">
         <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="40">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
@@ -190,7 +185,6 @@
             @endif
         </div>
 
-        {{-- Form Kirim Catatan & Rekomendasi Pembimbing --}}
         <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="110">
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Tulis Catatan / Rekomendasi</h2>
             <p class="small text-secondary mb-3">Catatan akan langsung tampil di dashboard mahasiswa bimbingan ini.</p>
@@ -219,7 +213,6 @@
             </form>
         </div>
 
-        {{-- Riwayat Catatan Terkirim --}}
         <div class="lok-card p-4" data-reveal data-reveal-delay="160">
             <h3 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Riwayat Catatan ({{ $mahasiswa->catatanPembimbings->count() }})</h3>
             @if ($mahasiswa->catatanPembimbings->isEmpty())

@@ -10,7 +10,6 @@ class UpdateSertifikatRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var Sertifikat|null $sertifikat */
         $sertifikat = $this->route('sertifikat');
 
         return $sertifikat !== null && ($this->user()?->can('update', $sertifikat) ?? false);
@@ -31,7 +30,6 @@ class UpdateSertifikatRequest extends FormRequest
      */
     public function rules(): array
     {
-        /** @var Sertifikat $sertifikat */
         $sertifikat = $this->route('sertifikat');
 
         return [

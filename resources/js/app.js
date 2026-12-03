@@ -31,11 +31,6 @@ async function getPdfJs() {
     return pdfJsPromise;
 }
 
-/**
- * [Tambahan di Luar Modul]
- * Merender berkas PDF langsung ke <canvas> menggunakan Mozilla PDF.js (via ?preview=1)
- * agar dokumen tampil seketika di semua browser/IDM/mobile tanpa memicu dialog unduh otomatis.
- */
 async function renderPdfIntoContainer(container, url, title = 'Pratinjau Dokumen PDF') {
     const token = String(Number(container.dataset.pdfRenderToken || '0') + 1);
     container.dataset.pdfRenderToken = token;
@@ -173,9 +168,6 @@ async function renderPdfIntoContainer(container, url, title = 'Pratinjau Dokumen
     }
 }
 
-/**
- * Fungsi esc() anti-XSS untuk merender data API ke DOM (Modul IV & VI).
- */
 export function esc(value) {
     if (value === null || value === undefined) {
         return '';
@@ -189,9 +181,6 @@ export function esc(value) {
         .replace(/'/g, '&#039;');
 }
 
-/**
- * Toast notifikasi interaktif LokEding [Tambahan di Luar Modul].
- */
 export function showToast(message, type = 'success') {
     let stack = document.getElementById('lokToastStack');
     if (!stack) {
@@ -226,10 +215,6 @@ export function showToast(message, type = 'success') {
     }, 3400);
 }
 
-/**
- * [Tambahan di Luar Modul]
- * Inisialisasi Lenis Smooth Scroll tersinkronisasi dengan GSAP Ticker & ScrollTrigger.
- */
 function initLenisSmoothScroll(prefersReduced) {
     if (prefersReduced) return null;
 
@@ -248,13 +233,11 @@ function initLenisSmoothScroll(prefersReduced) {
     });
     gsap.ticker.lagSmoothing(0);
 
-    // Hentikan Lenis sementara saat modal/offcanvas terbuka agar scroll internal tetap natural
     document.addEventListener('show.bs.modal', () => lenis.stop());
     document.addEventListener('hidden.bs.modal', () => lenis.start());
     document.addEventListener('show.bs.offcanvas', () => lenis.stop());
     document.addEventListener('hidden.bs.offcanvas', () => lenis.start());
 
-    // Smooth scroll ke anchor hash jika URL mengandung #portofolio-{id}
     if (window.location.hash) {
         const target = document.querySelector(window.location.hash);
         if (target) {
@@ -265,10 +248,6 @@ function initLenisSmoothScroll(prefersReduced) {
     return lenis;
 }
 
-/**
- * [Tambahan di Luar Modul]
- * Koreografi GSAP + ScrollTrigger untuk reveal kartu, count-up KPI, progress bar, dan SVG ring.
- */
 function initGsapChoreography(prefersReduced) {
     const revealEls = document.querySelectorAll('[data-reveal]');
 
@@ -294,7 +273,6 @@ function initGsapChoreography(prefersReduced) {
         return;
     }
 
-    // 1. Staggered Reveal dengan GSAP + ScrollTrigger
     revealEls.forEach((el) => {
         const delaySec = Math.min(0.45, Number(el.getAttribute('data-reveal-delay') || 0) / 1000);
         gsap.fromTo(
@@ -317,7 +295,6 @@ function initGsapChoreography(prefersReduced) {
         );
     });
 
-    // 2. GSAP Count-Up Angka KPI Tabular
     document.querySelectorAll('[data-count-to]').forEach((el) => {
         const target = parseInt(el.getAttribute('data-count-to') || '0', 10);
         if (Number.isNaN(target) || target === 0) {
@@ -340,7 +317,6 @@ function initGsapChoreography(prefersReduced) {
         });
     });
 
-    // 3. GSAP Progress Bars saat memasuki viewport
     document.querySelectorAll('[data-bar-width]').forEach((bar) => {
         const pct = Math.max(0, Math.min(100, Number(bar.getAttribute('data-bar-width') || 0)));
         gsap.fromTo(
@@ -359,7 +335,6 @@ function initGsapChoreography(prefersReduced) {
         );
     });
 
-    // 4. GSAP SVG Profile Completeness Ring
     document.querySelectorAll('[data-ring-progress]').forEach((circle) => {
         const pct = Math.max(0, Math.min(100, Number(circle.getAttribute('data-ring-progress') || 0)));
         const radius = Number(circle.getAttribute('r') || 40);
@@ -382,14 +357,9 @@ function initGsapChoreography(prefersReduced) {
     });
 }
 
-/**
- * [Tambahan di Luar Modul]
- * Mikro-interaksi fisika pegas menggunakan Motion (motion v14) untuk tombol, kartu, & badge notifikasi.
- */
 function initMotionMicroInteractions(prefersReduced) {
     if (prefersReduced) return;
 
-    // 1. Pop pegas pada badge notifikasi sidebar & lonceng topbar saat muncul
     const badges = document.querySelectorAll('.lok-nav-badge, .lok-topbar-notif-dot');
     if (badges.length > 0) {
         badges.forEach((badge, idx) => {
@@ -401,13 +371,11 @@ function initMotionMicroInteractions(prefersReduced) {
         });
     }
 
-    // 2. Sentuhan pegas (press) pada tombol primer, tombol mint, & filter pill
     motionPress('.btn-primary, .btn-mint, .lok-filter-pill', (el) => {
         motionAnimate(el, { scale: 0.965 }, { duration: 0.12 });
         return () => motionAnimate(el, { scale: 1 }, { type: 'spring', stiffness: 420, damping: 24 });
     });
 
-    // 3. Hover pegas halus pada kartu KPI & ikon brand LokEding
     motionHover('.lok-stat-card', (el) => {
         motionAnimate(el, { y: -3 }, { type: 'spring', stiffness: 360, damping: 26 });
         return () => motionAnimate(el, { y: 0 }, { type: 'spring', stiffness: 340, damping: 28 });
@@ -419,11 +387,6 @@ function initMotionMicroInteractions(prefersReduced) {
     });
 }
 
-/**
- * [Tambahan di Luar Modul]
- * Kanvas Geometris Interaktif ITB (palet #2B4963 / #5B93A4 / #D0EBE2):
- * Titik simpul teknik bergerak lembut dan membentuk garis koordinat saat kursor mendekat.
- */
 function initInteractiveBackground(prefersReduced) {
     const canvas = document.getElementById('lokBgCanvas');
     if (!canvas || prefersReduced) return;
@@ -544,10 +507,6 @@ function initInteractiveBackground(prefersReduced) {
     });
 }
 
-/**
- * [Tambahan di Luar Modul]
- * Pelacakan posisi kursor pada kartu interaktif & header blueprint untuk spotlight halus.
- */
 function initCursorSpotlight(prefersReduced) {
     if (prefersReduced) return;
 
@@ -592,14 +551,12 @@ window.LokEding = {
 document.addEventListener('DOMContentLoaded', () => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // 0. Inisialisasi Lenis, GSAP + ScrollTrigger, Motion, Kanvas Interaktif, & Cursor Spotlight
     window.LokEding.lenis = initLenisSmoothScroll(prefersReduced);
     initGsapChoreography(prefersReduced);
     initMotionMicroInteractions(prefersReduced);
     initInteractiveBackground(prefersReduced);
     initCursorSpotlight(prefersReduced);
 
-    // 1. Toggle Lipat/Bentang Sidebar Desktop (disimpan di localStorage)
     const sidebarToggle = document.getElementById('lokSidebarToggle');
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', () => {
@@ -609,7 +566,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Scroll-aware topbar shadow
     const topbar = document.querySelector('.lok-topbar');
     if (topbar) {
         const syncTopbar = () => topbar.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -617,7 +573,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('scroll', syncTopbar, { passive: true });
     }
 
-    // 3. Delegated Copy-to-Clipboard Buttons (mendukung elemen statis & kartu dinamis API)
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-copy-text]');
         if (!btn) return;
@@ -637,7 +592,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 4. Interactive Drag-and-Drop File Upload Zone (maks 4 MB aman Vercel) [Tambahan di Luar Modul]
     document.querySelectorAll('[data-dropzone]').forEach((zone) => {
         const input = zone.querySelector('input[type="file"]');
         const previewBox = zone.querySelector('[data-dropzone-preview]');
@@ -725,11 +679,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Submit Loading State + Validasi Klien Dropzone (mencegah hidden required macet & upload > 4 MB)
     document.querySelectorAll('form[data-submit-loading]').forEach((form) => {
         form.addEventListener('submit', (e) => {
             if (e.defaultPrevented) return;
-            // Cek berkas wajib atau melebihi batas ukuran pada dropzone
             const zones = form.querySelectorAll('[data-dropzone]');
             for (const zone of zones) {
                 const input = zone.querySelector('input[type="file"]');
@@ -764,7 +716,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5b. Toggle Show/Hide Kata Sandi (Login & Ubah Kata Sandi)
     document.addEventListener('click', (e) => {
         const toggle = e.target.closest('[data-toggle-password]');
         if (!toggle) return;
@@ -779,7 +730,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 6. Interactive Certificate Preview Lightbox Modal + Inline PDF.js Viewers
     document.querySelectorAll('[data-pdf-viewer]').forEach((viewerEl) => {
         const pdfUrl = viewerEl.getAttribute('data-pdf-url') || '';
         const pdfTitle = viewerEl.getAttribute('data-pdf-title') || 'Pratinjau Sertifikat';
@@ -853,7 +803,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 7. Pop-up Konfirmasi Sukses Beranimasi (Motion spring + GSAP) [Tambahan di Luar Modul]
     const popupTrigger = document.getElementById('lokPopupTrigger');
     const popupModalEl = document.getElementById('lokFeedbackPopupModal');
     if (popupTrigger && popupModalEl) {
@@ -881,7 +830,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 8. Modal Konfirmasi Hapus Kustom (menggantikan confirm() bawaan browser)
     const deleteModalEl = document.getElementById('lokConfirmDeleteModal');
     const deleteConfirmBtn = document.getElementById('lokConfirmDeleteBtn');
     if (deleteModalEl && deleteConfirmBtn) {
@@ -908,3 +856,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+

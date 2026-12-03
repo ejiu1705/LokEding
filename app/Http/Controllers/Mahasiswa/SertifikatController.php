@@ -58,7 +58,6 @@ class SertifikatController extends Controller
         $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
         $data = $request->validated();
 
-        // [Tambahan di Luar Modul] Unggah atomik: hapus berkas baru jika penyimpanan DB gagal
         $filePath = $request->hasFile('file_sertifikat')
             ? $this->media->store($request->file('file_sertifikat'), 'sertifikat')
             : null;
@@ -75,7 +74,6 @@ class SertifikatController extends Controller
                 'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
             ]);
 
-            // Set kepemilikan & status awal secara eksplisit (Anti-Mass Assignment, Modul VI)
             $sertifikat->mahasiswa_id = $mahasiswa->id;
             $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
             $sertifikat->save();
@@ -131,8 +129,6 @@ class SertifikatController extends Controller
                 'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
             ]);
 
-            // Cegah manipulasi metadata setelah disetujui (Integritas Verifikasi):
-            // setiap perubahan pada sertifikat disetujui/ditolak atau penggantian berkas wajib diverifikasi ulang
             $statusReset = false;
             if (
                 $sertifikat->status_verifikasi === Sertifikat::STATUS_DITOLAK

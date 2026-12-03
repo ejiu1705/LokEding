@@ -11,21 +11,12 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/**
- * [Tambahan di Luar Modul]
- * Penyajian berkas media aman untuk lingkungan lokal & Vercel Serverless.
- * Mendukung penyimpanan lokal, Supabase Storage / Vercel Private Blob,
- * proteksi path traversal, kontrol privasi sertifikat belum disetujui,
- * mode pratinjau inline anti-hijack (?preview=1) dan unduh eksplisit (?download=1),
- * serta fallback PDF dinamis untuk data contoh seeder.
- */
 class MediaController extends Controller
 {
     public function show(Request $request, string $path, MediaStorageService $media): Response|BinaryFileResponse|StreamedResponse
     {
         $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
 
-        // Anti path traversal & batasi hanya folder unggahan sah
         if (
             str_contains($cleanPath, '..')
             || str_contains($cleanPath, "\0")
@@ -34,7 +25,6 @@ class MediaController extends Controller
             abort(404);
         }
 
-        // Kontrol privasi sertifikat: dokumen berstatus menunggu/ditolak tidak boleh diakses publik
         $sertifikat = null;
         $isPrivateCert = false;
         if (str_starts_with($cleanPath, 'sertifikat/')) {
@@ -77,7 +67,6 @@ class MediaController extends Controller
             ]);
         }
 
-        // Ambil berkas permanen dari Cloud Storage (Supabase Storage atau Vercel Private Blob)
         $remote = $media->fetchFromCloud($cleanPath);
         if ($remote !== null) {
             $contentType = $isPreviewStream ? 'application/octet-stream' : $remote['mime'];
@@ -91,8 +80,6 @@ class MediaController extends Controller
             ]);
         }
 
-        // Fallback khusus Vercel: jika file contoh seeder belum ada di /tmp/storage,
-        // bangun PDF pratinjau langsung dari metadata database Supabase.
         if (str_starts_with($cleanPath, 'sertifikat/sample-') && str_ends_with($cleanPath, '.pdf') && $sertifikat) {
             $pdf = $this->renderFallbackPdf(
                 $sertifikat->judul,

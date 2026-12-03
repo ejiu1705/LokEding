@@ -26,7 +26,7 @@ class UpdateProfilMahasiswaRequest extends FormRequest
                 $platform = strtolower(trim((string) ($row['platform'] ?? '')));
                 $label = trim((string) ($row['label'] ?? ''));
                 $url = trim((string) ($row['url'] ?? ''));
-                // Abaikan baris kosong agar repeater dinamis tidak memicu error validasi palsu
+
                 if ($url === '' && $label === '') {
                     continue;
                 }
@@ -53,8 +53,6 @@ class UpdateProfilMahasiswaRequest extends FormRequest
     }
 
     /**
-     * NIM, Program Studi, dan Tahun Angkatan dikunci oleh BAAK (tidak dapat diubah sendiri oleh mahasiswa).
-     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -100,8 +98,6 @@ class UpdateProfilMahasiswaRequest extends FormRequest
     }
 
     /**
-     * Validasi lanjutan: pastikan setiap URL media sosial cocok dengan domain resmi platform yang dipilih.
-     *
      * @return array<int, \Closure(Validator): void>
      */
     public function after(): array

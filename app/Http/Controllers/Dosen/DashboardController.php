@@ -63,7 +63,6 @@ class DashboardController extends Controller
 
     public function show(Mahasiswa $mahasiswa): View
     {
-        // Modul VI: Anti-IDOR Dosen (403 Forbidden jika bukan mahasiswa perwaliannya)
         $this->authorize('viewBimbingan', $mahasiswa);
 
         $mahasiswa->load([

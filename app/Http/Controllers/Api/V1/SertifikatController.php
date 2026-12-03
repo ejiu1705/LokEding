@@ -58,7 +58,6 @@ class SertifikatController extends Controller
                 'tautan_kredensial' => $data['tautan_kredensial'] ?? null,
             ]);
 
-            // Set kepemilikan dan status awal secara eksplisit (Anti-Mass Assignment, Modul VI)
             $sertifikat->mahasiswa_id = $mahasiswa->id;
             $sertifikat->status_verifikasi = Sertifikat::STATUS_MENUNGGU;
             $sertifikat->save();

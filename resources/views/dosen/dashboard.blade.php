@@ -33,7 +33,6 @@
     </div>
 </div>
 
-{{-- Filter Status Perhatian Bimbingan --}}
 <div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
     <a href="{{ route('dosen.dashboard') }}" class="lok-filter-pill {{ $filter === '' ? 'active' : '' }}">Semua Bimbingan</a>
     <a href="{{ route('dosen.dashboard', ['filter' => 'perhatian']) }}" class="lok-filter-pill {{ $filter === 'perhatian' ? 'active' : '' }}">

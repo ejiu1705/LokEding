@@ -1,4 +1,3 @@
-{{-- [Tambahan di Luar Modul] Pop-up Konfirmasi Sukses Beranimasi & Modal Konfirmasi Hapus Kustom --}}
 @if (session('popup_title') && session('success'))
     <div id="lokPopupTrigger"
          data-title="{{ session('popup_title') }}"

@@ -26,7 +26,6 @@
     </div>
 @endif
 
-{{-- Tab Status dengan Counter --}}
 <div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
     <a href="{{ route('admin.verifikasi.index') }}" class="lok-filter-pill {{ $status === '' ? 'active' : '' }}">
         Semua <span class="font-mono-tabular">({{ $ringkasanStatus['semua'] }})</span>

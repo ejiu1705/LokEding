@@ -7,10 +7,6 @@ use App\Models\User;
 
 class MahasiswaPolicy
 {
-    /**
-     * Anti-IDOR Dosen (Modul VI): Dosen hanya boleh meninjau mahasiswa
-     * yang berada di bawah perwaliannya (dosen_id cocok).
-     */
     public function viewBimbingan(User $user, Mahasiswa $mahasiswa): bool
     {
         if ($user->hasRole('admin')) {

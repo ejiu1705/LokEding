@@ -23,7 +23,6 @@
 </section>
 
 <div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1320px;">
-    {{-- Panel Filter & Pencarian Interaktif --}}
     <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
         <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">
             <div class="col-md-3">
@@ -85,7 +84,6 @@
         </form>
     </div>
 
-    {{-- Error State untuk Fetch API --}}
     <div id="dirErrorState" class="alert alert-danger d-none align-items-center justify-content-between" role="alert">
         <div class="small fw-semibold">
             <i class="bi bi-exclamation-octagon me-1"></i>
@@ -94,7 +92,6 @@
         <button type="button" id="dirRetryBtn" class="btn btn-outline-danger btn-sm">Coba Lagi</button>
     </div>
 
-    {{-- Loading State Skeleton Shimmer --}}
     <div id="dirSkeleton" class="row g-3 d-none">
         @for ($i = 0; $i < 6; $i++)
             <div class="col-md-6 col-lg-4">
@@ -117,7 +114,6 @@
         @endfor
     </div>
 
-    {{-- Hasil Direktori (Server-rendered awal + dapat diperbarui live via Fetch API + esc()) --}}
     <div id="dirGridContainer">
         @if ($mahasiswas->isEmpty())
             <x-empty-state icon="bi-search"
@@ -199,7 +195,6 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // Modul IV & VI: Konsumsi REST API /api/v1/mahasiswa dengan fetch() + async/await + esc() anti-XSS
     const form = document.getElementById('dirFilterForm');
     const cariInput = document.getElementById('dirCari');
     const prodiSelect = document.getElementById('dirProdi');

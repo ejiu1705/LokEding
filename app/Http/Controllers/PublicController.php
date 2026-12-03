@@ -66,7 +66,6 @@ class PublicController extends Controller
         $keahlian = trim((string) $request->query('keahlian', ''));
         $urut = (string) $request->query('urut', 'sertifikat');
 
-        // Modul VI: Whitelist kolom pengurutan anti-SQL Injection
         $bolehUrut = ['sertifikat', 'terbaru', 'angkatan'];
         if (! in_array($urut, $bolehUrut, true)) {
             $urut = 'sertifikat';
@@ -134,10 +133,6 @@ class PublicController extends Controller
         return view('public.profil', compact('mahasiswa'));
     }
 
-    /**
-     * [Tambahan di Luar Modul] Verifikasi keaslian nomor sertifikat publik untuk rekruter/panitia beasiswa.
-     * Hanya menampilkan dokumen yang telah berstatus DISETUJUI oleh BAAK ITB.
-     */
     public function cekSertifikat(Request $request): View
     {
         $nomor = strtoupper(trim((string) $request->query('nomor', '')));
@@ -172,7 +167,7 @@ class PublicController extends Controller
             'user',
             'programStudi',
             'dosen.user',
-            // Hanya memuat sertifikat berstatus DISETUJUI untuk tampilan publik
+
             'sertifikatDisetujui' => fn ($q) => $q->with(['kategori', 'verifikasiTerakhir.admin'])->latest('tanggal_terbit'),
             'portofolios' => fn ($q) => $q->orderByDesc('tahun')->latest(),
             'keahlians' => fn ($q) => $q->orderByRaw("CASE tingkat WHEN 'Mahir' THEN 1 WHEN 'Menengah' THEN 2 ELSE 3 END")->orderBy('nama_keahlian'),

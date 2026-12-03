@@ -62,7 +62,6 @@
         @endif
     </div>
 
-    {{-- Form Tambah Cepat di Samping --}}
     <div class="col-lg-4">
         <div class="lok-card p-4" data-reveal data-reveal-delay="120">
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Tambah Keahlian Cepat</h2>

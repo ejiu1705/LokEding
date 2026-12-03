@@ -5,7 +5,6 @@
 @endphp
 
 <div class="d-flex flex-column h-100" style="min-height: 0;">
-    {{-- Header Brand Sidebar --}}
     <div class="lok-sidebar-header px-3 py-3 border-bottom d-flex align-items-center justify-content-between gap-2 flex-shrink-0"
          style="border-color: rgba(91, 147, 164, 0.22) !important; min-height: 68px;">
         <a href="{{ route('home') }}" class="text-decoration-none d-flex align-items-center min-w-0">
@@ -24,9 +23,7 @@
         @endif
     </div>
 
-    {{-- Navigasi Utama --}}
     <div class="flex-grow-1 py-2 lok-sidebar-scroll" data-lenis-prevent>
-        {{-- Bagian Eksplorasi Publik --}}
         <div class="lok-sidebar-section lok-sidebar-label">Eksplorasi ITB</div>
         <a href="{{ route('home') }}" class="lok-sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}" title="Beranda Kampus">
             <i class="bi bi-compass"></i>
@@ -210,7 +207,6 @@
         @endauth
     </div>
 
-    {{-- Footer Akun Sidebar --}}
     <div class="p-3 border-top flex-shrink-0" style="border-color: rgba(91, 147, 164, 0.22) !important;">
         @auth
             <div class="d-flex align-items-center gap-2 mb-2 lok-sidebar-footer-user">

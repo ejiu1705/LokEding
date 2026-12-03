@@ -27,7 +27,7 @@ class StoreKeahlianRequest extends FormRequest
     public function rules(): array
     {
         $mahasiswaId = $this->user()?->mahasiswa?->id;
-        /** @var Keahlian|null $editing */
+
         $editing = $this->route('keahlian');
 
         return [

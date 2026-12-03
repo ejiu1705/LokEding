@@ -27,7 +27,6 @@
     </div>
 @endif
 
-{{-- 4 KPI Tingkat Kampus --}}
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$statistik['sertifikat_disetujui']"
@@ -52,7 +51,6 @@
 </div>
 
 <div class="row g-4 mb-4">
-    {{-- Antrean Verifikasi Terbaru --}}
     <div class="col-lg-7">
         <div class="lok-card h-100" data-reveal data-reveal-delay="80">
             <div class="lok-card-header">
@@ -109,7 +107,6 @@
         </div>
     </div>
 
-    {{-- Distribusi per Kategori (Animated Bars) --}}
     <div class="col-lg-5">
         <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="140">
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Distribusi Sertifikat per Kategori</h2>
@@ -137,7 +134,6 @@
 </div>
 
 <div class="row g-4">
-    {{-- Sebaran Mahasiswa per Program Studi --}}
     <div class="col-lg-6">
         <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="100">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -168,7 +164,6 @@
         </div>
     </div>
 
-    {{-- Log Verifikasi Terakhir --}}
     <div class="col-lg-6">
         <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="160">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

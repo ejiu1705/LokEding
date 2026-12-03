@@ -14,8 +14,6 @@ class Portofolio extends Model
     protected $table = 'portofolios';
 
     /**
-     * mahasiswa_id diset dari user login di controller (Anti-Mass Assignment, Modul VI).
-     *
      * @var list<string>
      */
     protected $fillable = [

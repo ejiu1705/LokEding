@@ -24,7 +24,6 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
         $defaultUrl = route($user->dashboardRouteName());
 
-        // Cegah redirect()->intended() melempar pengguna ke area peran lain (403 pasca login)
         $intended = $request->session()->pull('url.intended');
         if (is_string($intended) && $this->isIntendedAllowedForUser($intended, $user)) {
             return redirect()->to($intended)

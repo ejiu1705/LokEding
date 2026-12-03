@@ -18,7 +18,6 @@
 
     <div class="container-fluid flex-grow-1 d-flex p-0 position-relative">
         <div class="row g-0 flex-grow-1 w-100">
-            {{-- Panel Kiri Identitas Kampus ITB --}}
             <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 lok-blueprint-surface lok-blueprint-animated">
                 <div class="position-relative" style="z-index: 2;">
                     <a href="{{ route('home') }}" class="text-decoration-none">
@@ -52,7 +51,6 @@
                 </div>
             </div>
 
-            {{-- Panel Kanan Formulir --}}
             <div class="col-lg-7 d-flex flex-column justify-content-center align-items-center p-4 p-md-5 position-relative">
                 <div class="w-100" style="max-width: 500px; z-index: 2;">
                     <div class="d-flex justify-content-between align-items-center mb-4">

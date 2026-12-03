@@ -13,7 +13,6 @@ class UpdateUserRequest extends StoreUserRequest
      */
     public function rules(): array
     {
-        /** @var User $pengguna */
         $pengguna = $this->route('pengguna');
         $role = (string) $this->input('role');
 

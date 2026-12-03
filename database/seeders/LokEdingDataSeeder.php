@@ -23,7 +23,7 @@ class LokEdingDataSeeder extends Seeder
         $mahasiswas = Mahasiswa::with(['user', 'dosen', 'programStudi'])->get()->keyBy('nim');
 
         $sertifikatSeed = [
-            // 1. Fahrul Rhezi (250411100101 — Mahasiswa A, punya disetujui, menunggu, ditolak)
+
             [
                 'nim' => '250411100101',
                 'kategori' => 'sertifikasi-profesi',
@@ -73,7 +73,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 2. Rahmad Bagus Setyawan (250411100102 — Mahasiswa B)
             [
                 'nim' => '250411100102',
                 'kategori' => 'sertifikasi-profesi',
@@ -111,7 +110,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 3. Risma Putri Murdiono (250411100103)
             [
                 'nim' => '250411100103',
                 'kategori' => 'kompetisi-lomba',
@@ -137,7 +135,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 4. Muhammad Faisal Arifin (250411100104)
             [
                 'nim' => '250411100104',
                 'kategori' => 'sertifikasi-profesi',
@@ -163,7 +160,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 5. Mustofa (250411100105)
             [
                 'nim' => '250411100105',
                 'kategori' => 'kompetisi-lomba',
@@ -189,7 +185,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 6. Muhammad Maulana Ramadhan (250411100106)
             [
                 'nim' => '250411100106',
                 'kategori' => 'magang-industri',
@@ -203,7 +198,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 7. Wildan Firdaus (250411100107)
             [
                 'nim' => '250411100107',
                 'kategori' => 'seminar-workshop',
@@ -229,7 +223,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 8. Miftahul Ulum (250411100108)
             [
                 'nim' => '250411100108',
                 'kategori' => 'organisasi-kepanitiaan',
@@ -243,7 +236,6 @@ class LokEdingDataSeeder extends Seeder
                 'tautan' => null,
             ],
 
-            // 9. Akbar Imam Maulana (250411100109)
             [
                 'nim' => '250411100109',
                 'kategori' => 'sertifikasi-profesi',
@@ -308,7 +300,6 @@ class LokEdingDataSeeder extends Seeder
             }
         }
 
-        // Portofolio Karya Mahasiswa (semua 9 mahasiswa)
         $portofolios = [
             [
                 'nim' => '250411100101',
@@ -416,7 +407,6 @@ class LokEdingDataSeeder extends Seeder
             );
         }
 
-        // Keahlian Mahasiswa (semua 9 mahasiswa)
         $keahlians = [
             '250411100101' => [
                 ['Laravel 13 & PHP 8', 'Mahir'],
@@ -481,7 +471,6 @@ class LokEdingDataSeeder extends Seeder
             }
         }
 
-        // Pengalaman & Pencapaian Mahasiswa
         $pengalamans = [
             [
                 'nim' => '250411100101',
@@ -574,7 +563,6 @@ class LokEdingDataSeeder extends Seeder
             );
         }
 
-        // Catatan Pembimbing Awal
         $catatanSeed = [
             [
                 'nim' => '250411100101',
@@ -607,13 +595,9 @@ class LokEdingDataSeeder extends Seeder
             }
         }
 
-        // Data Dummy Realistis untuk 27 Mahasiswa Tambahan Lintas Prodi & Angkatan (2022–2025)
         $this->seedDataMahasiswaTambahan($mahasiswas, $kategoris, $admin);
     }
 
-    /**
-     * Mengisi sertifikat, portofolio, keahlian, dan pengalaman realistis untuk seluruh mahasiswa dummy tambahan.
-     */
     private function seedDataMahasiswaTambahan($mahasiswas, $kategoris, User $admin): void
     {
         $nimInti = [
@@ -678,7 +662,6 @@ class LokEdingDataSeeder extends Seeder
             $kodeProdi = $mhs->programStudi->kode_prodi;
             $tpl = $templateProdi[$kodeProdi] ?? $templateProdi['TIF'];
 
-            // 1. Sertifikat Utama (Disetujui — beberapa angkatan 2022 dibuat sudah kedaluwarsa agar realistis)
             [$katSlug1, $judul1, $penyelenggara1] = $tpl['sertif'][0];
             $nomor1 = sprintf('ITB-%s-%d-%04d', $kodeProdi, $mhs->angkatan, 1000 + $idx);
             $terbit1 = sprintf('%d-%02d-%02d', min((int) date('Y'), $mhs->angkatan + 1), (($idx % 9) + 1), (($idx % 20) + 5));
@@ -710,7 +693,6 @@ class LokEdingDataSeeder extends Seeder
                 ]);
             }
 
-            // 2. Sertifikat Kedua (sebagian disetujui, sebagian menunggu verifikasi untuk variasi antrean)
             if ($idx % 2 === 1) {
                 [$katSlug2, $judul2, $penyelenggara2] = $tpl['sertif'][1];
                 $nomor2 = sprintf('ITB-KMP-%d-%04d', $mhs->angkatan, 2000 + $idx);
@@ -743,7 +725,6 @@ class LokEdingDataSeeder extends Seeder
                 }
             }
 
-            // 3. Portofolio Karya
             [$portoJudul, $portoTech] = $tpl['porto'];
             Portofolio::updateOrCreate(
                 ['mahasiswa_id' => $mhs->id, 'judul' => "{$portoJudul} ({$kodeProdi})"],
@@ -756,7 +737,6 @@ class LokEdingDataSeeder extends Seeder
                 ]
             );
 
-            // 4. Keahlian
             foreach ($tpl['skills'] as [$namaSkill, $tingkat]) {
                 Keahlian::updateOrCreate(
                     ['mahasiswa_id' => $mhs->id, 'nama_keahlian' => $namaSkill],
@@ -764,7 +744,6 @@ class LokEdingDataSeeder extends Seeder
                 );
             }
 
-            // 5. Pengalaman
             [$posisi, $org, $jenis] = $tpl['exp'];
             Pengalaman::updateOrCreate(
                 ['mahasiswa_id' => $mhs->id, 'judul_posisi' => $posisi, 'organisasi' => $org],
@@ -778,10 +757,6 @@ class LokEdingDataSeeder extends Seeder
         }
     }
 
-    /**
-     * [Tambahan di Luar Modul] Membuat file PDF contoh sertifikat valid secara murni (tanpa library eksternal)
-     * agar pratinjau dokumen pada seeder dapat langsung dibuka oleh Admin, Dosen, dan Pengunjung.
-     */
     private function buatContohPdfSertifikat(
         string $relativePath,
         string $judul,

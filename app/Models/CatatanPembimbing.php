@@ -6,10 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * [Tambahan di Luar Modul]
- * Menyimpan catatan/rekomendasi pembimbing akademik kepada mahasiswa perwalian.
- */
 class CatatanPembimbing extends Model
 {
     use HasFactory;

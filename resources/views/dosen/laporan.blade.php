@@ -25,7 +25,6 @@
 @endif
 
 <div class="lok-card p-4" data-reveal>
-    {{-- Kop Resmi untuk Layar & Cetak PDF --}}
     <div class="border-bottom pb-3 mb-4 d-flex flex-wrap justify-content-between align-items-start gap-3">
         <div>
             <div class="font-mono-tabular small fw-bold text-uppercase" style="color: var(--itb-slate); letter-spacing: 0.08em;">

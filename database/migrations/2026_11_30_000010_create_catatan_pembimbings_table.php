@@ -8,7 +8,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // [Tambahan di Luar Modul] Menyimpan catatan & rekomendasi Dosen Pembimbing untuk mahasiswa bimbingan
         Schema::create('catatan_pembimbings', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('mahasiswa_id')->constrained('mahasiswas')->cascadeOnDelete();
