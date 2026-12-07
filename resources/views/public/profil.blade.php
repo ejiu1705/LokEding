@@ -104,8 +104,8 @@
         </div>
     </div>
 
-    <div class="row g-4 align-items-start">
-        <div class="col-lg-8 d-flex flex-column gap-4">
+    <div class="row g-3 g-md-4 align-items-start">
+        <div class="col-lg-8 d-flex flex-column gap-3 gap-md-4">
             <section class="lok-card p-4" data-section-panel="tentang" data-reveal>
                 <h2 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">
                     <i class="bi bi-person-lines-fill me-2" style="color: var(--itb-cerulean);"></i>Tentang Mahasiswa
@@ -196,24 +196,26 @@
                                    title="Belum ada karya portofolio"
                                    description="Mahasiswa belum menambahkan proyek atau karya publik." />
                 @else
-                    <div class="row g-3 align-items-start">
+                    <div class="lok-masonry-grid">
                         @foreach ($mahasiswa->portofolios as $porto)
-                            <div class="col-md-6" id="portofolio-{{ $porto->id }}">
+                            <div class="lok-masonry-item" id="portofolio-{{ $porto->id }}">
                                 <div class="lok-card lok-card-interactive lok-portfolio-anchor d-flex flex-column overflow-hidden">
                                     @if ($porto->thumbnailUrl())
                                         <div style="height: 145px; overflow: hidden; border-bottom: 1px solid var(--border-subtle);">
                                             <img src="{{ $porto->thumbnailUrl() }}" alt="{{ $porto->judul }}" class="w-100 h-100 object-fit-cover">
                                         </div>
                                     @endif
-                                    <div class="p-3 d-flex flex-column flex-grow-1">
+                                    <div class="p-3 d-flex flex-column">
                                         <span class="font-mono-tabular small fw-semibold mb-1" style="color: var(--itb-cerulean);">{{ $porto->tahun }}</span>
                                         <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">{{ $porto->judul }}</h3>
-                                        <p class="small text-secondary mb-3 flex-grow-1">{{ $porto->deskripsi }}</p>
-                                        <div class="d-flex flex-wrap gap-1 mb-3">
-                                            @foreach ($porto->daftarTeknologi() as $tech)
-                                                <span class="lok-badge-tech">{{ $tech }}</span>
-                                            @endforeach
-                                        </div>
+                                        <p class="small text-secondary mb-3">{{ $porto->deskripsi }}</p>
+                                        @if (! empty($porto->daftarTeknologi()))
+                                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                                @foreach ($porto->daftarTeknologi() as $tech)
+                                                    <span class="lok-badge-tech">{{ $tech }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                         <div class="d-flex flex-wrap gap-2 pt-2 border-top lok-no-print">
                                             @if ($porto->tautan_demo)
                                                 <a href="{{ $porto->tautan_demo }}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">
@@ -270,7 +272,7 @@
             </section>
         </div>
 
-        <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="col-lg-4 d-flex flex-column gap-3 gap-md-4">
             <div class="lok-card p-4" data-reveal data-reveal-delay="80">
                 <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Statistik Ringkas</h2>
                 <div class="row g-2 text-center">

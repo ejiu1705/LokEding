@@ -133,9 +133,9 @@
                            :actionUrl="route('direktori.index')"
                            actionLabel="Tampilkan Semua Mahasiswa" />
         @else
-            <div class="row g-3 g-md-4 align-items-start">
+            <div class="lok-masonry-grid lok-masonry-lg-3">
                 @foreach ($mahasiswas as $idx => $mhs)
-                    <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 55 }}">
+                    <div class="lok-masonry-item" data-reveal data-reveal-delay="{{ ($idx % 3) * 55 }}">
                         <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                             <div class="d-flex align-items-start gap-3 mb-3">
                                 <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">
@@ -301,7 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const skillsBlock = skills ? `<div class="d-flex flex-wrap gap-1 mb-3">${skills}</div>` : '';
 
             return `
-                <div class="col-md-6 col-lg-4">
+                <div class="lok-masonry-item">
                     <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                         <div class="d-flex align-items-start gap-3 mb-3">
                             <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">${avatar}</div>
@@ -346,7 +346,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pagHtml = `<nav class="mt-4 d-flex justify-content-center"><ul class="pagination pagination-sm">${pages.join('')}</ul></nav>`;
         }
 
-        container.innerHTML = `<div class="row g-3 g-md-4 align-items-start">${cards}</div>${pagHtml}`;
+        container.innerHTML = `<div class="lok-masonry-grid lok-masonry-lg-3">${cards}</div>${pagHtml}`;
+        window.LokEding?.refreshLayout?.();
         container.querySelectorAll('.dir-page-btn').forEach((btn) => {
             btn.addEventListener('click', () => fetchDirektori(Number(btn.dataset.page)));
         });

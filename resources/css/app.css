@@ -1281,6 +1281,47 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     display: none;
 }
 
+.lok-masonry-grid {
+    --lok-masonry-gap: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--lok-masonry-gap);
+    align-items: start;
+}
+
+.lok-masonry-grid > .lok-masonry-item {
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .lok-masonry-grid {
+        --lok-masonry-gap: 1.25rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lok-masonry-grid.is-masonry-active {
+        grid-auto-rows: 1px;
+        row-gap: 0;
+        margin-bottom: calc(var(--lok-masonry-gap) * -1);
+    }
+
+    .lok-masonry-grid.is-masonry-active > .lok-masonry-item {
+        padding-bottom: var(--lok-masonry-gap);
+    }
+}
+
+@media (min-width: 992px) {
+    .lok-masonry-grid.lok-masonry-lg-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1200px) {
+    .lok-masonry-grid.lok-masonry-xl-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 .lok-pdf-viewer {
     display: flex;
     flex-direction: column;

@@ -16,9 +16,9 @@
 @endsection
 
 @section('content')
-<div class="row g-4 align-items-start">
-    <div class="col-lg-7">
-        <div class="lok-card overflow-hidden mb-4" data-reveal>
+<div class="row g-3 g-md-4 align-items-start">
+    <div class="col-lg-7 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card overflow-hidden" data-reveal>
             <div class="lok-card-header">
                 <span class="fw-bold small" style="color: var(--itb-midnight);">
                     <i class="bi bi-file-earmark-medical me-1"></i>Dokumen Sertifikat Terunggah
@@ -78,8 +78,8 @@
         </div>
     </div>
 
-    <div class="col-lg-5">
-        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="80">
+    <div class="col-lg-5 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="80">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="lok-badge lok-badge-prodi">{{ $sertifikat->kategori->nama }}</span>
                 <x-status-badge :status="$sertifikat->status_verifikasi" />

@@ -38,9 +38,9 @@
                    :actionUrl="route('mahasiswa.portofolio.create')"
                    actionLabel="Tambah Karya Pertama" />
 @else
-    <div class="row g-3 align-items-start">
+    <div class="lok-masonry-grid lok-masonry-xl-3">
         @foreach ($portofolios as $idx => $item)
-            <div class="col-md-6 col-xl-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
+            <div class="lok-masonry-item" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
                 <div class="lok-card lok-card-interactive d-flex flex-column overflow-hidden">
                     @if ($item->thumbnailUrl())
                         <div style="height: 160px; overflow: hidden; border-bottom: 1px solid var(--border-subtle);">

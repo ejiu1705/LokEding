@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')
-<div class="row g-2 g-md-3 mb-4">
+<div class="row g-2 g-md-3 mb-3 mb-md-4">
     <div class="col-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$statistik['sertifikat_disetujui']"
                      icon="bi-patch-check-fill" tone="approved"
@@ -40,8 +40,8 @@
     </div>
 </div>
 
-<div class="row g-4 align-items-start mb-4">
-    <div class="col-lg-7">
+<div class="row g-3 g-md-4 align-items-start">
+    <div class="col-lg-7 d-flex flex-column gap-3 gap-md-4">
         <div class="lok-card" data-reveal data-reveal-delay="80">
             <div class="lok-card-header">
                 <div>
@@ -96,38 +96,9 @@
                 </div>
             @endif
         </div>
-    </div>
 
-    <div class="col-lg-5">
-        <div class="lok-card p-4" data-reveal data-reveal-delay="140">
-            <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Distribusi Sertifikat per Kategori</h2>
-            <p class="small text-secondary mb-4">Jumlah total dan sertifikat sah pada setiap kategori.</p>
-
-            @php $maxKat = max(1, (int) $distribusiKategori->max('sertifikats_count')); @endphp
-            <div class="d-flex flex-column gap-3">
-                @foreach ($distribusiKategori as $kat)
-                    @php $pct = (int) round(($kat->sertifikats_count / $maxKat) * 100); @endphp
-                    <div>
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 small mb-1">
-                            <span class="fw-semibold" style="color: var(--itb-midnight);">{{ $kat->nama }}</span>
-                            <span class="font-mono-tabular text-secondary">
-                                <strong>{{ $kat->sertifikats_count }}</strong> total · {{ $kat->disetujui_count }} sah
-                            </span>
-                        </div>
-                        <div class="lok-progress-track">
-                            <div class="lok-progress-fill" data-bar-width="{{ $pct }}"></div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4 align-items-start">
-    <div class="col-lg-6">
-        <div class="lok-card p-4" data-reveal data-reveal-delay="100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="120">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                     <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Sebaran Program Studi ITB</h2>
                     <div class="small text-secondary">Jumlah mahasiswa &amp; dosen pembimbing terdaftar</div>
@@ -155,7 +126,30 @@
         </div>
     </div>
 
-    <div class="col-lg-6">
+    <div class="col-lg-5 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="100">
+            <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Distribusi Sertifikat per Kategori</h2>
+            <p class="small text-secondary mb-4">Jumlah total dan sertifikat sah pada setiap kategori.</p>
+
+            @php $maxKat = max(1, (int) $distribusiKategori->max('sertifikats_count')); @endphp
+            <div class="d-flex flex-column gap-3">
+                @foreach ($distribusiKategori as $kat)
+                    @php $pct = (int) round(($kat->sertifikats_count / $maxKat) * 100); @endphp
+                    <div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 small mb-1">
+                            <span class="fw-semibold" style="color: var(--itb-midnight);">{{ $kat->nama }}</span>
+                            <span class="font-mono-tabular text-secondary">
+                                <strong>{{ $kat->sertifikats_count }}</strong> total · {{ $kat->disetujui_count }} sah
+                            </span>
+                        </div>
+                        <div class="lok-progress-track">
+                            <div class="lok-progress-fill" data-bar-width="{{ $pct }}"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
         <div class="lok-card p-4" data-reveal data-reveal-delay="160">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Log Audit Verifikasi Terbaru</h2>
@@ -174,10 +168,10 @@
                                     {{ $log->diverifikasi_pada?->translatedFormat('d M Y, H:i') }}
                                 </span>
                             </div>
-                            <div class="small fw-semibold" style="color: var(--itb-midnight);">
+                            <div class="small fw-semibold text-break" style="color: var(--itb-midnight);">
                                 {{ $log->sertifikat->judul }}
                             </div>
-                            <div class="small text-secondary" style="font-size: 0.76rem;">
+                            <div class="small text-secondary text-break" style="font-size: 0.76rem;">
                                 {{ $log->sertifikat->mahasiswa->user->name }} · Verifikator: {{ $log->admin?->name ?? 'Admin' }}
                             </div>
                         </div>

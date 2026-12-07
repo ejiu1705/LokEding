@@ -14,9 +14,9 @@
 @endsection
 
 @section('content')
-<div class="row g-4 align-items-start">
-    <div class="col-lg-8">
-        <div class="lok-card mb-4" data-reveal>
+<div class="row g-3 g-md-4 align-items-start">
+    <div class="col-lg-8 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card" data-reveal>
             <div class="lok-card-header">
                 <div>
                     <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Daftar Sertifikat ({{ $mahasiswa->sertifikats->count() }})</h2>
@@ -78,31 +78,35 @@
             @endif
         </div>
 
-        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="80">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="80">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Portofolio Karya ({{ $mahasiswa->portofolios->count() }})</h2>
             @if ($mahasiswa->portofolios->isEmpty())
                 <div class="small text-secondary">Belum ada karya portofolio tercatat.</div>
             @else
-                <div class="row g-3 align-items-start">
+                <div class="lok-masonry-grid">
                     @foreach ($mahasiswa->portofolios as $porto)
-                        <div class="col-md-6">
+                        <div class="lok-masonry-item">
                             <div class="p-3 rounded-3 border d-flex flex-column" style="background: var(--bg-canvas);">
                                 <div class="font-mono-tabular small fw-semibold mb-1" style="color: var(--itb-cerulean);">{{ $porto->tahun }}</div>
                                 <div class="fw-bold small mb-1" style="color: var(--itb-midnight);">{{ $porto->judul }}</div>
-                                <p class="small text-secondary mb-2 flex-grow-1">{{ \Illuminate\Support\Str::limit($porto->deskripsi, 120) }}</p>
-                                <div class="d-flex flex-wrap gap-1 mb-2">
-                                    @foreach ($porto->daftarTeknologi() as $tech)
-                                        <span class="lok-badge-tech">{{ $tech }}</span>
-                                    @endforeach
-                                </div>
-                                <div class="d-flex gap-2 small">
-                                    @if ($porto->tautan_demo)
-                                        <a href="{{ $porto->tautan_demo }}" target="_blank" rel="noopener noreferrer">Demo <i class="bi bi-box-arrow-up-right"></i></a>
-                                    @endif
-                                    @if ($porto->tautan_repo)
-                                        <a href="{{ $porto->tautan_repo }}" target="_blank" rel="noopener noreferrer">Repositori <i class="bi bi-github"></i></a>
-                                    @endif
-                                </div>
+                                <p class="small text-secondary mb-2">{{ \Illuminate\Support\Str::limit($porto->deskripsi, 120) }}</p>
+                                @if (! empty($porto->daftarTeknologi()))
+                                    <div class="d-flex flex-wrap gap-1 mb-2">
+                                        @foreach ($porto->daftarTeknologi() as $tech)
+                                            <span class="lok-badge-tech">{{ $tech }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                @if ($porto->tautan_demo || $porto->tautan_repo)
+                                    <div class="d-flex gap-2 small">
+                                        @if ($porto->tautan_demo)
+                                            <a href="{{ $porto->tautan_demo }}" target="_blank" rel="noopener noreferrer">Demo <i class="bi bi-box-arrow-up-right"></i></a>
+                                        @endif
+                                        @if ($porto->tautan_repo)
+                                            <a href="{{ $porto->tautan_repo }}" target="_blank" rel="noopener noreferrer">Repositori <i class="bi bi-github"></i></a>
+                                        @endif
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     @endforeach
@@ -134,8 +138,8 @@
         </div>
     </div>
 
-    <div class="col-lg-4">
-        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="40">
+    <div class="col-lg-4 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="40">
             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                 <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Kontak &amp; Kelengkapan</h2>
                 <span class="lok-badge lok-badge-prodi font-mono-tabular">{{ $kelengkapan['persen'] }}%</span>
@@ -164,7 +168,7 @@
             </dl>
         </div>
 
-        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="60">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="60">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Keahlian Tercatat</h2>
             @if ($mahasiswa->keahlians->isEmpty())
                 <div class="small text-secondary">Belum ada keahlian tercatat.</div>
@@ -185,7 +189,7 @@
             @endif
         </div>
 
-        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="110">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="110">
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Tulis Catatan / Rekomendasi</h2>
             <p class="small text-secondary mb-3">Catatan akan langsung tampil di dashboard mahasiswa bimbingan ini.</p>
 

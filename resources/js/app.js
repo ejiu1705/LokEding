@@ -557,12 +557,88 @@ function initSidebarMarquee(prefersReduced) {
     return syncMarquees;
 }
 
+const masonryGridObservers = new WeakMap();
+
+function layoutMasonryGrid(grid) {
+    if (!grid || !grid.isConnected) return;
+
+    const items = Array.from(grid.children).filter((el) => el.classList.contains('lok-masonry-item'));
+    const isMultiCol = window.matchMedia('(min-width: 768px)').matches && items.length > 1;
+
+    if (!isMultiCol) {
+        grid.classList.remove('is-masonry-active');
+        items.forEach((item) => {
+            item.style.gridRowEnd = '';
+        });
+        return;
+    }
+
+    if (grid.offsetParent === null || grid.clientWidth === 0) {
+        return;
+    }
+
+    grid.classList.add('is-masonry-active');
+    const gapPx = Math.ceil(parseFloat(getComputedStyle(grid).columnGap) || 20);
+
+    items.forEach((item) => {
+        const card = item.firstElementChild;
+        if (!card) return;
+        const rectHeight = Math.ceil(card.getBoundingClientRect().height);
+        const cardHeight = Math.max(card.offsetHeight, rectHeight);
+        const nextSpan = `span ${Math.max(1, cardHeight + gapPx)}`;
+        if (item.style.gridRowEnd !== nextSpan) {
+            item.style.gridRowEnd = nextSpan;
+        }
+    });
+}
+
+function observeMasonryGrid(grid) {
+    if (!grid || masonryGridObservers.has(grid)) return;
+
+    let rafId = 0;
+    const schedule = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            layoutMasonryGrid(grid);
+        });
+    };
+
+    if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(schedule);
+        ro.observe(grid);
+        grid.querySelectorAll(':scope > .lok-masonry-item > *').forEach((card) => ro.observe(card));
+        masonryGridObservers.set(grid, ro);
+    } else {
+        masonryGridObservers.set(grid, true);
+    }
+
+    grid.querySelectorAll('img').forEach((img) => {
+        if (!img.complete) {
+            img.addEventListener('load', schedule, { once: true });
+            img.addEventListener('error', schedule, { once: true });
+        }
+    });
+
+    layoutMasonryGrid(grid);
+}
+
+function syncMasonryGrids() {
+    document.querySelectorAll('.lok-masonry-grid').forEach((grid) => {
+        observeMasonryGrid(grid);
+        layoutMasonryGrid(grid);
+    });
+}
+
 window.LokEding = {
     esc,
     showToast,
     gsap,
     motionAnimate,
     lenis: null,
+    refreshLayout() {
+        syncMasonryGrids();
+    },
     refreshAnimations() {
         document.querySelectorAll('[data-reveal]:not(.d-none)').forEach((el) => {
             if (!el.classList.contains('is-visible')) {
@@ -581,6 +657,7 @@ window.LokEding = {
                 );
             }
         });
+        syncMasonryGrids();
         ScrollTrigger.refresh();
     },
 };
@@ -594,6 +671,20 @@ document.addEventListener('DOMContentLoaded', () => {
     initInteractiveBackground(prefersReduced);
     initCursorSpotlight(prefersReduced);
     const syncMarquees = initSidebarMarquee(prefersReduced);
+    syncMasonryGrids();
+
+    let masonryResizeRaf = 0;
+    window.addEventListener('resize', () => {
+        if (masonryResizeRaf) cancelAnimationFrame(masonryResizeRaf);
+        masonryResizeRaf = requestAnimationFrame(() => {
+            masonryResizeRaf = 0;
+            syncMasonryGrids();
+        });
+    }, { passive: true });
+
+    if (document.fonts?.ready) {
+        document.fonts.ready.then(() => syncMasonryGrids());
+    }
 
     const sidebarToggle = document.getElementById('lokSidebarToggle');
     if (sidebarToggle) {
@@ -602,6 +693,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('lokSidebarCollapsed', collapsed ? '1' : '0');
             setTimeout(() => {
                 syncMarquees();
+                syncMasonryGrids();
                 ScrollTrigger.refresh();
             }, 280);
         });

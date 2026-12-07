@@ -54,9 +54,9 @@
                    :actionUrl="route('mahasiswa.sertifikat.create')"
                    actionLabel="Unggah Sertifikat" />
 @else
-    <div class="row g-3 align-items-start">
+    <div class="lok-masonry-grid lok-masonry-xl-3">
         @foreach ($sertifikats as $idx => $sertifikat)
-            <div class="col-md-6 col-xl-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
+            <div class="lok-masonry-item" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
                 <div class="lok-card lok-card-interactive d-flex flex-column p-3 p-md-4">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <div class="d-flex flex-wrap gap-1">

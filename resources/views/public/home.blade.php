@@ -131,9 +131,9 @@
                            :actionUrl="route('login')"
                            actionLabel="Masuk Portal Civitas" />
         @else
-            <div class="row g-3 g-md-4 align-items-start">
+            <div class="lok-masonry-grid lok-masonry-lg-3">
                 @foreach ($mahasiswaUnggulan as $idx => $mhs)
-                    <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
+                    <div class="lok-masonry-item" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
                         <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                             <div class="d-flex align-items-start gap-3 mb-3">
                                 <div class="lok-avatar" style="width: 48px; height: 48px; font-size: 0.92rem;">

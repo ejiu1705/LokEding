@@ -41,7 +41,7 @@
     </div>
 </div>
 
-<div class="row g-2 g-md-3 mb-4">
+<div class="row g-2 g-md-3 mb-3 mb-md-4">
     <div class="col-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$mahasiswa->sertifikat_disetujui_count"
                      icon="bi-patch-check" tone="approved" hint="Tampil di profil publik" :delay="40" />
@@ -60,9 +60,9 @@
     </div>
 </div>
 
-<div class="row g-4 align-items-start">
-    <div class="col-lg-8">
-        <div class="lok-card mb-4" data-reveal data-reveal-delay="80">
+<div class="row g-3 g-md-4 align-items-start">
+    <div class="col-lg-8 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card" data-reveal data-reveal-delay="80">
             <div class="lok-card-header">
                 <div>
                     <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Sertifikat Terbaru</h2>
@@ -183,8 +183,8 @@
         </div>
     </div>
 
-    <div class="col-lg-4">
-        <div class="lok-card p-4 mb-4" data-reveal data-reveal-delay="120">
+    <div class="col-lg-4 d-flex flex-column gap-3 gap-md-4">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="120">
             <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Kelengkapan Profil Publik</h2>
 
             <div class="d-flex align-items-center gap-3 mb-3">

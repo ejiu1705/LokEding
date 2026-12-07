@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="row g-2 g-md-3 mb-4">
+<div class="row g-2 g-md-3 mb-3 mb-md-4">
     <div class="col-6 col-xl-3">
         <x-stat-card label="Mahasiswa Perwalian" :value="$ringkasan['total_bimbingan']"
                      icon="bi-people-fill" tone="midnight" hint="Di bawah bimbingan Anda" :delay="40" />
@@ -69,9 +69,9 @@
                    title="Tidak ada mahasiswa pada filter ini"
                    description="Coba ubah filter status atau kata kunci pencarian untuk melihat daftar mahasiswa perwalian Anda." />
 @else
-    <div class="row g-3 g-md-4 align-items-start">
+    <div class="lok-masonry-grid">
         @foreach ($mahasiswas as $idx => $mhs)
-            <div class="col-md-6" data-reveal data-reveal-delay="{{ ($idx % 4) * 60 }}">
+            <div class="lok-masonry-item" data-reveal data-reveal-delay="{{ ($idx % 4) * 60 }}">
                 <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                     <div class="d-flex align-items-start gap-3 mb-3">
                         <div class="lok-avatar" style="width: 46px; height: 46px; font-size: 0.92rem;">

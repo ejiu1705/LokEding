@@ -14,9 +14,9 @@
 @endsection
 
 @section('content')
-<div class="row g-4 align-items-start">
+<div class="row g-3 g-md-4 align-items-start">
     <div class="col-lg-7">
-        <div class="lok-card p-4 mb-4" data-reveal>
+        <div class="lok-card p-4" data-reveal>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <span class="lok-badge lok-badge-prodi">{{ $sertifikat->kategori->nama }}</span>
                 <x-status-badge :status="$sertifikat->status_verifikasi" />
