@@ -109,16 +109,37 @@ class PdfDocumentService
 
         $mime = strtolower(trim(explode(';', $mime)[0]));
 
-        if ($mime === 'image/webp' && function_exists('imagecreatefromstring') && function_exists('imagepng')) {
+        if (function_exists('imagecreatefromstring') && function_exists('imagejpeg')) {
             $img = @imagecreatefromstring($bytes);
             if ($img !== false) {
+                $origW = imagesx($img);
+                $origH = imagesy($img);
+                $maxDim = 320;
+                $targetImg = $img;
+
+                if ($origW > $maxDim || $origH > $maxDim) {
+                    $scale = min($maxDim / max(1, $origW), $maxDim / max(1, $origH));
+                    $newW = max(1, (int) round($origW * $scale));
+                    $newH = max(1, (int) round($origH * $scale));
+                    $resized = imagecreatetruecolor($newW, $newH);
+                    if ($resized !== false) {
+                        $white = imagecolorallocate($resized, 255, 255, 255);
+                        imagefill($resized, 0, 0, $white);
+                        imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+                        $targetImg = $resized;
+                    }
+                }
+
                 ob_start();
-                imagepng($img);
-                $converted = ob_get_clean();
+                imagejpeg($targetImg, null, 88);
+                $optimized = ob_get_clean();
+                if ($targetImg !== $img) {
+                    imagedestroy($targetImg);
+                }
                 imagedestroy($img);
-                if (is_string($converted) && $converted !== '') {
-                    $bytes = $converted;
-                    $mime = 'image/png';
+
+                if (is_string($optimized) && $optimized !== '') {
+                    return 'data:image/jpeg;base64,'.base64_encode($optimized);
                 }
             }
         }
