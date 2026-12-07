@@ -28,7 +28,7 @@
         </aside>
 
         <div class="offcanvas offcanvas-start border-0 p-0" tabindex="-1" id="lokMobileSidebar"
-             aria-labelledby="lokMobileSidebarLabel" style="width: 274px; background: var(--itb-midnight);">
+             aria-labelledby="lokMobileSidebarLabel" style="width: 256px; background: var(--itb-midnight);">
             <div class="visually-hidden" id="lokMobileSidebarLabel">Navigasi LokEding ITB</div>
             @include('partials.sidebar-nav')
         </div>
@@ -49,34 +49,19 @@
                         <i class="bi bi-layout-sidebar-inset"></i>
                     </button>
 
-                    <form method="GET" action="{{ route('direktori.index') }}" class="d-none d-md-flex align-items-center" style="width: 310px;">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white border-end-0 text-secondary">
-                                <i class="bi bi-search"></i>
-                            </span>
-                            <input type="text" name="cari" value="{{ request()->routeIs('direktori.*') ? request('cari') : '' }}"
-                                   placeholder="Cari NIM, nama, atau keahlian ITB..."
-                                   class="form-control border-start-0 bg-white">
-                        </div>
-                    </form>
-
-                    <a href="{{ route('home') }}" class="d-md-none text-decoration-none">
+                    <a href="{{ auth()->check() ? route(auth()->user()->dashboardRouteName()) : route('home') }}" class="d-lg-none text-decoration-none">
                         <x-brand-mark :size="26" />
                     </a>
                 </div>
 
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <span class="lok-reg-tag-light d-none d-xl-inline-flex">
-                        <span class="lok-live-dot"></span>
-                        <span>Institut Teknologi Bangkalan · LIVE</span>
-                    </span>
                     @include('partials.topbar-notif')
                     @auth
-                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-2 px-sm-3">
+                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-3">
                             <i class="bi bi-grid-1x2 me-1"></i>Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-2 px-sm-3">
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-3">
                             <i class="bi bi-box-arrow-in-right me-1"></i>Masuk<span class="d-none d-sm-inline"> Civitas</span>
                         </a>
                     @endauth
@@ -88,44 +73,32 @@
             </main>
 
             <footer class="mt-5 text-white position-relative" style="background: var(--itb-midnight); border-top: 3px solid var(--itb-cerulean);">
-                <div class="container-fluid px-4 py-5" style="max-width: 1320px;">
+                <div class="container-fluid px-4 py-4" style="max-width: 1220px;">
                     <div class="row g-4 align-items-start">
-                        <div class="col-lg-5">
-                            <x-brand-mark :light="true" :size="38" />
-                            <p class="small mt-3 mb-2" style="color: rgba(208, 235, 226, 0.78); max-width: 420px;">
-                                Sistem Manajemen Sertifikat &amp; Portofolio Terverifikasi Mahasiswa Institut Teknologi Bangkalan (ITB), Bangkalan, Madura, Jawa Timur.
+                        <div class="col-lg-6">
+                            <x-brand-mark :light="true" :size="34" />
+                            <p class="small mt-2 mb-1" style="color: rgba(208, 235, 226, 0.78); max-width: 440px;">
+                                Sistem Sertifikat &amp; Portofolio Terverifikasi Mahasiswa Institut Teknologi Bangkalan.
                             </p>
-                            <div class="font-mono-tabular small" style="color: var(--itb-cerulean); font-size: 0.75rem;">
-                                Jl. Raya Telang Teknologi No. 17, Kamal, Bangkalan 69162
+                            <div class="font-mono-tabular small" style="color: var(--itb-cerulean); font-size: 0.74rem;">
+                                Jl. Raya Telang Teknologi No. 17, Kamal, Bangkalan 69162 · baak@campus.itb.ac.id
                             </div>
                         </div>
-                        <div class="col-sm-6 col-lg-3">
-                            <div class="font-mono-tabular text-uppercase small fw-semibold mb-2" style="color: var(--itb-mint); font-size: 0.72rem;">
-                                Navigasi Cepat
-                            </div>
-                            <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
-                                <li><a href="{{ route('home') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Beranda Kampus</a></li>
-                                <li><a href="{{ route('direktori.index') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Direktori Mahasiswa</a></li>
-                                <li><a href="{{ route('cek.sertifikat') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Cek Keaslian Sertifikat</a></li>
-                                <li><a href="{{ route('login') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Portal Masuk Civitas</a></li>
-                            </ul>
-                        </div>
-                        <div class="col-sm-6 col-lg-4">
-                            <div class="font-mono-tabular text-uppercase small fw-semibold mb-2" style="color: var(--itb-mint); font-size: 0.72rem;">
-                                Layanan Kemahasiswaan BAAK
-                            </div>
-                            <div class="small" style="color: rgba(255,255,255,0.78);">
-                                Seluruh sertifikat pada profil publik telah melalui pemeriksaan nomor dokumen dan berkas resmi oleh staf verifikator BAAK ITB.
-                            </div>
-                            <div class="mt-2 font-mono-tabular" style="font-size: 0.74rem; color: var(--itb-mint);">
-                                baak@campus.itb.ac.id
-                            </div>
+                        <div class="col-lg-6 d-flex flex-wrap justify-content-lg-end align-items-center gap-3 small pt-lg-2">
+                            @guest
+                                <a href="{{ route('home') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.82);">Beranda</a>
+                                <a href="{{ route('direktori.index') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.82);">Direktori Mahasiswa</a>
+                                <a href="{{ route('cek.sertifikat') }}" class="text-decoration-none" style="color: rgba(255,255,255,0.82);">Cek Sertifikat</a>
+                                <a href="{{ route('login') }}" class="text-decoration-none" style="color: var(--itb-mint);">Masuk Civitas</a>
+                            @else
+                                <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="text-decoration-none" style="color: var(--itb-mint);">Kembali ke Dashboard</a>
+                            @endguest
                         </div>
                     </div>
-                    <div class="border-top mt-4 pt-3 d-flex flex-wrap justify-content-between gap-2 small"
+                    <div class="border-top mt-3 pt-3 d-flex flex-wrap justify-content-between gap-2 small"
                          style="border-color: rgba(91, 147, 164, 0.24) !important; color: rgba(208, 235, 226, 0.64);">
                         <span>&copy; {{ date('Y') }} LokEding — Institut Teknologi Bangkalan.</span>
-                        <span class="font-mono-tabular">Laravel 13 · Bootstrap 5.3 · OWASP Guarded</span>
+                        <span>Layanan Kemahasiswaan BAAK ITB</span>
                     </div>
                 </div>
             </footer>

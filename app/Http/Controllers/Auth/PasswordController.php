@@ -34,7 +34,7 @@ class PasswordController extends Controller
         }
 
         return redirect()->route('akun.password.edit')
-            ->with('success', 'Kata sandi akun LokEding Anda berhasil diperbarui dan seluruh token API serta sesi perangkat lain telah dicabut.')
+            ->with('success', 'Kata sandi akun LokEding Anda berhasil diperbarui dan sesi di perangkat lain telah dikeluarkan.')
             ->with('popup_title', 'Kata Sandi Diperbarui');
     }
 }

@@ -27,7 +27,7 @@
         </aside>
 
         <div class="offcanvas offcanvas-start border-0 p-0" tabindex="-1" id="lokMobileSidebar"
-             aria-labelledby="lokMobileSidebarLabel" style="width: 274px; background: var(--itb-midnight);">
+             aria-labelledby="lokMobileSidebarLabel" style="width: 256px; background: var(--itb-midnight);">
             <div class="visually-hidden" id="lokMobileSidebarLabel">Navigasi LokEding</div>
             @include('partials.sidebar-nav')
         </div>
@@ -59,14 +59,11 @@
                 <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0 lok-no-print">
                     @yield('page_actions')
                     @include('partials.topbar-notif')
-                    <a href="{{ route('home') }}" class="btn btn-outline-slate btn-sm d-none d-md-inline-flex align-items-center gap-1">
-                        <i class="bi bi-compass"></i><span>Beranda</span>
-                    </a>
                 </div>
             </header>
 
-            <div class="p-3 p-md-4 flex-grow-1 position-relative">
-                <div class="container-fluid px-0" style="max-width: 1320px;">
+            <div class="p-3 p-md-4 px-xl-5 flex-grow-1 position-relative">
+                <div class="container-fluid px-0" style="max-width: 1220px;">
                     @include('partials.flash')
                     @yield('content')
                 </div>
@@ -74,8 +71,8 @@
 
             <footer class="px-4 py-3 border-top bg-white small d-flex flex-wrap justify-content-between gap-2 position-relative"
                     style="border-color: var(--border-subtle) !important; color: var(--text-muted);">
-                <span>LokEding — Institut Teknologi Bangkalan (ITB)</span>
-                <span class="font-mono-tabular">Sesi Terproteksi RBAC &amp; Policy</span>
+                <span>&copy; {{ date('Y') }} LokEding — Institut Teknologi Bangkalan</span>
+                <span>Sistem Sertifikat &amp; Portofolio Mahasiswa</span>
             </footer>
         </div>
     </div>

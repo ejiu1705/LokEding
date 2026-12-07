@@ -5,9 +5,6 @@
 @section('page_subtitle', 'Biodata resmi, kontak, foto profil, dan tautan media sosial publik Anda.')
 
 @section('page_actions')
-    <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-outline-slate btn-sm">
-        <i class="bi bi-printer me-1"></i>Cetak CV / PDF
-    </a>
     <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
         <i class="bi bi-box-arrow-up-right me-1"></i>Pratinjau Profil Publik
     </a>
@@ -70,7 +67,7 @@
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <label for="slug" class="form-label">Slug URL Profil Publik</label>
+                        <label for="slug" class="form-label">Alamat Profil Publik</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light font-mono-tabular small text-secondary">/profil/</span>
                             <input id="slug" type="text" name="slug" value="{{ old('slug', $mahasiswa->slug) }}" required
@@ -127,7 +124,7 @@
                     @error('foto_profil')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                 </div>
 
-                <h3 class="h6 fw-bold mb-3 pt-3 border-top" style="color: var(--itb-midnight);">Tautan Utama &amp; Media Sosial (http/https)</h3>
+                <h3 class="h6 fw-bold mb-3 pt-3 border-top" style="color: var(--itb-midnight);">Tautan &amp; Media Sosial</h3>
                 <div class="row g-3 mb-4">
                         <div class="col-md-4">
                             <label for="tautan_github" class="form-label"><i class="bi bi-github me-1"></i>GitHub</label>

@@ -2,7 +2,7 @@
 
 @section('title', 'Unggah Sertifikat — LokEding ITB')
 @section('page_title', 'Unggah Sertifikat Baru')
-@section('page_subtitle', 'Lengkapi metadata resmi sertifikat dan unggah berkas PDF/JPG/PNG untuk verifikasi BAAK.')
+@section('page_subtitle', 'Lengkapi data sertifikat dan unggah berkas PDF, JPG, atau PNG untuk verifikasi BAAK.')
 
 @section('content')
 <div class="lok-card p-4" style="max-width: 880px;" data-reveal>

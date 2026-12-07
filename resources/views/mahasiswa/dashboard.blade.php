@@ -2,56 +2,42 @@
 
 @section('title', 'Dashboard Mahasiswa — LokEding ITB')
 @section('page_title', 'Dashboard Mahasiswa')
-@section('page_subtitle', $mahasiswa->user->name . ' · NIM ' . $mahasiswa->nim . ' · ' . $mahasiswa->programStudi->nama)
+@section('page_subtitle', 'Ringkasan sertifikat, catatan pembimbing, dan kelengkapan profil Anda.')
 
 @section('page_actions')
     <a href="{{ route('mahasiswa.sertifikat.create') }}" class="btn btn-primary btn-sm">
         <i class="bi bi-cloud-arrow-up me-1"></i>Unggah Sertifikat
     </a>
-    <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-outline-slate btn-sm">
-        <i class="bi bi-printer me-1"></i>Cetak CV / PDF
-    </a>
-    <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
-        <i class="bi bi-box-arrow-up-right me-1"></i>Profil Publik
-    </a>
 @endsection
 
 @section('content')
 <div class="lok-blueprint-surface rounded-3 p-4 mb-4" data-reveal>
-    <div class="row align-items-center g-3">
-        <div class="col-lg-8">
-            <div class="d-flex align-items-center gap-3">
-                <div class="lok-avatar shadow-sm" style="width: 62px; height: 62px; font-size: 1.25rem;">
-                    @if ($mahasiswa->fotoUrl())
-                        <img src="{{ $mahasiswa->fotoUrl() }}" alt="{{ $mahasiswa->user->name }}">
-                    @else
-                        {{ $mahasiswa->inisial() }}
-                    @endif
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="lok-avatar shadow-sm" style="width: 56px; height: 56px; font-size: 1.15rem;">
+                @if ($mahasiswa->fotoUrl())
+                    <img src="{{ $mahasiswa->fotoUrl() }}" alt="{{ $mahasiswa->user->name }}">
+                @else
+                    {{ $mahasiswa->inisial() }}
+                @endif
+            </div>
+            <div class="min-w-0">
+                <h2 class="h5 fw-bold text-white mb-0 text-truncate">{{ $mahasiswa->user->name }}</h2>
+                <div class="font-mono-tabular small" style="color: var(--itb-mint); font-size: 0.78rem;">
+                    {{ $mahasiswa->nim }} · {{ $mahasiswa->programStudi->nama }} ({{ $mahasiswa->angkatan }})
                 </div>
-                <div class="min-w-0 flex-grow-1">
-                    <div class="lok-reg-tag mb-1">
-                        <i class="bi bi-mortarboard-fill"></i>
-                        <span>{{ $mahasiswa->programStudi->kode_prodi }} · ANGKATAN {{ $mahasiswa->angkatan }}</span>
+                @if ($mahasiswa->headline)
+                    <div class="small mt-1 text-truncate" style="color: rgba(208, 235, 226, 0.8);">
+                        {{ $mahasiswa->headline }}
                     </div>
-                    <h2 class="h4 fw-bold text-white mb-1">{{ $mahasiswa->user->name }}</h2>
-                    <div class="small" style="color: rgba(208, 235, 226, 0.85);">
-                        {{ $mahasiswa->headline ?: 'Tambahkan headline profesional pada menu Profil Akademik.' }}
-                    </div>
-                </div>
+                @endif
             </div>
         </div>
-        <div class="col-lg-4 text-lg-end">
-            <div class="small font-mono-tabular mb-2" style="color: var(--itb-mint); font-size: 0.76rem;">
-                Tautan Publik Terverifikasi:
-            </div>
-            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
-                <button type="button" class="btn btn-mint btn-sm"
-                        data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
-                        data-copy-label="Tautan profil publik berhasil disalin.">
-                    <i class="bi bi-clipboard-check me-1"></i>Salin Tautan /m/{{ $mahasiswa->nim }}
-                </button>
-            </div>
-        </div>
+        <button type="button" class="btn btn-mint btn-sm flex-shrink-0"
+                data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
+                data-copy-label="Tautan profil publik berhasil disalin.">
+            <i class="bi bi-clipboard-check me-1"></i>Salin Tautan Profil
+        </button>
     </div>
 </div>
 
@@ -235,28 +221,6 @@
             <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-outline-slate btn-sm w-100">
                 <i class="bi bi-pencil-square me-1"></i>Lengkapi Profil Akademik
             </a>
-        </div>
-
-        <div class="lok-card p-4" data-reveal data-reveal-delay="180">
-            <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Aksi Cepat Portofolio</h2>
-            <div class="d-grid gap-2">
-                <a href="{{ route('mahasiswa.sertifikat.create') }}" class="btn btn-primary btn-sm text-start d-flex align-items-center justify-content-between">
-                    <span><i class="bi bi-award me-2"></i>Tambah Sertifikat</span>
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-                <a href="{{ route('mahasiswa.portofolio.create') }}" class="btn btn-outline-slate btn-sm text-start d-flex align-items-center justify-content-between">
-                    <span><i class="bi bi-kanban me-2"></i>Tambah Karya Portofolio</span>
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-                <a href="{{ route('mahasiswa.keahlian.index') }}" class="btn btn-outline-slate btn-sm text-start d-flex align-items-center justify-content-between">
-                    <span><i class="bi bi-sliders me-2"></i>Kelola Daftar Keahlian</span>
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-                <a href="{{ route('mahasiswa.pengalaman.create') }}" class="btn btn-outline-slate btn-sm text-start d-flex align-items-center justify-content-between">
-                    <span><i class="bi bi-briefcase me-2"></i>Catat Pengalaman Baru</span>
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-            </div>
         </div>
     </div>
 </div>

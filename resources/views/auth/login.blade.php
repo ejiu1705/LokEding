@@ -5,13 +5,10 @@
 @section('content')
 <div class="lok-card p-4 p-md-5 shadow-sm" data-reveal>
     <div class="mb-4">
-        <span class="lok-reg-tag-light mb-2">
-            <i class="bi bi-lock-fill"></i>
-            <span>PORTAL CIVITAS INSTITUT TEKNOLOGI BANGKALAN</span>
-        </span>
+        <div class="small fw-semibold mb-1" style="color: var(--itb-cerulean-dark);">Institut Teknologi Bangkalan</div>
         <h1 class="h4 fw-bold mb-1" style="color: var(--itb-midnight);">Masuk ke LokEding</h1>
         <p class="small text-secondary mb-0">
-            Gunakan email kampus (<code>NIM@campus.itb.ac.id</code>), NIM mahasiswa, atau NIDN dosen untuk mengakses dashboard Anda.
+            Gunakan email kampus (<code>NIM@campus.itb.ac.id</code>), NIM mahasiswa, atau NIDN dosen.
         </p>
     </div>
 
@@ -56,7 +53,6 @@
                 <input class="form-check-input" type="checkbox" name="remember" id="remember">
                 <label class="form-check-label small text-secondary" for="remember">Ingat sesi saya</label>
             </div>
-            <span class="small font-mono-tabular text-secondary" style="font-size: 0.72rem;">Proteksi 5x/menit</span>
         </div>
 
         <button type="submit" class="btn btn-primary w-100 py-2" data-loading-text="Memverifikasi sesi...">

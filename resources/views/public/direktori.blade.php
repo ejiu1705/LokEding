@@ -4,25 +4,24 @@
 
 @section('content')
 <section class="lok-blueprint-surface py-4">
-    <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1320px;">
+    <div class="container-fluid px-3 px-md-4 py-1" style="max-width: 1220px;">
         <div class="row align-items-end g-3">
             <div class="col-lg-8">
-                <span class="lok-reg-tag mb-2">DIREKTORI PUBLIK ITB</span>
-                <h1 class="h2 fw-bold text-white mb-1">Direktori &amp; Pencarian Mahasiswa ITB</h1>
+                <h1 class="h3 fw-bold text-white mb-1">Direktori Mahasiswa</h1>
                 <p class="small mb-0" style="color: rgba(208, 235, 226, 0.84);">
-                    Filter mahasiswa Institut Teknologi Bangkalan berdasarkan nama, NIM, program studi, atau keahlian secara langsung.
+                    Cari mahasiswa Institut Teknologi Bangkalan berdasarkan nama, NIM, program studi, atau keahlian.
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
                 <span class="font-mono-tabular small" id="dirResultMeta" style="color: var(--itb-mint);">
-                    Menampilkan {{ $mahasiswas->total() }} mahasiswa terdaftar
+                    Menampilkan {{ $mahasiswas->total() }} mahasiswa
                 </span>
             </div>
         </div>
     </div>
 </section>
 
-<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1320px;">
+<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1220px;">
     <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
         <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">
             <div class="col-md-3">
@@ -87,7 +86,7 @@
     <div id="dirErrorState" class="alert alert-danger d-none align-items-center justify-content-between" role="alert">
         <div class="small fw-semibold">
             <i class="bi bi-exclamation-octagon me-1"></i>
-            <span id="dirErrorText">Gagal memuat data direktori dari API.</span>
+            <span id="dirErrorText">Gagal memuat data direktori. Silakan coba lagi.</span>
         </div>
         <button type="button" id="dirRetryBtn" class="btn btn-outline-danger btn-sm">Coba Lagi</button>
     </div>
@@ -122,7 +121,7 @@
                            :actionUrl="route('direktori.index')"
                            actionLabel="Tampilkan Semua Mahasiswa" />
         @else
-            <div class="row g-3">
+            <div class="row g-4">
                 @foreach ($mahasiswas as $idx => $mhs)
                     <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 55 }}">
                         <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
@@ -245,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.history.replaceState({}, '', urlBar);
         } catch (err) {
             if (err?.name === 'AbortError') return;
-            errorText.textContent = `Gagal memuat direktori melalui API (${err.message}).`;
+            errorText.textContent = 'Gagal memuat data direktori. Silakan coba lagi.';
             errorBox.classList.remove('d-none');
             errorBox.classList.add('d-flex');
         } finally {

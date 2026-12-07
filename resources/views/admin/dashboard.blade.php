@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard Admin BAAK — LokEding ITB')
 @section('page_title', 'Dashboard Kampus ITB')
-@section('page_subtitle', 'Statistik agregasi sertifikat, antrean verifikasi BAAK, dan distribusi portofolio lintas program studi.')
+@section('page_subtitle', 'Ringkasan sertifikat, verifikasi, dan portofolio kampus.')
 
 @section('page_actions')
     <a href="{{ route('admin.verifikasi.ekspor') }}" class="btn btn-outline-slate btn-sm">
@@ -14,19 +14,6 @@
 @endsection
 
 @section('content')
-@if ($statistik['sertifikat_menunggu'] > 0)
-    <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4"
-         style="background: var(--status-pending-bg); color: var(--status-pending); border-left: 3px solid var(--status-pending) !important;">
-        <div class="small fw-semibold d-flex align-items-center gap-2">
-            <i class="bi bi-bell-fill fs-5"></i>
-            <span>Terdapat <strong>{{ $statistik['sertifikat_menunggu'] }} permintaan persetujuan sertifikat</strong> yang menunggu verifikasi BAAK ITB.</span>
-        </div>
-        <a href="{{ route('admin.verifikasi.index', ['status' => 'menunggu']) }}" class="btn btn-primary btn-sm">
-            Periksa Sekarang <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-    </div>
-@endif
-
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$statistik['sertifikat_disetujui']"
@@ -110,7 +97,7 @@
     <div class="col-lg-5">
         <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="140">
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Distribusi Sertifikat per Kategori</h2>
-            <p class="small text-secondary mb-4">Agregasi langsung berbasis Eloquent <code>withCount()</code>.</p>
+            <p class="small text-secondary mb-4">Jumlah total dan sertifikat sah pada setiap kategori.</p>
 
             @php $maxKat = max(1, (int) $distribusiKategori->max('sertifikats_count')); @endphp
             <div class="d-flex flex-column gap-3">

@@ -21,7 +21,7 @@
 
 <div class="row g-3 mb-3">
     <div class="col-md-6">
-        <label for="roleSelect" class="form-label">Peran (RBAC Spatie)</label>
+        <label for="roleSelect" class="form-label">Peran Akun</label>
         <select id="roleSelect" name="role" required class="form-select @error('role') is-invalid @enderror">
             <option value="mahasiswa" @selected($selectedRole === 'mahasiswa')>Mahasiswa</option>
             <option value="dosen" @selected($selectedRole === 'dosen')>Dosen Pembimbing</option>

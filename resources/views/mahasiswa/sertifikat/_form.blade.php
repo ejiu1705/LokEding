@@ -75,7 +75,7 @@
         <input type="file" name="file_sertifikat" accept=".pdf,.jpg,.jpeg,.png" class="d-none" data-required-file="{{ isset($sertifikat) ? '0' : '1' }}">
         <i class="bi bi-cloud-arrow-up fs-2 d-block mb-1" style="color: var(--itb-cerulean);"></i>
         <div class="small fw-semibold" style="color: var(--itb-midnight);">Klik atau seret berkas sertifikat ke sini</div>
-        <div class="small text-secondary">Nama berkas akan diacak otomatis demi keamanan penyimpanan (Storage)</div>
+        <div class="small text-secondary">Format PDF, JPG, atau PNG dengan ukuran maksimal 4 MB</div>
         <div data-dropzone-preview></div>
     </div>
     @if (isset($sertifikat) && $sertifikat->fileUrl())

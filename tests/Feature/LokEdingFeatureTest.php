@@ -640,4 +640,51 @@ class LokEdingFeatureTest extends TestCase
         $this->actingAs($mhsA)->get(route('mahasiswa.pengalaman.edit', $pengalamanA))->assertOk();
         $this->actingAs($mhsA)->get(route('akun.password.edit'))->assertOk();
     }
+
+    public function test_navbar_guest_hilang_saat_masuk_role_dan_bebas_teks_teknis(): void
+    {
+        $admin = User::where('email', 'admin@campus.itb.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@campus.itb.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Beranda Kampus')
+            ->assertSee('Direktori Mahasiswa')
+            ->assertSee('Cek Sertifikat')
+            ->assertDontSee('LIVE DB')
+            ->assertDontSee('Bootstrap 5.3')
+            ->assertDontSee('OWASP Guarded')
+            ->assertDontSee('/m/{nim}');
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('RBAC 4 Aktor')
+            ->assertDontSee('Proteksi 5x/menit');
+
+        $this->get(route('direktori.index'))
+            ->assertOk()
+            ->assertDontSee('dari API');
+
+        foreach ([
+            [$admin, route('admin.dashboard')],
+            [$dosenA, route('dosen.dashboard')],
+            [$mhsA, route('mahasiswa.dashboard')],
+        ] as [$user, $url]) {
+            $this->actingAs($user)->get($url)
+                ->assertOk()
+                ->assertDontSee('Beranda Kampus')
+                ->assertDontSee('Direktori Mahasiswa')
+                ->assertDontSee('Cek Sertifikat')
+                ->assertDontSee('Eksplorasi ITB')
+                ->assertDontSee('Sesi Terproteksi RBAC')
+                ->assertDontSee('Eloquent')
+                ->assertDontSee('withCount()');
+        }
+
+        $this->actingAs($admin)->get(route('admin.pengguna.create'))
+            ->assertOk()
+            ->assertDontSee('RBAC Spatie')
+            ->assertSee('Peran Akun');
+    }
 }

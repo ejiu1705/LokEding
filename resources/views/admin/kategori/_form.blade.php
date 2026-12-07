@@ -7,7 +7,7 @@
 </div>
 
 <div class="mb-3">
-    <label for="slug" class="form-label">Slug <span class="text-secondary fw-normal">(Otomatis dibuat bila kosong)</span></label>
+    <label for="slug" class="form-label">Kode Tautan <span class="text-secondary fw-normal">(Otomatis dibuat bila kosong)</span></label>
     <input id="slug" type="text" name="slug" value="{{ old('slug', $kategori->slug ?? '') }}"
            placeholder="sertifikasi-profesi"
            class="form-control font-mono-tabular @error('slug') is-invalid @enderror">

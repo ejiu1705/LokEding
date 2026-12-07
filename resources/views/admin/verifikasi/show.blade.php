@@ -115,9 +115,6 @@
                 <dt class="col-5 text-secondary">Dosen Wali</dt>
                 <dd class="col-7 mb-0">{{ $sertifikat->mahasiswa->dosen?->user?->name ?? '-' }}</dd>
 
-                <dt class="col-5 text-secondary">Nomor Sertifikat</dt>
-                <dd class="col-7 font-mono-tabular fw-bold text-break mb-0">{{ $sertifikat->nomor_sertifikat }}</dd>
-
                 <dt class="col-5 text-secondary">Tanggal Terbit</dt>
                 <dd class="col-7 font-mono-tabular mb-0">{{ $sertifikat->tanggal_terbit?->translatedFormat('d F Y') }}</dd>
 
@@ -186,7 +183,7 @@
                     </button>
                     <button type="button" class="lok-filter-pill py-1 px-2" style="font-size: 0.72rem;"
                             onclick="document.getElementById('catatan').value='Nomor sertifikat atau tanggal terbit tidak cocok dengan dokumen yang dilampirkan.'; document.getElementById('stDitolak').checked=true;">
-                        + Metadata Tidak Cocok
+                        + Data Tidak Cocok
                     </button>
                 </div>
 

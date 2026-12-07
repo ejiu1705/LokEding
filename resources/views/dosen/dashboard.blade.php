@@ -2,14 +2,11 @@
 
 @section('title', 'Dashboard Dosen Pembimbing — LokEding ITB')
 @section('page_title', 'Mahasiswa Bimbingan Akademik')
-@section('page_subtitle', $dosen->user->name . ' · NIDN ' . $dosen->nidn . ' · ' . $dosen->programStudi->nama)
+@section('page_subtitle', $dosen->programStudi->nama . ' · NIDN ' . $dosen->nidn)
 
 @section('page_actions')
-    <a href="{{ route('dosen.laporan.index') }}" class="btn btn-outline-slate btn-sm">
+    <a href="{{ route('dosen.laporan.index') }}" class="btn btn-primary btn-sm">
         <i class="bi bi-printer me-1"></i>Laporan Progres
-    </a>
-    <a href="{{ route('dosen.catatan.index') }}" class="btn btn-primary btn-sm">
-        <i class="bi bi-journal-text me-1"></i>Riwayat Catatan ({{ $ringkasan['total_catatan'] }})
     </a>
 @endsection
 
@@ -72,12 +69,12 @@
                    title="Tidak ada mahasiswa pada filter ini"
                    description="Coba ubah filter status atau kata kunci pencarian untuk melihat daftar mahasiswa perwalian Anda." />
 @else
-    <div class="row g-3">
+    <div class="row g-4">
         @foreach ($mahasiswas as $idx => $mhs)
             <div class="col-md-6" data-reveal data-reveal-delay="{{ ($idx % 4) * 60 }}">
                 <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
                     <div class="d-flex align-items-start gap-3 mb-3">
-                        <div class="lok-avatar" style="width: 48px; height: 48px; font-size: 0.95rem;">
+                        <div class="lok-avatar" style="width: 46px; height: 46px; font-size: 0.92rem;">
                             @if ($mhs->fotoUrl())
                                 <img src="{{ $mhs->fotoUrl() }}" alt="{{ $mhs->user->name }}">
                             @else
@@ -90,42 +87,36 @@
                                 <span class="lok-badge lok-badge-prodi">{{ $mhs->programStudi->kode_prodi }} · {{ $mhs->angkatan }}</span>
                             </div>
                             <div class="font-mono-tabular small text-secondary">{{ $mhs->nim }}</div>
-                            <div class="small text-secondary text-truncate mt-1">{{ $mhs->headline ?: 'Belum mengisi headline' }}</div>
+                            @if ($mhs->headline)
+                                <div class="small text-secondary text-truncate mt-1">{{ $mhs->headline }}</div>
+                            @endif
                         </div>
                     </div>
 
                     @if ($mhs->ditolak_count > 0)
-                        <div class="p-2 rounded mb-3 small d-flex align-items-center gap-2"
+                        <div class="px-3 py-2 rounded mb-3 small d-flex align-items-center gap-2"
                              style="background: var(--status-rejected-bg); color: var(--status-rejected); font-size: 0.78rem;">
                             <i class="bi bi-exclamation-octagon-fill"></i>
                             <span><strong>{{ $mhs->ditolak_count }} sertifikat ditolak</strong> — perlu arahan perbaikan berkas.</span>
                         </div>
                     @endif
 
-                    <div class="row g-2 text-center mb-3">
-                        <div class="col-6 col-sm-3">
-                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
-                                <div class="fw-bold font-mono-tabular" style="color: var(--status-approved);">{{ $mhs->disetujui_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Disetujui</div>
-                            </div>
+                    <div class="d-flex justify-content-between text-center py-2 px-3 rounded mb-3" style="background: var(--bg-canvas);">
+                        <div>
+                            <div class="fw-bold font-mono-tabular" style="color: var(--status-approved);">{{ $mhs->disetujui_count }}</div>
+                            <div style="font-size: 0.68rem;" class="text-secondary">Disetujui</div>
                         </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
-                                <div class="fw-bold font-mono-tabular" style="color: var(--status-pending);">{{ $mhs->menunggu_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Menunggu</div>
-                            </div>
+                        <div>
+                            <div class="fw-bold font-mono-tabular" style="color: var(--status-pending);">{{ $mhs->menunggu_count }}</div>
+                            <div style="font-size: 0.68rem;" class="text-secondary">Menunggu</div>
                         </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
-                                <div class="fw-bold font-mono-tabular" style="color: var(--itb-slate);">{{ $mhs->portofolios_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Portofolio</div>
-                            </div>
+                        <div>
+                            <div class="fw-bold font-mono-tabular" style="color: var(--itb-slate);">{{ $mhs->portofolios_count }}</div>
+                            <div style="font-size: 0.68rem;" class="text-secondary">Portofolio</div>
                         </div>
-                        <div class="col-6 col-sm-3">
-                            <div class="py-2 px-1 px-sm-2 rounded border" style="background: var(--bg-canvas);">
-                                <div class="fw-bold font-mono-tabular" style="color: var(--itb-cerulean-dark);">{{ $mhs->keahlians_count }}</div>
-                                <div style="font-size: 0.68rem;" class="text-secondary text-truncate">Keahlian</div>
-                            </div>
+                        <div>
+                            <div class="fw-bold font-mono-tabular" style="color: var(--itb-cerulean-dark);">{{ $mhs->keahlians_count }}</div>
+                            <div style="font-size: 0.68rem;" class="text-secondary">Keahlian</div>
                         </div>
                     </div>
 

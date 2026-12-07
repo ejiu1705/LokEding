@@ -78,7 +78,7 @@ async function renderPdfIntoContainer(container, url, title = 'Pratinjau Dokumen
         if (container.dataset.pdfRenderToken !== token) return;
 
         if (!response.ok) {
-            throw new Error(`Dokumen tidak dapat dimuat (HTTP ${response.status}).`);
+            throw new Error('Dokumen tidak dapat dimuat saat ini.');
         }
 
         const bytes = new Uint8Array(await response.arrayBuffer());
@@ -158,7 +158,7 @@ async function renderPdfIntoContainer(container, url, title = 'Pratinjau Dokumen
             stageEl.innerHTML = `
                 <div class="p-4 text-center text-secondary small">
                     <i class="bi bi-file-earmark-pdf fs-2 d-block mb-2" style="color: var(--itb-slate);"></i>
-                    <div class="mb-3">${esc(err?.message || 'Gagal merender pratinjau PDF di browser ini.')}</div>
+                    <div class="mb-3">${esc(err?.message || 'Pratinjau dokumen tidak dapat ditampilkan di browser ini.')}</div>
                     <a href="${esc(downloadUrl)}" class="btn btn-primary btn-sm" download>
                         <i class="bi bi-download me-1"></i>Unduh Dokumen PDF
                     </a>

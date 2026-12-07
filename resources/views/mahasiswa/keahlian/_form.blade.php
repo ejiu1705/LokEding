@@ -1,7 +1,7 @@
 <div class="mb-3">
     <label for="nama_keahlian" class="form-label">Nama Keahlian</label>
     <input id="nama_keahlian" type="text" name="nama_keahlian" value="{{ old('nama_keahlian', $keahlian->nama_keahlian ?? '') }}" required
-           placeholder="Contoh: Laravel 13, MySQL, ESP32, UI/UX"
+           placeholder="Contoh: Pemrograman Web, Basis Data, Jaringan, UI/UX"
            class="form-control @error('nama_keahlian') is-invalid @enderror">
     @error('nama_keahlian')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>

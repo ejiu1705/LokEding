@@ -2,7 +2,7 @@
 
 @section('title', 'Ubah Sertifikat — LokEding ITB')
 @section('page_title', 'Ubah Data Sertifikat')
-@section('page_subtitle', 'Perbarui metadata atau unggah ulang berkas perbaikan sesuai catatan verifikator.')
+@section('page_subtitle', 'Perbarui data sertifikat atau unggah ulang berkas perbaikan sesuai catatan verifikator.')
 
 @section('content')
 @if ($sertifikat->status_verifikasi === \App\Models\Sertifikat::STATUS_DISETUJUI)
@@ -17,7 +17,7 @@
         <i class="bi bi-x-octagon-fill fs-5 mt-0"></i>
         <div class="small">
             <strong>Alasan Penolakan BAAK:</strong>
-            {{ $sertifikat->verifikasiTerakhir?->catatan ?: 'Mohon periksa kesesuaian metadata dan kejelasan berkas lalu unggah ulang.' }}
+            {{ $sertifikat->verifikasiTerakhir?->catatan ?: 'Mohon periksa kesesuaian data dan kejelasan berkas lalu unggah ulang.' }}
             <div class="mt-1 opacity-75">Setelah Anda menyimpan perbaikan di bawah, sertifikat akan otomatis diajukan kembali ke antrean verifikasi.</div>
         </div>
     </div>

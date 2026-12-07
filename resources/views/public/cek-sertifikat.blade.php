@@ -4,19 +4,15 @@
 
 @section('content')
 <section class="lok-blueprint-surface py-4">
-    <div class="container-fluid px-3 px-md-4 py-2" style="max-width: 1320px;">
-        <span class="lok-reg-tag mb-2">
-            <span class="lok-live-dot"></span>
-            <span>VERIFIKASI KEASLIAN DOKUMEN ITB</span>
-        </span>
-        <h1 class="h2 fw-bold text-white mb-1">Cek Keaslian Nomor Sertifikat</h1>
-        <p class="small mb-0" style="color: rgba(208, 235, 226, 0.86); max-width: 660px;">
-            Rekruter, panitia beasiswa, atau instansi mitra dapat memeriksa keabsahan nomor sertifikat mahasiswa Institut Teknologi Bangkalan yang telah diverifikasi resmi oleh BAAK.
+    <div class="container-fluid px-3 px-md-4 py-1" style="max-width: 920px;">
+        <h1 class="h3 fw-bold text-white mb-1">Cek Keaslian Sertifikat</h1>
+        <p class="small mb-0" style="color: rgba(208, 235, 226, 0.86); max-width: 620px;">
+            Periksa keabsahan nomor sertifikat mahasiswa Institut Teknologi Bangkalan yang telah diverifikasi oleh BAAK.
         </p>
     </div>
 </section>
 
-<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 960px;">
+<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 920px;">
     <div class="lok-card p-4 mb-4" data-reveal>
         <form method="GET" action="{{ route('cek.sertifikat') }}" class="row g-2 align-items-end">
             <div class="col-md-9">

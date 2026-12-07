@@ -2,7 +2,7 @@
 
 @section('title', 'Verifikasi Sertifikat — Admin LokEding ITB')
 @section('page_title', 'Verifikasi Sertifikat Mahasiswa')
-@section('page_subtitle', 'Periksa keabsahan nomor sertifikat dan berkas unggahan sebelum tampil di profil publik mahasiswa.')
+@section('page_subtitle', 'Periksa keabsahan nomor dan berkas sertifikat mahasiswa.')
 
 @section('page_actions')
     <a href="{{ route('admin.verifikasi.riwayat') }}" class="btn btn-outline-slate btn-sm">
@@ -14,18 +14,6 @@
 @endsection
 
 @section('content')
-@if ($ringkasanStatus['menunggu'] > 0)
-    <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"
-         style="background: var(--status-pending-bg); color: var(--status-pending); border-left: 3px solid var(--status-pending) !important;">
-        <div class="small fw-semibold">
-            <i class="bi bi-bell-fill me-2"></i>Ada <strong>{{ $ringkasanStatus['menunggu'] }} pengajuan sertifikat</strong> berstatus <em>menunggu</em> yang memerlukan keputusan verifikator.
-        </div>
-        @if ($status !== 'menunggu')
-            <a href="{{ route('admin.verifikasi.index', ['status' => 'menunggu']) }}" class="btn btn-primary btn-sm">Tampilkan Antrean Menunggu</a>
-        @endif
-    </div>
-@endif
-
 <div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
     <a href="{{ route('admin.verifikasi.index') }}" class="lok-filter-pill {{ $status === '' ? 'active' : '' }}">
         Semua <span class="font-mono-tabular">({{ $ringkasanStatus['semua'] }})</span>

@@ -25,13 +25,9 @@
     </div>
 @endif
 
-<div class="container-fluid px-3 px-md-4 py-4 {{ ! $isOwner ? 'lok-print-owner-only' : '' }}" style="max-width: 1320px;">
+<div class="container-fluid px-3 px-md-4 py-4 {{ ! $isOwner ? 'lok-print-owner-only' : '' }}" style="max-width: 1220px;">
     <div class="lok-card overflow-hidden mb-4" data-reveal>
-        <div class="lok-blueprint-surface lok-profile-banner p-4 d-flex justify-content-between align-items-start">
-            <span class="lok-reg-tag">
-                <i class="bi bi-patch-check-fill"></i>
-                <span>PROFIL PUBLIK MAHASISWA ITB</span>
-            </span>
+        <div class="lok-blueprint-surface lok-profile-banner p-4 d-flex justify-content-end align-items-start">
             <span class="font-mono-tabular small d-none d-sm-inline" style="color: rgba(208, 235, 226, 0.78); font-size: 0.74rem;">
                 NIM {{ $mahasiswa->nim }}
             </span>
@@ -80,9 +76,11 @@
                             <i class="bi bi-printer me-1"></i>Cetak CV / PDF
                         </a>
                     @endif
-                    <a href="{{ route('direktori.index') }}" class="btn btn-outline-slate btn-sm">
-                        <i class="bi bi-arrow-left me-1"></i>Direktori
-                    </a>
+                    @guest
+                        <a href="{{ route('direktori.index') }}" class="btn btn-outline-slate btn-sm">
+                            <i class="bi bi-arrow-left me-1"></i>Direktori
+                        </a>
+                    @endguest
                 </div>
             </div>
 

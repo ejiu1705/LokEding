@@ -41,8 +41,8 @@
     --bs-font-sans-serif: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --bs-font-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --sidebar-width: 276px;
-    --sidebar-collapsed-width: 78px;
+    --sidebar-width: 256px;
+    --sidebar-collapsed-width: 74px;
     --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     --duration-fast: 170ms;
     --duration-base: 260ms;
@@ -64,13 +64,10 @@ body {
 }
 
 .lok-interactive-body {
-    background-color: #EDF5F3;
+    background-color: #F3F8F6;
     background-image:
-        radial-gradient(circle at 14% 12%, rgba(208, 235, 226, 0.72) 0%, transparent 42%),
-        radial-gradient(circle at 88% 22%, rgba(91, 147, 164, 0.14) 0%, transparent 44%),
-        radial-gradient(circle at 74% 88%, rgba(208, 235, 226, 0.56) 0%, transparent 46%),
-        radial-gradient(rgba(43, 73, 99, 0.12) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+        radial-gradient(circle at 12% 10%, rgba(208, 235, 226, 0.45) 0%, transparent 40%),
+        radial-gradient(circle at 88% 20%, rgba(91, 147, 164, 0.08) 0%, transparent 42%);
     background-attachment: fixed;
 }
 
@@ -81,7 +78,7 @@ body {
     height: 100vh;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.75;
+    opacity: 0.24;
 }
 
 code {
@@ -782,13 +779,13 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
 }
 
 .lok-profile-banner {
-    height: 175px;
+    height: 136px;
     border-radius: 10px 10px 0 0;
     overflow: hidden;
 }
 
 .lok-profile-avatar-wrap {
-    margin-top: -58px;
+    margin-top: -52px;
     position: relative;
     z-index: 2;
 }

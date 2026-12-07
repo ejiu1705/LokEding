@@ -36,7 +36,6 @@
                 <thead>
                     <tr>
                         <th>Nama Kategori</th>
-                        <th>Slug</th>
                         <th>Deskripsi</th>
                         <th class="text-center">Sertifikat</th>
                         <th class="text-end">Aksi</th>
@@ -46,7 +45,6 @@
                     @foreach ($kategoris as $kat)
                         <tr>
                             <td class="fw-semibold" style="color: var(--itb-midnight);">{{ $kat->nama }}</td>
-                            <td class="font-mono-tabular small text-secondary">{{ $kat->slug }}</td>
                             <td class="small text-secondary">{{ \Illuminate\Support\Str::limit($kat->deskripsi, 90) ?: '-' }}</td>
                             <td class="text-center font-mono-tabular fw-bold">{{ $kat->sertifikats_count }}</td>
                             <td class="text-end text-nowrap">

@@ -6,37 +6,28 @@
 
 <div class="d-flex flex-column h-100" style="min-height: 0;">
     <div class="lok-sidebar-header px-3 py-3 border-bottom d-flex align-items-center justify-content-between gap-2 flex-shrink-0"
-         style="border-color: rgba(91, 147, 164, 0.22) !important; min-height: 68px;">
-        <a href="{{ route('home') }}" class="text-decoration-none d-flex align-items-center min-w-0">
-            <x-brand-mark :light="true" :size="34" :compact="true" />
+         style="border-color: rgba(91, 147, 164, 0.22) !important; min-height: 64px;">
+        <a href="{{ $user ? route($user->dashboardRouteName()) : route('home') }}" class="text-decoration-none d-flex align-items-center min-w-0">
+            <x-brand-mark :light="true" :size="32" :compact="true" />
         </a>
-        @if ($roleName)
-            <span class="badge font-mono-tabular text-uppercase flex-shrink-0 lok-sidebar-label"
-                  style="background: rgba(208, 235, 226, 0.14); color: var(--itb-mint); border: 1px solid rgba(208, 235, 226, 0.24); font-size: 0.6rem; padding: 0.24rem 0.42rem;">
-                {{ $roleName }}
-            </span>
-        @else
-            <span class="badge font-mono-tabular text-uppercase flex-shrink-0 lok-sidebar-label"
-                  style="background: rgba(91, 147, 164, 0.2); color: var(--itb-mint); border: 1px solid rgba(91, 147, 164, 0.35); font-size: 0.6rem; padding: 0.24rem 0.42rem;">
-                PUBLIK
-            </span>
-        @endif
     </div>
 
     <div class="flex-grow-1 py-2 lok-sidebar-scroll" data-lenis-prevent>
-        <div class="lok-sidebar-section lok-sidebar-label">Eksplorasi ITB</div>
-        <a href="{{ route('home') }}" class="lok-sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}" title="Beranda Kampus">
-            <i class="bi bi-compass"></i>
-            <span class="lok-sidebar-label">Beranda Kampus</span>
-        </a>
-        <a href="{{ route('direktori.index') }}" class="lok-sidebar-link {{ request()->routeIs('direktori.*') || request()->routeIs('profil.publik.*') ? 'active' : '' }}" title="Direktori Mahasiswa">
-            <i class="bi bi-people"></i>
-            <span class="lok-sidebar-label">Direktori Mahasiswa</span>
-        </a>
-        <a href="{{ route('cek.sertifikat') }}" class="lok-sidebar-link {{ request()->routeIs('cek.sertifikat') ? 'active' : '' }}" title="Cek Keaslian Sertifikat">
-            <i class="bi bi-shield-check"></i>
-            <span class="lok-sidebar-label">Cek Sertifikat</span>
-        </a>
+        @guest
+            <div class="lok-sidebar-section lok-sidebar-label">Navigasi</div>
+            <a href="{{ route('home') }}" class="lok-sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}" title="Beranda Kampus">
+                <i class="bi bi-compass"></i>
+                <span class="lok-sidebar-label">Beranda Kampus</span>
+            </a>
+            <a href="{{ route('direktori.index') }}" class="lok-sidebar-link {{ request()->routeIs('direktori.*') || request()->routeIs('profil.publik.*') ? 'active' : '' }}" title="Direktori Mahasiswa">
+                <i class="bi bi-people"></i>
+                <span class="lok-sidebar-label">Direktori Mahasiswa</span>
+            </a>
+            <a href="{{ route('cek.sertifikat') }}" class="lok-sidebar-link {{ request()->routeIs('cek.sertifikat') ? 'active' : '' }}" title="Cek Keaslian Sertifikat">
+                <i class="bi bi-shield-check"></i>
+                <span class="lok-sidebar-label">Cek Sertifikat</span>
+            </a>
+        @endguest
 
         @auth
             @role('admin')
@@ -185,25 +176,6 @@
                     </a>
                 @endif
             @endrole
-        @else
-            <div class="lok-sidebar-section lok-sidebar-label">Portal Civitas</div>
-            <a href="{{ route('login') }}" class="lok-sidebar-link {{ request()->routeIs('login') ? 'active' : '' }}" title="Masuk Civitas ITB">
-                <i class="bi bi-box-arrow-in-right"></i>
-                <span class="lok-sidebar-label">Masuk Civitas</span>
-            </a>
-
-            <div class="mx-3 mt-3 p-3 rounded-3 lok-sidebar-label"
-                 style="background: rgba(43, 73, 99, 0.34); border: 1px solid rgba(91, 147, 164, 0.25);">
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="lok-live-dot"></span>
-                    <span class="font-mono-tabular fw-semibold" style="font-size: 0.68rem; color: var(--itb-mint); letter-spacing: 0.06em;">
-                        AKSES KAMPUS ITB
-                    </span>
-                </div>
-                <p class="mb-0" style="font-size: 0.74rem; color: rgba(220, 231, 236, 0.8); line-height: 1.45;">
-                    Akun civitas diterbitkan resmi oleh BAAK ITB. Pengunjung dapat langsung menelusuri direktori &amp; mengecek keaslian sertifikat.
-                </p>
-            </div>
         @endauth
     </div>
 

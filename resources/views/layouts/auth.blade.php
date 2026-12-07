@@ -40,12 +40,12 @@
                 <div class="border-top pt-4 position-relative" style="border-color: rgba(91, 147, 164, 0.28) !important; z-index: 2;">
                     <div class="row g-3 small">
                         <div class="col-6">
-                            <div class="font-mono-tabular fw-bold" style="color: var(--itb-mint);">RBAC 4 Aktor</div>
-                            <div style="color: rgba(255,255,255,0.74);">Admin, Dosen Wali, Mahasiswa, Publik</div>
+                            <div class="fw-bold" style="color: var(--itb-mint);">Akses Terpadu</div>
+                            <div style="color: rgba(255,255,255,0.74);">Admin, Dosen Wali, dan Mahasiswa</div>
                         </div>
                         <div class="col-6">
-                            <div class="font-mono-tabular fw-bold" style="color: var(--itb-mint);">Verifikasi BAAK</div>
-                            <div style="color: rgba(255,255,255,0.74);">Riwayat audit per nomor dokumen</div>
+                            <div class="fw-bold" style="color: var(--itb-mint);">Verifikasi BAAK</div>
+                            <div style="color: rgba(255,255,255,0.74);">Pemeriksaan resmi per nomor dokumen</div>
                         </div>
                     </div>
                 </div>

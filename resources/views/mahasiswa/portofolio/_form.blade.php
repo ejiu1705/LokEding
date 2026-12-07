@@ -26,21 +26,21 @@
 <div class="mb-3">
     <label for="teknologi" class="form-label">Teknologi / Perangkat yang Dipakai <span class="text-secondary fw-normal">(Pisahkan dengan koma)</span></label>
     <input id="teknologi" type="text" name="teknologi" value="{{ old('teknologi', $portofolio->teknologi ?? '') }}" required
-           placeholder="Laravel 13, MySQL, Bootstrap 5, REST API"
+           placeholder="Contoh: PHP, MySQL, Python, Figma"
            class="form-control @error('teknologi') is-invalid @enderror">
     @error('teknologi')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-md-6">
-        <label for="tautan_demo" class="form-label">Tautan Demo Langsung <span class="text-secondary fw-normal">(Opsional, http/https)</span></label>
+        <label for="tautan_demo" class="form-label">Tautan Demo Langsung <span class="text-secondary fw-normal">(Opsional)</span></label>
         <input id="tautan_demo" type="url" name="tautan_demo" value="{{ old('tautan_demo', $portofolio->tautan_demo ?? '') }}"
                placeholder="https://demo.campus.itb.ac.id/karya"
                class="form-control @error('tautan_demo') is-invalid @enderror">
         @error('tautan_demo')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-6">
-        <label for="tautan_repo" class="form-label">Tautan Repositori Git <span class="text-secondary fw-normal">(Opsional, http/https)</span></label>
+        <label for="tautan_repo" class="form-label">Tautan Repositori <span class="text-secondary fw-normal">(Opsional)</span></label>
         <input id="tautan_repo" type="url" name="tautan_repo" value="{{ old('tautan_repo', $portofolio->tautan_repo ?? '') }}"
                placeholder="https://github.com/username/proyek"
                class="form-control @error('tautan_repo') is-invalid @enderror">
