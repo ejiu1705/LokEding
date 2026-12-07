@@ -2,6 +2,12 @@
     $user = auth()->user();
     $roleName = $user?->getRoleNames()->first();
     $b = $sidebarBadges ?? [];
+    $mhsProfilAktif = $user?->hasRole('mahasiswa') && (
+        request()->routeIs('mahasiswa.profil.edit')
+        || (request()->routeIs('profil.publik.nim') && (string) request()->route('nim') === (string) ($b['mhs_nim'] ?? ''))
+        || (request()->routeIs('profil.publik.slug') && (string) request()->route('slug') === (string) ($b['mhs_slug'] ?? ''))
+    );
+    $direktoriAktif = request()->routeIs('direktori.*') || (request()->routeIs('profil.publik.*') && ! $mhsProfilAktif);
 @endphp
 
 <div class="d-flex flex-column h-100" style="min-height: 0;">
@@ -44,6 +50,10 @@
                     @if ($adminTotalPermintaan > 0)
                         <span class="lok-nav-badge is-pending" title="{{ $adminTotalPermintaan }} permintaan menunggu tindakan">{{ $adminTotalPermintaan }}</span>
                     @endif
+                </a>
+                <a href="{{ route('direktori.index') }}" class="lok-sidebar-link {{ $direktoriAktif ? 'active' : '' }}" title="Direktori Mahasiswa">
+                    <i class="bi bi-people"></i>
+                    <span class="lok-sidebar-label">Direktori Mahasiswa</span>
                 </a>
                 @can('verifikasi-sertifikat')
                     <a href="{{ route('admin.verifikasi.index') }}" class="lok-sidebar-link {{ request()->routeIs('admin.verifikasi.index') || request()->routeIs('admin.verifikasi.show') ? 'active' : '' }}"
@@ -105,6 +115,10 @@
                         </span>
                     @endif
                 </a>
+                <a href="{{ route('direktori.index') }}" class="lok-sidebar-link {{ $direktoriAktif ? 'active' : '' }}" title="Direktori Mahasiswa">
+                    <i class="bi bi-people"></i>
+                    <span class="lok-sidebar-label">Direktori Mahasiswa</span>
+                </a>
                 <a href="{{ route('dosen.catatan.index') }}" class="lok-sidebar-link {{ request()->routeIs('dosen.catatan.*') ? 'active' : '' }}" title="Riwayat Catatan">
                     <i class="bi bi-journal-text"></i>
                     <span class="lok-sidebar-label">Riwayat Catatan</span>
@@ -135,11 +149,12 @@
                         <span class="lok-nav-badge is-info" title="{{ $mhsCatatanBaru }} catatan pembimbing baru belum dibaca">{{ $mhsCatatanBaru }}</span>
                     @endif
                 </a>
+                <a href="{{ route('direktori.index') }}" class="lok-sidebar-link {{ $direktoriAktif ? 'active' : '' }}" title="Direktori Mahasiswa">
+                    <i class="bi bi-people"></i>
+                    <span class="lok-sidebar-label">Direktori Mahasiswa</span>
+                </a>
                 @php
                     $mhsProfilUrl = ! empty($b['mhs_nim']) ? route('profil.publik.nim', $b['mhs_nim']) : route('mahasiswa.profil.edit');
-                    $mhsProfilAktif = request()->routeIs('mahasiswa.profil.edit')
-                        || (request()->routeIs('profil.publik.nim') && (string) request()->route('nim') === (string) ($b['mhs_nim'] ?? ''))
-                        || (request()->routeIs('profil.publik.slug') && (string) request()->route('slug') === (string) ($b['mhs_slug'] ?? ''));
                 @endphp
                 <a href="{{ $mhsProfilUrl }}" class="lok-sidebar-link {{ $mhsProfilAktif ? 'active' : '' }}"
                    title="Profil Saya{{ $mhsProfilKurang > 0 ? ' — ' . $mhsProfilKurang . ' bagian belum lengkap' : '' }}">

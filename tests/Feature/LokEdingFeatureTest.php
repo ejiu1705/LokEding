@@ -687,13 +687,17 @@ class LokEdingFeatureTest extends TestCase
         ] as [$user, $url]) {
             $this->actingAs($user)->get($url)
                 ->assertOk()
+                ->assertSee('Direktori Mahasiswa')
                 ->assertDontSee('Beranda Kampus')
-                ->assertDontSee('Direktori Mahasiswa')
                 ->assertDontSee('Cek Sertifikat')
                 ->assertDontSee('Eksplorasi ITB')
                 ->assertDontSee('Sesi Terproteksi RBAC')
                 ->assertDontSee('Eloquent')
                 ->assertDontSee('withCount()');
+
+            $this->actingAs($user)->get(route('direktori.index'))
+                ->assertOk()
+                ->assertSee('Fahrul Rhezi');
         }
 
         $this->actingAs($admin)->get(route('admin.pengguna.create'))

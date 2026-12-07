@@ -81,11 +81,11 @@
                             data-copy-label="Tautan profil {{ $mahasiswa->user->name }} disalin ke clipboard.">
                         <i class="bi bi-share me-1"></i>Salin Tautan Profil
                     </button>
-                    @guest
+                    @if (! $isOwner)
                         <a href="{{ route('direktori.index') }}" class="btn btn-outline-slate btn-sm">
                             <i class="bi bi-arrow-left me-1"></i>Direktori
                         </a>
-                    @endguest
+                    @endif
                 </div>
             </div>
 

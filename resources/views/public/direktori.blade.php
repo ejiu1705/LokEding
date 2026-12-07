@@ -1,8 +1,19 @@
-@extends('layouts.public')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.public')
 
 @section('title', 'Direktori Mahasiswa — LokEding Institut Teknologi Bangkalan')
+@section('page_title', 'Direktori Mahasiswa')
+@section('page_subtitle', 'Jelajahi profil, sertifikat terverifikasi, dan portofolio mahasiswa Institut Teknologi Bangkalan.')
+
+@auth
+    @section('page_actions')
+        <span class="lok-badge lok-badge-prodi font-mono-tabular" data-dir-result-meta>
+            Menampilkan {{ $mahasiswas->total() }} mahasiswa
+        </span>
+    @endsection
+@endauth
 
 @section('content')
+@guest
 <section class="lok-blueprint-surface py-4">
     <div class="container-fluid px-3 px-md-4 py-1" style="max-width: 1220px;">
         <div class="row align-items-end g-3">
@@ -13,15 +24,16 @@
                 </p>
             </div>
             <div class="col-lg-4 text-lg-end">
-                <span class="font-mono-tabular small" id="dirResultMeta" style="color: var(--itb-mint);">
+                <span class="font-mono-tabular small" data-dir-result-meta style="color: var(--itb-mint);">
                     Menampilkan {{ $mahasiswas->total() }} mahasiswa
                 </span>
             </div>
         </div>
     </div>
 </section>
+@endguest
 
-<div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1220px;">
+<div class="{{ auth()->check() ? '' : 'container-fluid px-3 px-md-4 py-4' }}" style="{{ auth()->check() ? '' : 'max-width: 1220px;' }}">
     <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
         <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">
             <div class="col-12 col-md-3">
@@ -205,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorBox = document.getElementById('dirErrorState');
     const errorText = document.getElementById('dirErrorText');
     const retryBtn = document.getElementById('dirRetryBtn');
-    const metaEl = document.getElementById('dirResultMeta');
+    const metaEls = document.querySelectorAll('[data-dir-result-meta]');
 
     let timer = null;
     let activeAbortController = null;
@@ -258,7 +270,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderHasil(json) {
         const items = json.data || [];
         const meta = json.meta || { total: items.length, current_page: 1, last_page: 1 };
-        metaEl.textContent = `Menampilkan ${meta.total} mahasiswa terdaftar`;
+        metaEls.forEach((el) => {
+            el.textContent = `Menampilkan ${meta.total} mahasiswa`;
+        });
 
         if (items.length === 0) {
             container.innerHTML = `
