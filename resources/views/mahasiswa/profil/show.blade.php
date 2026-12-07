@@ -5,9 +5,6 @@
 @section('page_subtitle', 'Tampilan profil akademik dan portofolio publik Anda.')
 
 @section('page_actions')
-    <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-primary btn-sm">
-        <i class="bi bi-pencil-square me-1"></i>Ubah Data Profil
-    </a>
     <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-mint btn-sm">
         <i class="bi bi-printer me-1"></i>Cetak CV / PDF
     </a>
@@ -90,14 +87,9 @@
 <div class="row g-3 g-md-4">
     <div class="col-lg-8 d-flex flex-column gap-3 gap-md-4">
         <section class="lok-card p-3 p-md-4" data-section-panel="tentang" data-reveal>
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                <h3 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">
-                    <i class="bi bi-person-lines-fill me-2" style="color: var(--itb-cerulean);"></i>Tentang Saya
-                </h3>
-                <a href="{{ route('mahasiswa.profil.edit') }}" class="small fw-semibold text-decoration-none">
-                    <i class="bi bi-pencil me-1"></i>Ubah
-                </a>
-            </div>
+            <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">
+                <i class="bi bi-person-lines-fill me-2" style="color: var(--itb-cerulean);"></i>Tentang Saya
+            </h3>
             <p class="small text-secondary mb-0" style="line-height: 1.7;">
                 {{ $mahasiswa->bio ?: 'Belum ada ringkasan profil. Klik Ubah Data Profil untuk menambahkan bio singkat, kontak, foto, dan tautan media sosial.' }}
             </p>
@@ -318,10 +310,7 @@
         </div>
 
         <div class="lok-card p-3 p-md-4" data-reveal data-reveal-delay="120">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-                <h3 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Kontak &amp; Media Sosial</h3>
-                <a href="{{ route('mahasiswa.profil.edit') }}" class="small fw-semibold text-decoration-none">Ubah</a>
-            </div>
+            <h3 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Kontak &amp; Media Sosial</h3>
             @if (empty($daftarSosmed) && ! $mahasiswa->no_hp)
                 <div class="small text-secondary">Belum ada kontak atau tautan media sosial.</div>
             @else
