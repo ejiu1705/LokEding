@@ -53,12 +53,12 @@
 
             <div class="col-lg-7 d-flex flex-column justify-content-center align-items-center p-4 p-md-5 position-relative">
                 <div class="w-100" style="max-width: 500px; z-index: 2;">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <a href="{{ route('home') }}" class="d-lg-none text-decoration-none">
-                            <x-brand-mark :size="34" />
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-4">
+                        <a href="{{ route('home') }}" class="d-lg-none text-decoration-none min-w-0 overflow-hidden">
+                            <x-brand-mark :size="28" />
                         </a>
-                        <a href="{{ route('home') }}" class="btn btn-outline-slate btn-sm ms-auto bg-white">
-                            <i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda
+                        <a href="{{ route('home') }}" class="btn btn-outline-slate btn-sm ms-auto bg-white flex-shrink-0">
+                            <i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline">Kembali ke </span>Beranda
                         </a>
                     </div>
 

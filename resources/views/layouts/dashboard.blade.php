@@ -35,35 +35,44 @@
         <div class="lok-main">
             <div class="lok-blueprint-accent-bar"></div>
 
-            <header class="lok-topbar d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3">
+            <header class="lok-topbar d-flex align-items-center justify-content-between gap-2 gap-md-3">
                 <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
-                    <button class="btn btn-outline-slate btn-sm d-lg-none" type="button"
+                    <button class="btn btn-outline-slate btn-sm d-lg-none flex-shrink-0" type="button"
                             data-bs-toggle="offcanvas" data-bs-target="#lokMobileSidebar"
                             aria-controls="lokMobileSidebar" aria-label="Buka sidebar">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <button class="btn btn-outline-slate btn-sm d-none d-lg-inline-flex align-items-center justify-content-center"
+                    <button class="btn btn-outline-slate btn-sm d-none d-lg-inline-flex align-items-center justify-content-center flex-shrink-0"
                             type="button" id="lokSidebarToggle" title="Lipat / Bentangkan Sidebar" aria-label="Lipat atau bentangkan sidebar">
                         <i class="bi bi-layout-sidebar-inset"></i>
                     </button>
-                    <div class="min-w-0">
-                        <h1 class="h5 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
+                    <div class="min-w-0 flex-grow-1">
+                        <h1 class="lok-topbar-title h5 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
                             @yield('page_title', 'Dashboard')
                         </h1>
                         @hasSection('page_subtitle')
-                            <div class="small text-secondary text-truncate">@yield('page_subtitle')</div>
+                            <div class="small text-secondary text-truncate d-none d-md-block">@yield('page_subtitle')</div>
                         @endif
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0 lok-no-print">
-                    @yield('page_actions')
+                <div class="d-flex align-items-center gap-2 flex-shrink-0 lok-no-print">
+                    @hasSection('page_actions')
+                        <div class="d-none d-md-flex align-items-center gap-2">
+                            @yield('page_actions')
+                        </div>
+                    @endif
                     @include('partials.topbar-notif')
                 </div>
             </header>
 
             <div class="p-3 p-md-4 px-xl-5 flex-grow-1 position-relative">
                 <div class="container-fluid px-0" style="max-width: 1220px;">
+                    @hasSection('page_actions')
+                        <div class="d-flex d-md-none flex-wrap gap-2 mb-3 lok-no-print">
+                            @yield('page_actions')
+                        </div>
+                    @endif
                     @include('partials.flash')
                     @yield('content')
                 </div>

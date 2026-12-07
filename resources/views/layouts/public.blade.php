@@ -37,19 +37,19 @@
             <div class="lok-blueprint-accent-bar"></div>
 
             <header class="lok-topbar d-flex align-items-center justify-content-between gap-2 gap-sm-3">
-                <div class="d-flex align-items-center gap-2 min-w-0">
-                    <button class="btn btn-outline-slate btn-sm d-lg-none" type="button"
+                <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+                    <button class="btn btn-outline-slate btn-sm d-lg-none flex-shrink-0" type="button"
                             data-bs-toggle="offcanvas" data-bs-target="#lokMobileSidebar"
                             aria-controls="lokMobileSidebar" aria-label="Buka menu navigasi">
                         <i class="bi bi-list fs-5"></i>
                     </button>
 
-                    <button class="btn btn-outline-slate btn-sm d-none d-lg-inline-flex align-items-center justify-content-center"
+                    <button class="btn btn-outline-slate btn-sm d-none d-lg-inline-flex align-items-center justify-content-center flex-shrink-0"
                             type="button" id="lokSidebarToggle" title="Lipat / Bentangkan Sidebar" aria-label="Lipat atau bentangkan sidebar">
                         <i class="bi bi-layout-sidebar-inset"></i>
                     </button>
 
-                    <a href="{{ auth()->check() ? route(auth()->user()->dashboardRouteName()) : route('home') }}" class="d-lg-none text-decoration-none">
+                    <a href="{{ auth()->check() ? route(auth()->user()->dashboardRouteName()) : route('home') }}" class="d-lg-none text-decoration-none min-w-0 overflow-hidden">
                         <x-brand-mark :size="26" />
                     </a>
                 </div>
@@ -57,11 +57,11 @@
                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                     @include('partials.topbar-notif')
                     @auth
-                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-3">
+                        <a href="{{ route(auth()->user()->dashboardRouteName()) }}" class="btn btn-primary btn-sm px-2 px-sm-3">
                             <i class="bi bi-grid-1x2 me-1"></i>Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-3">
+                        <a href="{{ route('login') }}" class="btn btn-primary btn-sm px-2 px-sm-3">
                             <i class="bi bi-box-arrow-in-right me-1"></i>Masuk<span class="d-none d-sm-inline"> Civitas</span>
                         </a>
                     @endauth
