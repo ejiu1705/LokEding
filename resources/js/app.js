@@ -520,6 +520,43 @@ function initCursorSpotlight(prefersReduced) {
     }, { passive: true });
 }
 
+function initSidebarMarquee(prefersReduced) {
+    const syncMarquees = () => {
+        document.querySelectorAll('[data-marquee]').forEach((wrap) => {
+            const track = wrap.querySelector('.lok-marquee-track');
+            if (!track) return;
+
+            wrap.classList.remove('is-overflowing');
+            track.style.removeProperty('--lok-marquee-dist');
+            track.style.removeProperty('--lok-marquee-duration');
+
+            const overflow = Math.ceil(track.scrollWidth - wrap.clientWidth);
+            if (!prefersReduced && wrap.clientWidth > 0 && overflow > 2) {
+                const dist = -(overflow + 10);
+                const duration = Math.min(14, Math.max(6.5, overflow / 16 + 4.5));
+                track.style.setProperty('--lok-marquee-dist', `${dist}px`);
+                track.style.setProperty('--lok-marquee-duration', `${duration.toFixed(1)}s`);
+                wrap.classList.add('is-overflowing');
+            }
+        });
+    };
+
+    syncMarquees();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncMarquees);
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(syncMarquees, 150);
+    }, { passive: true });
+
+    document.addEventListener('shown.bs.offcanvas', syncMarquees);
+
+    return syncMarquees;
+}
+
 window.LokEding = {
     esc,
     showToast,
@@ -556,13 +593,17 @@ document.addEventListener('DOMContentLoaded', () => {
     initMotionMicroInteractions(prefersReduced);
     initInteractiveBackground(prefersReduced);
     initCursorSpotlight(prefersReduced);
+    const syncMarquees = initSidebarMarquee(prefersReduced);
 
     const sidebarToggle = document.getElementById('lokSidebarToggle');
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', () => {
             const collapsed = document.documentElement.classList.toggle('lok-sidebar-is-collapsed');
             localStorage.setItem('lokSidebarCollapsed', collapsed ? '1' : '0');
-            setTimeout(() => ScrollTrigger.refresh(), 280);
+            setTimeout(() => {
+                syncMarquees();
+                ScrollTrigger.refresh();
+            }, 280);
         });
     }
 

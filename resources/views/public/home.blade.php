@@ -30,7 +30,7 @@
                                        class="form-control border-0 shadow-none">
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-8 col-md-4">
                             <select name="prodi" class="form-select form-select-sm border-0 bg-light">
                                 <option value="">Semua Program Studi</option>
                                 @foreach ($programStudis as $prodi)
@@ -38,7 +38,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-2 d-grid">
+                        <div class="col-4 col-md-2 d-grid">
                             <button type="submit" class="btn btn-primary btn-sm" style="min-height: 34px;">Cari</button>
                         </div>
                     </div>
@@ -98,16 +98,14 @@
 
 <section class="py-3 border-bottom bg-white" style="border-color: var(--border-subtle) !important;">
     <div class="container-fluid px-3 px-md-4" style="max-width: 1220px;">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <span class="small fw-semibold text-secondary me-1">Program Studi:</span>
-                @foreach ($programStudis as $prodi)
-                    <a href="{{ route('direktori.index', ['prodi' => $prodi->id]) }}" class="lok-filter-pill py-1 px-3">
-                        <span>{{ $prodi->nama }}</span>
-                        <span class="font-mono-tabular small opacity-75">({{ $prodi->mahasiswas_count }})</span>
-                    </a>
-                @endforeach
-            </div>
+        <div class="d-flex align-items-center gap-2 lok-pill-scroll">
+            <span class="small fw-semibold text-secondary me-1">Program Studi:</span>
+            @foreach ($programStudis as $prodi)
+                <a href="{{ route('direktori.index', ['prodi' => $prodi->id]) }}" class="lok-filter-pill py-1 px-3">
+                    <span>{{ $prodi->nama }}</span>
+                    <span class="font-mono-tabular small opacity-75">({{ $prodi->mahasiswas_count }})</span>
+                </a>
+            @endforeach
         </div>
     </div>
 </section>
@@ -272,41 +270,41 @@
             </p>
         </div>
 
-        <div class="row g-4">
-            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="30">
-                <div class="lok-card p-4 h-100">
-                    <div class="lok-stat-icon mb-3"><i class="bi bi-person-vcard-fill"></i></div>
-                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Mahasiswa Aktif</h3>
+        <div class="row g-3 g-md-4">
+            <div class="col-6 col-xl-3" data-reveal data-reveal-delay="30">
+                <div class="lok-card p-3 p-md-4 h-100">
+                    <div class="lok-stat-icon mb-2 mb-md-3"><i class="bi bi-person-vcard-fill"></i></div>
+                    <h3 class="h6 fw-bold mb-1 mb-md-2" style="color: var(--itb-midnight);">Mahasiswa Aktif</h3>
                     <p class="small text-secondary mb-0">
                         Mengarsipkan sertifikat, portofolio karya, keahlian, dan pengalaman dalam satu profil publik siap dibagikan.
                     </p>
                 </div>
             </div>
 
-            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="70">
-                <div class="lok-card p-4 h-100">
-                    <div class="lok-stat-icon mb-3"><i class="bi bi-mortarboard-fill"></i></div>
-                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Dosen Pembimbing</h3>
+            <div class="col-6 col-xl-3" data-reveal data-reveal-delay="70">
+                <div class="lok-card p-3 p-md-4 h-100">
+                    <div class="lok-stat-icon mb-2 mb-md-3"><i class="bi bi-mortarboard-fill"></i></div>
+                    <h3 class="h6 fw-bold mb-1 mb-md-2" style="color: var(--itb-midnight);">Dosen Pembimbing</h3>
                     <p class="small text-secondary mb-0">
                         Memantau capaian mahasiswa perwalian, memberi catatan bimbingan, serta mencetak laporan progres.
                     </p>
                 </div>
             </div>
 
-            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="110">
-                <div class="lok-card p-4 h-100">
-                    <div class="lok-stat-icon mb-3"><i class="bi bi-shield-check"></i></div>
-                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Admin BAAK</h3>
+            <div class="col-6 col-xl-3" data-reveal data-reveal-delay="110">
+                <div class="lok-card p-3 p-md-4 h-100">
+                    <div class="lok-stat-icon mb-2 mb-md-3"><i class="bi bi-shield-check"></i></div>
+                    <h3 class="h6 fw-bold mb-1 mb-md-2" style="color: var(--itb-midnight);">Admin BAAK</h3>
                     <p class="small text-secondary mb-0">
                         Memverifikasi keaslian dokumen mahasiswa, mengelola data program studi, kategori, dan akun civitas.
                     </p>
                 </div>
             </div>
 
-            <div class="col-md-6 col-xl-3" data-reveal data-reveal-delay="150">
-                <div class="lok-card p-4 h-100">
-                    <div class="lok-stat-icon mb-3"><i class="bi bi-briefcase-fill"></i></div>
-                    <h3 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">Rekruter &amp; Mitra</h3>
+            <div class="col-6 col-xl-3" data-reveal data-reveal-delay="150">
+                <div class="lok-card p-3 p-md-4 h-100">
+                    <div class="lok-stat-icon mb-2 mb-md-3"><i class="bi bi-briefcase-fill"></i></div>
+                    <h3 class="h6 fw-bold mb-1 mb-md-2" style="color: var(--itb-midnight);">Rekruter &amp; Mitra</h3>
                     <p class="small text-secondary mb-0">
                         Menelusuri direktori mahasiswa dan memvalidasi nomor sertifikat resmi tanpa perlu login.
                     </p>

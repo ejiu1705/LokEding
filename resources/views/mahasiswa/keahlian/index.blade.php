@@ -13,7 +13,7 @@
 @section('content')
 <div class="row g-4">
     <div class="col-lg-8">
-        <div class="d-flex flex-wrap gap-2 mb-3">
+        <div class="d-flex gap-2 mb-3 lok-pill-scroll">
             <a href="{{ route('mahasiswa.keahlian.index') }}" class="lok-filter-pill {{ ! $tingkat ? 'active' : '' }}">Semua</a>
             @foreach (\App\Models\Keahlian::TINGKAT_LIST as $lvl)
                 <a href="{{ route('mahasiswa.keahlian.index', ['tingkat' => $lvl]) }}"
@@ -28,9 +28,9 @@
                            :actionUrl="route('mahasiswa.keahlian.create')"
                            actionLabel="Tambah Keahlian" />
         @else
-            <div class="row g-3">
+            <div class="row g-2 g-md-3">
                 @foreach ($keahlians as $idx => $item)
-                    <div class="col-md-6" data-reveal data-reveal-delay="{{ ($idx % 4) * 50 }}">
+                    <div class="col-6" data-reveal data-reveal-delay="{{ ($idx % 4) * 50 }}">
                         <div class="lok-card lok-card-interactive p-3 h-100">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                 <div>

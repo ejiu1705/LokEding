@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap gap-2 mb-4" data-reveal>
+<div class="d-flex gap-2 mb-4 lok-pill-scroll" data-reveal>
     <a href="{{ route('mahasiswa.pengalaman.index') }}" class="lok-filter-pill {{ ! $jenis ? 'active' : '' }}">Semua</a>
     @foreach (\App\Models\Pengalaman::JENIS_LIST as $itemJenis)
         <a href="{{ route('mahasiswa.pengalaman.index', ['jenis' => $itemJenis]) }}"

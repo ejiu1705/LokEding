@@ -11,10 +11,10 @@
 @endsection
 
 @section('content')
-<div class="lok-blueprint-surface rounded-3 p-4 mb-4" data-reveal>
+<div class="lok-blueprint-surface rounded-3 p-3 p-md-4 mb-4" data-reveal>
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3 min-w-0">
-            <div class="lok-avatar shadow-sm" style="width: 56px; height: 56px; font-size: 1.15rem;">
+        <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+            <div class="lok-avatar shadow-sm flex-shrink-0" style="width: 52px; height: 52px; font-size: 1.1rem;">
                 @if ($mahasiswa->fotoUrl())
                     <img src="{{ $mahasiswa->fotoUrl() }}" alt="{{ $mahasiswa->user->name }}">
                 @else
@@ -41,20 +41,20 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+<div class="row g-2 g-md-3 mb-4">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$mahasiswa->sertifikat_disetujui_count"
                      icon="bi-patch-check" tone="approved" hint="Tampil di profil publik" :delay="40" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Menunggu Verifikasi" :value="$mahasiswa->sertifikat_menunggu_count"
                      icon="bi-hourglass-split" tone="pending" hint="Dalam antrean BAAK ITB" :delay="90" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Perlu Perbaikan (Ditolak)" :value="$mahasiswa->sertifikat_ditolak_count"
                      icon="bi-exclamation-octagon" tone="rejected" hint="Periksa catatan verifikator" :delay="140" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Portofolio & Keahlian" :value="$mahasiswa->portofolios_count"
                      icon="bi-kanban" tone="cerulean" :hint="$mahasiswa->keahlians_count . ' keahlian · ' . $mahasiswa->pengalamans_count . ' pengalaman'" :delay="190" />
     </div>

@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
+<div class="d-flex gap-2 mb-3 lok-pill-scroll" data-reveal>
     <a href="{{ route('admin.pengguna.index') }}" class="lok-filter-pill {{ $role === '' && ! $tanpaDosen ? 'active' : '' }}">Semua Peran</a>
     <a href="{{ route('admin.pengguna.index', ['role' => 'admin']) }}" class="lok-filter-pill {{ $role === 'admin' ? 'active' : '' }}">Admin</a>
     <a href="{{ route('admin.pengguna.index', ['role' => 'dosen']) }}" class="lok-filter-pill {{ $role === 'dosen' ? 'active' : '' }}">Dosen Pembimbing</a>

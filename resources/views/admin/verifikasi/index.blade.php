@@ -17,7 +17,7 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
+<div class="d-flex gap-2 mb-3 lok-pill-scroll" data-reveal>
     <a href="{{ route('admin.verifikasi.index') }}" class="lok-filter-pill {{ $status === '' ? 'active' : '' }}">
         Semua <span class="font-mono-tabular">({{ $ringkasanStatus['semua'] }})</span>
     </a>
@@ -37,14 +37,14 @@
         @if ($status !== '')
             <input type="hidden" name="status" value="{{ $status }}">
         @endif
-        <div class="col-md-5">
+        <div class="col-12 col-md-5">
             <div class="input-group input-group-sm">
                 <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
                 <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama mahasiswa, NIM, judul, atau nomor sertifikat..."
                        class="form-control border-start-0">
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <select name="kategori" class="form-select form-select-sm">
                 <option value="">Semua Kategori</option>
                 @foreach ($kategoris as $kat)
@@ -52,7 +52,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-6 col-md-2">
             <select name="prodi" class="form-select form-select-sm">
                 <option value="">Semua Prodi</option>
                 @foreach ($programStudis as $prodi)
@@ -60,7 +60,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2 d-flex gap-1">
+        <div class="col-12 col-md-2 d-flex gap-1">
             <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Terapkan</button>
             @if ($cari !== '' || $kategoriId || $prodiId)
                 <a href="{{ route('admin.verifikasi.index', $status ? ['status' => $status] : []) }}" class="btn btn-outline-slate btn-sm">

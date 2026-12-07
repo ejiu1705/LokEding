@@ -13,16 +13,16 @@
 @section('content')
 <div class="lok-card p-3 mb-4" data-reveal>
     <form method="GET" action="{{ route('mahasiswa.portofolio.index') }}" class="row g-2 align-items-center">
-        <div class="col-md-7">
+        <div class="col-12 col-md-7">
             <div class="input-group input-group-sm">
                 <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
                 <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari judul karya atau teknologi..." class="form-control border-start-0">
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-7 col-md-3">
             <input type="number" name="tahun" value="{{ $tahun }}" placeholder="Filter tahun (mis. 2026)" class="form-control form-control-sm font-mono-tabular">
         </div>
-        <div class="col-md-2 d-flex gap-1">
+        <div class="col-5 col-md-2 d-flex gap-1">
             <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Cari</button>
             @if ($cari !== '' || $tahun)
                 <a href="{{ route('mahasiswa.portofolio.index') }}" class="btn btn-outline-slate btn-sm"><i class="bi bi-x-lg"></i></a>

@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
+<div class="d-flex gap-2 mb-3 lok-pill-scroll" data-reveal>
     <a href="{{ route('dosen.catatan.index') }}" class="lok-filter-pill {{ $kategori === '' && $statusBaca === '' && $cari === '' ? 'active' : '' }}">Semua</a>
     @foreach (\App\Models\CatatanPembimbing::KATEGORI_LIST as $kat)
         <a href="{{ route('dosen.catatan.index', ['kategori' => $kat, 'cari' => $cari]) }}"

@@ -35,9 +35,9 @@
 
         <div class="px-4 pb-4">
             <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
-                <div class="d-flex flex-wrap align-items-end gap-3">
-                    <div class="lok-profile-avatar-wrap">
-                        <div class="lok-avatar shadow" style="width: 112px; height: 112px; font-size: 2.1rem; border-width: 4px;">
+                <div class="d-flex align-items-end gap-3 min-w-0 flex-grow-1">
+                    <div class="lok-profile-avatar-wrap flex-shrink-0">
+                        <div class="lok-avatar lok-profile-avatar shadow">
                             @if ($mahasiswa->fotoUrl())
                                 <img src="{{ $mahasiswa->fotoUrl() }}" alt="{{ $mahasiswa->user->name }}">
                             @else
@@ -47,7 +47,7 @@
                     </div>
                     <div class="pt-2 min-w-0 flex-grow-1">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <h1 class="h3 fw-bold mb-0" style="color: var(--itb-midnight);">{{ $mahasiswa->user->name }}</h1>
+                            <h1 class="h4 h3-md fw-bold mb-0" style="color: var(--itb-midnight);">{{ $mahasiswa->user->name }}</h1>
                             @if ($mahasiswa->sertifikatDisetujui->isNotEmpty())
                                 <span class="lok-badge lok-badge-disetujui">
                                     <i class="bi bi-patch-check-fill"></i>Terverifikasi BAAK
@@ -72,6 +72,9 @@
                         <i class="bi bi-share me-1"></i>Salin Tautan Profil
                     </button>
                     @if ($isOwner)
+                        <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-outline-slate btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i>Ubah Profil
+                        </a>
                         <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-mint btn-sm">
                             <i class="bi bi-printer me-1"></i>Cetak CV / PDF
                         </a>
@@ -84,7 +87,7 @@
                 </div>
             </div>
 
-            <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top lok-no-print" id="profileSectionTabs">
+            <div class="d-flex gap-2 mt-3 mt-md-4 pt-3 border-top lok-no-print lok-pill-scroll" id="profileSectionTabs">
                 <button type="button" class="lok-filter-pill active" data-tab="semua">Semua Bagian</button>
                 <button type="button" class="lok-filter-pill" data-tab="sertifikat">
                     Sertifikat Terverifikasi ({{ $mahasiswa->sertifikatDisetujui->count() }})

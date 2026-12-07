@@ -11,26 +11,26 @@
 @endsection
 
 @section('content')
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+<div class="row g-2 g-md-3 mb-4">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Mahasiswa Perwalian" :value="$ringkasan['total_bimbingan']"
                      icon="bi-people-fill" tone="midnight" hint="Di bawah bimbingan Anda" :delay="40" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Sertifikat Terverifikasi" :value="$ringkasan['total_sertifikat_disetujui']"
                      icon="bi-patch-check-fill" tone="approved" hint="Sah dari seluruh bimbingan" :delay="90" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Menunggu Verifikasi" :value="$ringkasan['total_sertifikat_menunggu']"
                      icon="bi-hourglass-split" tone="pending" hint="Sedang diperiksa BAAK" :delay="140" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Butuh Bimbingan Revisi" :value="$ringkasan['total_sertifikat_ditolak']"
                      icon="bi-exclamation-octagon-fill" tone="rejected" :hint="$ringkasan['total_catatan'] . ' catatan terkirim'" :delay="190" />
     </div>
 </div>
 
-<div class="d-flex flex-wrap gap-2 mb-3" data-reveal>
+<div class="d-flex gap-2 mb-3 lok-pill-scroll" data-reveal>
     <a href="{{ route('dosen.dashboard') }}" class="lok-filter-pill {{ $filter === '' ? 'active' : '' }}">Semua Bimbingan</a>
     <a href="{{ route('dosen.dashboard', ['filter' => 'perhatian']) }}" class="lok-filter-pill {{ $filter === 'perhatian' ? 'active' : '' }}">
         <i class="bi bi-exclamation-octagon"></i>Punya Sertifikat Ditolak

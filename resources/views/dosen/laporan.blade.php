@@ -18,7 +18,7 @@
 
 @section('content')
 @if ($daftarAngkatan->count() > 1)
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 lok-no-print" data-reveal>
+    <div class="d-flex align-items-center gap-2 mb-3 lok-no-print lok-pill-scroll" data-reveal>
         <span class="small text-secondary fw-semibold">Filter Angkatan:</span>
         <a href="{{ route('dosen.laporan.index') }}" class="lok-filter-pill {{ ! $angkatan ? 'active' : '' }}">Semua</a>
         @foreach ($daftarAngkatan as $th)

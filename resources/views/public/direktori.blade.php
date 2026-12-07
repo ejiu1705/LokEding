@@ -24,7 +24,7 @@
 <div class="container-fluid px-3 px-md-4 py-4" style="max-width: 1220px;">
     <div class="lok-card p-3 p-md-4 mb-4" data-reveal>
         <form id="dirFilterForm" method="GET" action="{{ route('direktori.index') }}" class="row g-2 align-items-end">
-            <div class="col-md-3">
+            <div class="col-12 col-md-3">
                 <label for="dirCari" class="form-label small mb-1">Nama / NIM / Headline</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-search"></i></span>
@@ -32,7 +32,7 @@
                            placeholder="Ketik nama, NIM, atau topik..." class="form-control border-start-0">
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <label for="dirProdi" class="form-label small mb-1">Program Studi</label>
                 <select id="dirProdi" name="prodi" class="form-select form-select-sm">
                     <option value="">Semua Program Studi</option>
@@ -57,7 +57,7 @@
                 <input id="dirKeahlian" type="text" name="keahlian" value="{{ $keahlian }}"
                        placeholder="Mis. Laravel, SQL" class="form-control form-control-sm">
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-md-2">
                 <label for="dirUrut" class="form-label small mb-1">Urutkan</label>
                 <select id="dirUrut" name="urut" class="form-select form-select-sm">
                     <option value="sertifikat" @selected($urut === 'sertifikat')>Sertifikat Terbanyak</option>
@@ -66,7 +66,7 @@
                 </select>
             </div>
             <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2">
-                <div class="d-flex flex-wrap gap-1 align-items-center">
+                <div class="d-flex gap-1 align-items-center lok-pill-scroll mw-100">
                     <span class="small text-secondary me-1">Cepat:</span>
                     @foreach ($keahlianPopuler->take(6) as $sk)
                         <button type="button" class="lok-filter-pill py-1 px-2 dir-skill-chip {{ $keahlian === $sk->nama_keahlian ? 'active' : '' }}"

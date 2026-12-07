@@ -47,6 +47,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
     ->name('mahasiswa.')
     ->group(function (): void {
         Route::get('/dashboard', [MahasiswaDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil/saya', [ProfilController::class, 'show'])->name('profil.show');
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 

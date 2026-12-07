@@ -622,7 +622,18 @@ class LokEdingFeatureTest extends TestCase
         $this->actingAs($dosenA)->get(route('akun.password.edit'))->assertOk();
 
         $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))->assertOk();
-        $this->actingAs($mhsA)->get(route('mahasiswa.profil.edit'))->assertOk();
+        $this->actingAs($mhsA)->get(route('mahasiswa.profil.show'))
+            ->assertOk()
+            ->assertSee('Ubah Data Profil')
+            ->assertSee('lok-sidebar-user-card', false)
+            ->assertSee('data-marquee', false)
+            ->assertDontSee('Profil Publik Saya')
+            ->assertDontSee('Profil Akademik');
+        $this->actingAs($mhsA)->get(route('mahasiswa.profil.edit'))
+            ->assertOk()
+            ->assertSee('Lihat Profil Saya');
+        $this->actingAs($admin)->get(route('mahasiswa.profil.show'))->assertForbidden();
+        $this->actingAs($dosenA)->get(route('mahasiswa.profil.show'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('mahasiswa.profil.cetak'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.index'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.sertifikat.create'))->assertOk();

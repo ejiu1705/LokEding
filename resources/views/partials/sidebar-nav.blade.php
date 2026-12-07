@@ -135,10 +135,10 @@
                         <span class="lok-nav-badge is-info" title="{{ $mhsCatatanBaru }} catatan pembimbing baru belum dibaca">{{ $mhsCatatanBaru }}</span>
                     @endif
                 </a>
-                <a href="{{ route('mahasiswa.profil.edit') }}" class="lok-sidebar-link {{ request()->routeIs('mahasiswa.profil.*') ? 'active' : '' }}"
-                   title="Profil Akademik{{ $mhsProfilKurang > 0 ? ' — ' . $mhsProfilKurang . ' bagian belum lengkap' : '' }}">
+                <a href="{{ route('mahasiswa.profil.show') }}" class="lok-sidebar-link {{ request()->routeIs('mahasiswa.profil.show') || request()->routeIs('mahasiswa.profil.edit') ? 'active' : '' }}"
+                   title="Profil Saya{{ $mhsProfilKurang > 0 ? ' — ' . $mhsProfilKurang . ' bagian belum lengkap' : '' }}">
                     <i class="bi bi-person-vcard"></i>
-                    <span class="lok-sidebar-label">Profil Akademik</span>
+                    <span class="lok-sidebar-label">Profil Saya</span>
                     @if ($mhsProfilKurang > 0)
                         <span class="lok-nav-badge is-pending" title="{{ $mhsProfilKurang }} bagian profil belum dilengkapi">{{ $mhsProfilKurang }}</span>
                     @endif
@@ -165,34 +165,30 @@
                     <i class="bi bi-briefcase"></i>
                     <span class="lok-sidebar-label">Pengalaman</span>
                 </a>
-                <a href="{{ route('mahasiswa.profil.cetak') }}" class="lok-sidebar-link {{ request()->routeIs('mahasiswa.profil.cetak') ? 'active' : '' }}" title="Cetak CV / Portofolio PDF">
+                <a href="{{ route('mahasiswa.profil.cetak') }}" class="lok-sidebar-link {{ request()->routeIs('mahasiswa.profil.cetak*') ? 'active' : '' }}" title="Cetak CV / Portofolio PDF">
                     <i class="bi bi-printer"></i>
                     <span class="lok-sidebar-label">Cetak CV / PDF</span>
                 </a>
-                @if (! empty($b['mhs_nim']))
-                    <a href="{{ route('profil.publik.nim', $b['mhs_nim']) }}" target="_blank" rel="noopener" class="lok-sidebar-link" title="Profil Publik Saya">
-                        <i class="bi bi-box-arrow-up-right"></i>
-                        <span class="lok-sidebar-label">Profil Publik Saya</span>
-                    </a>
-                @endif
             @endrole
         @endauth
     </div>
 
     <div class="p-3 border-top flex-shrink-0" style="border-color: rgba(91, 147, 164, 0.22) !important;">
         @auth
-            <div class="d-flex align-items-center gap-2 mb-2 lok-sidebar-footer-user">
-                <div class="lok-avatar" style="width: 36px; height: 36px; font-size: 0.8rem;">
+            <div class="lok-sidebar-user-card lok-sidebar-footer-user mb-2">
+                <div class="lok-avatar flex-shrink-0" style="width: 38px; height: 38px; font-size: 0.82rem;">
                     @if (! empty($b['avatar_url']))
                         <img src="{{ $b['avatar_url'] }}" alt="{{ $user?->name }}">
                     @else
                         {{ mb_strtoupper(mb_substr($user?->name ?? 'U', 0, 2)) }}
                     @endif
                 </div>
-                <div class="min-w-0 flex-grow-1 lok-sidebar-label">
-                    <div class="small fw-semibold text-white text-truncate">{{ $user?->name }}</div>
-                    <div class="text-truncate font-mono-tabular" style="font-size: 0.7rem; color: rgba(208, 235, 226, 0.72);">
-                        {{ $user?->email }}
+                <div class="lok-sidebar-user-meta lok-sidebar-label">
+                    <div class="lok-marquee" data-marquee title="{{ $user?->name }}">
+                        <span class="lok-marquee-track small fw-semibold text-white">{{ $user?->name }}</span>
+                    </div>
+                    <div class="lok-marquee mt-1" data-marquee title="{{ $user?->email }}">
+                        <span class="lok-marquee-track font-mono-tabular" style="font-size: 0.69rem; color: rgba(208, 235, 226, 0.78);">{{ $user?->email }}</span>
                     </div>
                 </div>
             </div>

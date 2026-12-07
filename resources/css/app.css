@@ -695,6 +695,59 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-nav-badge.is-info {
 
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-footer-user {
     justify-content: center;
+    padding: 0.3rem;
+    background: transparent;
+    border-color: transparent;
+}
+
+.lok-sidebar-user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.62rem 0.75rem;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(91, 147, 164, 0.24);
+    overflow: hidden;
+}
+
+.lok-sidebar-user-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    padding-right: 0.15rem;
+}
+
+.lok-marquee {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    line-height: 1.25;
+}
+
+.lok-marquee-track {
+    display: inline-block;
+    white-space: nowrap;
+    will-change: transform;
+}
+
+.lok-marquee.is-overflowing {
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+}
+
+.lok-marquee.is-overflowing .lok-marquee-track {
+    animation: lok-marquee-slide var(--lok-marquee-duration, 9s) ease-in-out infinite;
+}
+
+.lok-sidebar-user-card:hover .lok-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes lok-marquee-slide {
+    0%, 16% { transform: translateX(0); }
+    48%, 64% { transform: translateX(var(--lok-marquee-dist, -40px)); }
+    92%, 100% { transform: translateX(0); }
 }
 
 html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
@@ -789,6 +842,17 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     margin-top: -52px;
     position: relative;
     z-index: 2;
+}
+
+.lok-profile-avatar {
+    width: 108px;
+    height: 108px;
+    font-size: 2rem;
+    border-width: 4px;
+}
+
+.lok-pill-scroll {
+    flex-wrap: wrap;
 }
 
 .lok-progress-track {
@@ -1050,6 +1114,25 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     }
 }
 
+@media (max-width: 767.98px) {
+    .lok-pill-scroll {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 3px;
+    }
+
+    .lok-pill-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
+    .lok-pill-scroll > * {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
 @media (max-width: 575.98px) {
     .lok-topbar {
         padding: 0.6rem 0.75rem;
@@ -1065,6 +1148,59 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
 
     .lok-topbar .lok-brand-text > span:last-child {
         font-size: 0.56rem !important;
+    }
+
+    .lok-stat-card {
+        padding: 0.85rem 0.85rem;
+        border-radius: 8px;
+    }
+
+    .lok-stat-card .fs-3 {
+        font-size: 1.38rem !important;
+    }
+
+    .lok-stat-card .small {
+        font-size: 0.74rem;
+    }
+
+    .lok-stat-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 0.95rem;
+    }
+
+    .lok-card-header {
+        padding: 0.8rem 0.95rem;
+    }
+
+    .lok-table thead th {
+        padding: 0.62rem 0.72rem;
+        font-size: 0.7rem;
+    }
+
+    .lok-table tbody td {
+        padding: 0.65rem 0.72rem;
+        font-size: 0.82rem;
+    }
+
+    .lok-profile-banner {
+        height: 98px;
+    }
+
+    .lok-profile-avatar-wrap {
+        margin-top: -38px;
+    }
+
+    .lok-profile-avatar {
+        width: 74px;
+        height: 74px;
+        font-size: 1.35rem;
+        border-width: 3px;
+    }
+
+    .lok-filter-pill {
+        padding: 0.34rem 0.72rem;
+        font-size: 0.78rem;
     }
 }
 

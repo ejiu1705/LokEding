@@ -17,23 +17,23 @@
 @endsection
 
 @section('content')
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+<div class="row g-2 g-md-3 mb-4">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Sertifikat Disetujui" :value="$statistik['sertifikat_disetujui']"
                      icon="bi-patch-check-fill" tone="approved"
                      :hint="'Dari ' . $statistik['total_sertifikat'] . ' total unggahan'" :delay="40" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Menunggu Verifikasi" :value="$statistik['sertifikat_menunggu']"
                      icon="bi-hourglass-split" tone="pending"
                      :hint="$statistik['sertifikat_ditolak'] . ' berkas ditolak / revisi'" :delay="90" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Mahasiswa Terdaftar" :value="$statistik['total_mahasiswa']"
                      icon="bi-people-fill" tone="midnight"
                      :hint="$statistik['total_prodi'] . ' program studi aktif'" :delay="140" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-6 col-xl-3">
         <x-stat-card label="Portofolio & Dosen Wali" :value="$statistik['total_portofolio']"
                      icon="bi-kanban-fill" tone="cerulean"
                      :hint="$statistik['total_dosen'] . ' dosen pembimbing aktif'" :delay="190" />
