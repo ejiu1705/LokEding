@@ -33,6 +33,7 @@ class SidebarBadgeComposer
             'dosen_bimbingan_ditolak' => 0,
 
             'mhs_nim' => null,
+            'mhs_slug' => null,
             'mhs_catatan_baru' => 0,
             'mhs_sertifikat_ditolak' => 0,
             'mhs_sertifikat_menunggu' => 0,
@@ -147,6 +148,7 @@ class SidebarBadgeComposer
                 );
 
                 $data['mhs_nim'] = $mhs->nim;
+                $data['mhs_slug'] = $mhs->slug;
                 $data['avatar_url'] = $mhs->fotoUrl();
                 $data['mhs_catatan_baru'] = $mhs->catatan_belum_dibaca_count;
                 $data['mhs_sertifikat_ditolak'] = $mhs->ditolak_count;

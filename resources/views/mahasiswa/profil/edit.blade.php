@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Perbarui biodata, kontak, foto profil, dan tautan media sosial Anda.')
 
 @section('page_actions')
-    <a href="{{ route('mahasiswa.profil.show') }}" class="btn btn-outline-slate btn-sm">
+    <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Lihat Profil Saya
     </a>
 @endsection
@@ -201,7 +201,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a href="{{ route('mahasiswa.profil.show') }}" class="btn btn-outline-slate">Batal</a>
+                    <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" class="btn btn-outline-slate">Batal</a>
                     <button type="submit" class="btn btn-primary px-4" data-loading-text="Menyimpan profil...">
                         <i class="bi bi-check2 me-1"></i>Simpan Perubahan
                     </button>

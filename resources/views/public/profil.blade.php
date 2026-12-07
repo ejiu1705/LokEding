@@ -1,6 +1,13 @@
-@extends('layouts.public')
+@extends(auth()->check() ? 'layouts.dashboard' : 'layouts.public')
 
-@section('title', $mahasiswa->user->name . ' (' . $mahasiswa->nim . ') — Profil Publik LokEding Institut Teknologi Bangkalan')
+@php
+    $isOwner = auth()->check() && auth()->id() === $mahasiswa->user_id;
+    $daftarSosmed = $mahasiswa->daftarTautanSosial();
+@endphp
+
+@section('title', $isOwner ? 'Profil Saya — ' . $mahasiswa->user->name : $mahasiswa->user->name . ' (' . $mahasiswa->nim . ') — Profil Publik LokEding Institut Teknologi Bangkalan')
+@section('page_title', $isOwner ? 'Profil Saya' : 'Profil Mahasiswa')
+@section('page_subtitle', $mahasiswa->user->name . ' · NIM ' . $mahasiswa->nim . ' · ' . $mahasiswa->programStudi->nama)
 
 @push('meta')
     <meta name="description" content="{{ $mahasiswa->headline ?: 'Profil akademik dan sertifikat terverifikasi ' . $mahasiswa->user->name . ' — Institut Teknologi Bangkalan.' }}">
@@ -11,11 +18,6 @@
 @endpush
 
 @section('content')
-@php
-    $isOwner = auth()->check() && auth()->id() === $mahasiswa->user_id;
-    $daftarSosmed = $mahasiswa->daftarTautanSosial();
-@endphp
-
 @if (! $isOwner)
     <div class="lok-print-denied-banner">
         <strong>Cetak CV / Portofolio PDF Khusus Pemilik Akun</strong>
@@ -25,7 +27,7 @@
     </div>
 @endif
 
-<div class="container-fluid px-3 px-md-4 py-4 {{ ! $isOwner ? 'lok-print-owner-only' : '' }}" style="max-width: 1220px;">
+<div class="{{ auth()->check() ? '' : 'container-fluid px-3 px-md-4 py-4' }} {{ ! $isOwner ? 'lok-print-owner-only' : '' }}" style="{{ auth()->check() ? '' : 'max-width: 1220px;' }}">
     <div class="lok-card overflow-hidden mb-4" data-reveal>
         <div class="lok-blueprint-surface lok-profile-banner p-4 d-flex justify-content-end align-items-start">
             <span class="font-mono-tabular small d-none d-sm-inline" style="color: rgba(208, 235, 226, 0.78); font-size: 0.74rem;">
@@ -66,19 +68,19 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2 flex-shrink-0 lok-no-print">
-                    <button type="button" class="btn btn-primary btn-sm"
-                            data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
-                            data-copy-label="Tautan profil {{ $mahasiswa->user->name }} disalin ke clipboard.">
-                        <i class="bi bi-share me-1"></i>Salin Tautan Profil
-                    </button>
                     @if ($isOwner)
-                        <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-outline-slate btn-sm">
-                            <i class="bi bi-pencil-square me-1"></i>Ubah Profil
+                        <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil-square me-1"></i>Ubah Data Profil
                         </a>
                         <a href="{{ route('mahasiswa.profil.cetak') }}" class="btn btn-mint btn-sm">
                             <i class="bi bi-printer me-1"></i>Cetak CV / PDF
                         </a>
                     @endif
+                    <button type="button" class="btn {{ $isOwner ? 'btn-outline-slate' : 'btn-primary' }} btn-sm"
+                            data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
+                            data-copy-label="Tautan profil {{ $mahasiswa->user->name }} disalin ke clipboard.">
+                        <i class="bi bi-share me-1"></i>Salin Tautan Profil
+                    </button>
                     @guest
                         <a href="{{ route('direktori.index') }}" class="btn btn-outline-slate btn-sm">
                             <i class="bi bi-arrow-left me-1"></i>Direktori
@@ -317,19 +319,22 @@
 
             <div class="lok-card p-4" data-reveal data-reveal-delay="160">
                 <h2 class="h6 fw-bold mb-3" style="color: var(--itb-midnight);">Kontak &amp; Media Sosial</h2>
-                @if (empty($daftarSosmed) && ! ($mahasiswa->tampilkan_no_hp && $mahasiswa->no_hp))
+                @if (empty($daftarSosmed) && ! (($mahasiswa->tampilkan_no_hp || $isOwner) && $mahasiswa->no_hp))
                     <div class="small text-secondary">Belum ada kontak atau tautan media sosial yang ditampilkan.</div>
                 @else
                     <div class="d-grid gap-2">
-                        @if ($mahasiswa->tampilkan_no_hp && $mahasiswa->no_hp)
-                            @if ($mahasiswa->whatsappUrl())
+                        @if ($mahasiswa->no_hp && ($mahasiswa->tampilkan_no_hp || $isOwner))
+                            @if ($mahasiswa->tampilkan_no_hp && $mahasiswa->whatsappUrl())
                                 <a href="{{ $mahasiswa->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm text-start d-flex align-items-center justify-content-between">
                                     <span><i class="bi bi-whatsapp me-2"></i>{{ $mahasiswa->no_hp }}</span>
                                     <i class="bi bi-box-arrow-up-right small"></i>
                                 </a>
                             @else
-                                <div class="small font-mono-tabular px-2 py-1 rounded border bg-light">
-                                    <i class="bi bi-telephone me-2"></i>{{ $mahasiswa->no_hp }}
+                                <div class="small font-mono-tabular px-2 py-2 rounded border bg-light d-flex align-items-center justify-content-between gap-2">
+                                    <span class="text-truncate"><i class="bi bi-telephone me-2"></i>{{ $mahasiswa->no_hp }}</span>
+                                    @if ($isOwner && ! $mahasiswa->tampilkan_no_hp)
+                                        <span class="badge text-bg-secondary" style="font-size: 0.65rem;">Privat</span>
+                                    @endif
                                 </div>
                             @endif
                         @endif

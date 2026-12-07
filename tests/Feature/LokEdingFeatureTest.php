@@ -623,12 +623,15 @@ class LokEdingFeatureTest extends TestCase
 
         $this->actingAs($mhsA)->get(route('mahasiswa.dashboard'))->assertOk();
         $this->actingAs($mhsA)->get(route('mahasiswa.profil.show'))
+            ->assertRedirect(route('profil.publik.nim', $mhsA->mahasiswa->nim));
+        $profilRes = $this->actingAs($mhsA)->get(route('profil.publik.nim', $mhsA->mahasiswa->nim))
             ->assertOk()
             ->assertSee('Ubah Data Profil')
             ->assertSee('lok-sidebar-user-card', false)
             ->assertSee('data-marquee', false)
             ->assertDontSee('Profil Publik Saya')
             ->assertDontSee('Profil Akademik');
+        $this->assertSame(1, substr_count($profilRes->getContent(), 'Ubah Data Profil'));
         $this->actingAs($mhsA)->get(route('mahasiswa.profil.edit'))
             ->assertOk()
             ->assertSee('Lihat Profil Saya');

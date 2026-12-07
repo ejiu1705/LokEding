@@ -135,7 +135,13 @@
                         <span class="lok-nav-badge is-info" title="{{ $mhsCatatanBaru }} catatan pembimbing baru belum dibaca">{{ $mhsCatatanBaru }}</span>
                     @endif
                 </a>
-                <a href="{{ route('mahasiswa.profil.show') }}" class="lok-sidebar-link {{ request()->routeIs('mahasiswa.profil.show') || request()->routeIs('mahasiswa.profil.edit') ? 'active' : '' }}"
+                @php
+                    $mhsProfilUrl = ! empty($b['mhs_nim']) ? route('profil.publik.nim', $b['mhs_nim']) : route('mahasiswa.profil.edit');
+                    $mhsProfilAktif = request()->routeIs('mahasiswa.profil.edit')
+                        || (request()->routeIs('profil.publik.nim') && (string) request()->route('nim') === (string) ($b['mhs_nim'] ?? ''))
+                        || (request()->routeIs('profil.publik.slug') && (string) request()->route('slug') === (string) ($b['mhs_slug'] ?? ''));
+                @endphp
+                <a href="{{ $mhsProfilUrl }}" class="lok-sidebar-link {{ $mhsProfilAktif ? 'active' : '' }}"
                    title="Profil Saya{{ $mhsProfilKurang > 0 ? ' — ' . $mhsProfilKurang . ' bagian belum lengkap' : '' }}">
                     <i class="bi bi-person-vcard"></i>
                     <span class="lok-sidebar-label">Profil Saya</span>

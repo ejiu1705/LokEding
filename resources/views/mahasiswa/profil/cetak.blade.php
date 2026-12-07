@@ -11,7 +11,7 @@
     <a href="{{ route('mahasiswa.profil.cetak.pdf') }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
         <i class="bi bi-printer me-1"></i>Buka / Cetak PDF
     </a>
-    <a href="{{ route('mahasiswa.profil.show') }}" class="btn btn-outline-slate btn-sm">
+    <a href="{{ route('profil.publik.nim', $mahasiswa->nim) }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Profil Saya
     </a>
 @endsection

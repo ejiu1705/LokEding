@@ -20,11 +20,12 @@ class ProfilController extends Controller
         private readonly PdfDocumentService $pdf,
     ) {}
 
-    public function show(Request $request): View
+    public function show(Request $request): RedirectResponse
     {
-        $mahasiswa = $this->loadMahasiswaForCetak($request);
+        $mahasiswa = $request->user()->mahasiswa()->firstOrFail();
+        $this->authorize('updateProfil', $mahasiswa);
 
-        return view('mahasiswa.profil.show', compact('mahasiswa'));
+        return redirect()->route('profil.publik.nim', $mahasiswa->nim);
     }
 
     public function edit(Request $request): View
