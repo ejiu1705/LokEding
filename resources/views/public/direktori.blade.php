@@ -134,7 +134,7 @@
                                     @endif
                                 </div>
                                 <div class="min-w-0 flex-grow-1">
-                                    <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
+                                    <h2 class="h6 fw-bold mb-0 lh-sm text-break" style="color: var(--itb-midnight);">
                                         <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="text-decoration-none" style="color: inherit;">
                                             {{ $mhs->user->name }}
                                         </a>
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="d-flex align-items-start gap-3 mb-3">
                             <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">${avatar}</div>
                             <div class="min-w-0 flex-grow-1">
-                                <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
+                                <h2 class="h6 fw-bold mb-0 lh-sm text-break" style="color: var(--itb-midnight);">
                                     <a href="${esc(mhs.profil_url)}" class="text-decoration-none" style="color: inherit;">${esc(mhs.nama)}</a>
                                 </h2>
                                 <div class="font-mono-tabular small text-secondary" style="font-size: 0.76rem;">

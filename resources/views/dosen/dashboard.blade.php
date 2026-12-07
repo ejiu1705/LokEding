@@ -82,13 +82,13 @@
                             @endif
                         </div>
                         <div class="min-w-0 flex-grow-1">
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                <h2 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">{{ $mhs->user->name }}</h2>
-                                <span class="lok-badge lok-badge-prodi">{{ $mhs->programStudi->kode_prodi }} · {{ $mhs->angkatan }}</span>
+                            <div class="d-flex align-items-start justify-content-between gap-2">
+                                <h2 class="h6 fw-bold mb-0 lh-sm text-break" style="color: var(--itb-midnight);">{{ $mhs->user->name }}</h2>
+                                <span class="lok-badge lok-badge-prodi flex-shrink-0">{{ $mhs->programStudi->kode_prodi }} · {{ $mhs->angkatan }}</span>
                             </div>
                             <div class="font-mono-tabular small text-secondary">{{ $mhs->nim }}</div>
                             @if ($mhs->headline)
-                                <div class="small text-secondary text-truncate mt-1">{{ $mhs->headline }}</div>
+                                <div class="small text-secondary lok-clamp-2 mt-1">{{ $mhs->headline }}</div>
                             @endif
                         </div>
                     </div>

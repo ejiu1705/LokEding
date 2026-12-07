@@ -91,8 +91,8 @@
                         {{ $dosen->inisial() }}
                     @endif
                 </div>
-                <div class="fw-bold text-white">{{ $dosen->user->name }}</div>
-                <div class="font-mono-tabular small" style="color: var(--itb-mint);">NIDN {{ $dosen->nidn }}</div>
+                <div class="fw-bold text-white text-break">{{ $dosen->user->name }}</div>
+                <div class="font-mono-tabular small text-break" style="color: var(--itb-mint);">NIDN {{ $dosen->nidn }}</div>
             </div>
             <div class="p-4 small text-secondary">
                 <div><strong>Email:</strong> <span class="font-mono-tabular">{{ $dosen->user->email }}</span></div>

@@ -174,6 +174,8 @@ footer code {
 .lok-blueprint-surface > * {
     position: relative;
     z-index: 1;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 
 @keyframes lok-blueprint-sheen {
@@ -367,11 +369,21 @@ footer code {
     border: 1px solid var(--border-subtle);
     border-radius: 10px;
     position: relative;
+    max-width: 100%;
+    overflow-wrap: break-word;
     transition:
         border-color var(--duration-base) var(--ease-out-expo),
         transform var(--duration-base) var(--ease-out-expo),
         box-shadow var(--duration-base) var(--ease-out-expo),
         background-color var(--duration-base) ease;
+}
+
+.lok-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: break-word;
 }
 
 .lok-card-interactive {
@@ -1151,22 +1163,23 @@ html.lok-sidebar-is-collapsed .lok-sidebar-desktop .lok-sidebar-link:hover {
     }
 
     .lok-stat-card {
-        padding: 0.85rem 0.85rem;
+        padding: 0.8rem 0.8rem;
         border-radius: 8px;
     }
 
     .lok-stat-card .fs-3 {
-        font-size: 1.38rem !important;
+        font-size: 1.35rem !important;
     }
 
     .lok-stat-card .small {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
+        line-height: 1.28;
     }
 
     .lok-stat-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 0.95rem;
+        width: 30px;
+        height: 30px;
+        font-size: 0.88rem;
     }
 
     .lok-card-header {

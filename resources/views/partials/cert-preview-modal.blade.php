@@ -1,12 +1,12 @@
 <div class="modal fade" id="lokCertPreviewModal" tabindex="-1" aria-labelledby="lokCertPreviewTitle" aria-hidden="true" data-lenis-prevent>
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
-            <div class="modal-header border-0 text-white" style="background: var(--itb-midnight);">
+            <div class="modal-header border-0 text-white align-items-start" style="background: var(--itb-midnight);">
                 <div class="min-w-0 flex-grow-1 pe-2">
-                    <h5 class="modal-title fw-bold mb-0 text-truncate" id="lokCertPreviewTitle" data-modal-title>Pratinjau Sertifikat</h5>
-                    <div class="small font-mono-tabular mt-1 text-truncate" style="color: var(--itb-mint); font-size: 0.76rem;" data-modal-meta>-</div>
+                    <h5 class="modal-title fw-bold mb-0 lh-sm text-break" id="lokCertPreviewTitle" data-modal-title>Pratinjau Sertifikat</h5>
+                    <div class="small font-mono-tabular mt-1 text-break" style="color: var(--itb-mint); font-size: 0.76rem;" data-modal-meta>-</div>
                 </div>
-                <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <button type="button" class="btn-close btn-close-white flex-shrink-0 mt-1" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body p-3" style="background: var(--bg-canvas);" data-modal-viewer>
                 <div class="p-4 text-center text-secondary small">Memuat pratinjau dokumen...</div>

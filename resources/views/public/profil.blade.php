@@ -33,9 +33,9 @@
             </span>
         </div>
 
-        <div class="px-4 pb-4">
-            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
-                <div class="d-flex align-items-end gap-3 min-w-0 flex-grow-1">
+        <div class="px-3 px-md-4 pb-3 pb-md-4">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-end justify-content-between gap-3">
+                <div class="d-flex align-items-start align-items-sm-end gap-3 w-100 min-w-0">
                     <div class="lok-profile-avatar-wrap flex-shrink-0">
                         <div class="lok-avatar lok-profile-avatar shadow">
                             @if ($mahasiswa->fotoUrl())
@@ -47,17 +47,17 @@
                     </div>
                     <div class="pt-2 min-w-0 flex-grow-1">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                            <h1 class="h4 h3-md fw-bold mb-0" style="color: var(--itb-midnight);">{{ $mahasiswa->user->name }}</h1>
+                            <h1 class="h4 fw-bold mb-0 lh-sm text-break" style="color: var(--itb-midnight);">{{ $mahasiswa->user->name }}</h1>
                             @if ($mahasiswa->sertifikatDisetujui->isNotEmpty())
-                                <span class="lok-badge lok-badge-disetujui">
+                                <span class="lok-badge lok-badge-disetujui flex-shrink-0">
                                     <i class="bi bi-patch-check-fill"></i>Terverifikasi BAAK
                                 </span>
                             @endif
                         </div>
-                        <p class="mb-1 fw-medium" style="color: var(--itb-slate);">
+                        <p class="mb-1 small fw-medium lh-sm text-break" style="color: var(--itb-slate);">
                             {{ $mahasiswa->headline ?: 'Mahasiswa Aktif ' . $mahasiswa->programStudi->nama }}
                         </p>
-                        <div class="d-flex flex-wrap gap-3 small text-secondary font-mono-tabular" style="font-size: 0.78rem;">
+                        <div class="d-flex flex-wrap gap-2 gap-md-3 small text-secondary font-mono-tabular" style="font-size: 0.76rem;">
                             <span><i class="bi bi-hash me-1"></i>{{ $mahasiswa->nim }}</span>
                             <span><i class="bi bi-building me-1"></i>{{ $mahasiswa->programStudi->jenjang }} {{ $mahasiswa->programStudi->nama }}</span>
                             <span><i class="bi bi-calendar-event me-1"></i>Angkatan {{ $mahasiswa->angkatan }}</span>
@@ -65,7 +65,7 @@
                     </div>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2 lok-no-print">
+                <div class="d-flex flex-wrap gap-2 flex-shrink-0 lok-no-print">
                     <button type="button" class="btn btn-primary btn-sm"
                             data-copy-text="{{ route('profil.publik.nim', $mahasiswa->nim) }}"
                             data-copy-label="Tautan profil {{ $mahasiswa->user->name }} disalin ke clipboard.">

@@ -22,8 +22,8 @@
 @endphp
 
 <div class="lok-card p-4 p-md-5 mx-auto bg-white" style="max-width: 920px;" data-reveal>
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-4 border-bottom" style="border-color: var(--itb-midnight) !important; border-width: 2px !important;">
-        <div>
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 pb-3 mb-4 border-bottom" style="border-color: var(--itb-midnight) !important; border-width: 2px !important;">
+        <div class="min-w-0 flex-grow-1">
             <div class="font-mono-tabular small fw-bold text-uppercase" style="color: var(--itb-slate); letter-spacing: 0.08em;">
                 Institut Teknologi Bangkalan · Dokumen Portofolio &amp; Kredensial Terverifikasi
             </div>

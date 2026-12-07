@@ -42,7 +42,7 @@
                         <span class="mt-1 flex-shrink-0" style="color: {{ $item['tone'] === 'alert' ? '#DC2626' : ($item['tone'] === 'pending' ? '#B45309' : '#2B4963') }};">
                             <i class="bi {{ $item['icon'] }}"></i>
                         </span>
-                        <div class="min-w-0 flex-grow-1">
+                        <div class="min-w-0 flex-grow-1 overflow-hidden">
                             <div class="small fw-semibold text-truncate" style="color: var(--itb-midnight);">{{ $item['title'] }}</div>
                             <div class="font-mono-tabular text-secondary text-truncate" style="font-size: 0.72rem;">{{ $item['meta'] }}</div>
                         </div>

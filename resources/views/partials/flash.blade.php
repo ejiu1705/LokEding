@@ -3,8 +3,8 @@
     <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 border-0 shadow-sm mb-4"
          role="alert"
          style="background: var(--status-approved-bg); color: var(--status-approved); border-left: 3px solid var(--status-approved) !important;">
-        <i class="bi bi-check-circle-fill fs-5"></i>
-        <div class="small fw-semibold">{{ session('success') }}</div>
+        <i class="bi bi-check-circle-fill fs-5 flex-shrink-0"></i>
+        <div class="small fw-semibold min-w-0 flex-grow-1 text-break">{{ session('success') }}</div>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
@@ -14,8 +14,8 @@
     <div class="alert alert-dismissible fade show d-flex align-items-center gap-2 border-0 shadow-sm mb-4"
          role="alert"
          style="background: var(--status-rejected-bg); color: var(--status-rejected); border-left: 3px solid var(--status-rejected) !important;">
-        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-        <div class="small fw-semibold">{{ session('error') }}</div>
+        <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0"></i>
+        <div class="small fw-semibold min-w-0 flex-grow-1 text-break">{{ session('error') }}</div>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif

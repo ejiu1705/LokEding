@@ -220,9 +220,9 @@
                         {{ $mahasiswa->inisial() }}
                     @endif
                 </div>
-                <div class="fw-bold text-white">{{ $mahasiswa->user->name }}</div>
-                <div class="font-mono-tabular small" style="color: var(--itb-mint);">{{ $mahasiswa->nim }}</div>
-                <div class="small mt-1" style="color: rgba(208, 235, 226, 0.78); font-size: 0.74rem;">{{ $mahasiswa->user->email }}</div>
+                <div class="fw-bold text-white text-break">{{ $mahasiswa->user->name }}</div>
+                <div class="font-mono-tabular small text-break" style="color: var(--itb-mint);">{{ $mahasiswa->nim }}</div>
+                <div class="small mt-1 text-break" style="color: rgba(208, 235, 226, 0.78); font-size: 0.74rem;">{{ $mahasiswa->user->email }}</div>
             </div>
             <div class="p-4 small">
                 <div class="mb-3">

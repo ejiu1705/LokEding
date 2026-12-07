@@ -144,7 +144,7 @@
                                     @endif
                                 </div>
                                 <div class="min-w-0 flex-grow-1">
-                                    <h3 class="h6 fw-bold mb-0 text-truncate" style="color: var(--itb-midnight);">
+                                    <h3 class="h6 fw-bold mb-0 lh-sm text-break" style="color: var(--itb-midnight);">
                                         <a href="{{ route('profil.publik.nim', $mhs->nim) }}" class="text-decoration-none" style="color: inherit;">
                                             {{ $mhs->user->name }}
                                         </a>
@@ -200,10 +200,10 @@
                 @else
                     <div class="d-flex flex-column gap-2">
                         @foreach ($sertifikatTerverifikasi as $srt)
-                            <div class="lok-card p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                <div class="min-w-0 flex-grow-1">
-                                    <div class="fw-bold small" style="color: var(--itb-midnight);">{{ $srt->judul }}</div>
-                                    <div class="small text-secondary mt-1">
+                            <div class="lok-card p-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+                                <div class="min-w-0 flex-grow-1 w-100">
+                                    <div class="fw-bold small lh-sm text-break" style="color: var(--itb-midnight);">{{ $srt->judul }}</div>
+                                    <div class="small text-secondary mt-1 text-break">
                                         <a href="{{ route('profil.publik.nim', $srt->mahasiswa->nim) }}" class="fw-semibold text-decoration-none">
                                             {{ $srt->mahasiswa->user->name }}
                                         </a>

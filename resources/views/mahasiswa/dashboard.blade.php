@@ -12,8 +12,8 @@
 
 @section('content')
 <div class="lok-blueprint-surface rounded-3 p-3 p-md-4 mb-4" data-reveal>
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3 min-w-0 flex-grow-1">
+    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div class="d-flex align-items-start align-items-sm-center gap-3 w-100 min-w-0">
             <div class="lok-avatar shadow-sm flex-shrink-0" style="width: 52px; height: 52px; font-size: 1.1rem;">
                 @if ($mahasiswa->fotoUrl())
                     <img src="{{ $mahasiswa->fotoUrl() }}" alt="{{ $mahasiswa->user->name }}">
@@ -21,13 +21,13 @@
                     {{ $mahasiswa->inisial() }}
                 @endif
             </div>
-            <div class="min-w-0">
-                <h2 class="h5 fw-bold text-white mb-0 text-truncate">{{ $mahasiswa->user->name }}</h2>
-                <div class="font-mono-tabular small" style="color: var(--itb-mint); font-size: 0.78rem;">
+            <div class="min-w-0 flex-grow-1">
+                <h2 class="h5 fw-bold text-white mb-1 lh-sm text-break">{{ $mahasiswa->user->name }}</h2>
+                <div class="font-mono-tabular small lh-sm text-break" style="color: var(--itb-mint); font-size: 0.78rem;">
                     {{ $mahasiswa->nim }} · {{ $mahasiswa->programStudi->nama }} ({{ $mahasiswa->angkatan }})
                 </div>
                 @if ($mahasiswa->headline)
-                    <div class="small mt-1 text-truncate" style="color: rgba(208, 235, 226, 0.8);">
+                    <div class="small mt-1 lh-sm text-break" style="color: rgba(208, 235, 226, 0.84);">
                         {{ $mahasiswa->headline }}
                     </div>
                 @endif
