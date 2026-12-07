@@ -740,15 +740,22 @@ class LokEdingFeatureTest extends TestCase
         $this->assertStringStartsWith('%PDF-1.', $adminPdf->getContent());
 
         $adminCsv = $this->actingAs($admin)->get(route('admin.verifikasi.ekspor'))->assertOk()->streamedContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $adminCsv);
+        $this->assertStringStartsWith("sep=;\r\n", $adminCsv);
         $this->assertStringContainsString('INSTITUT TEKNOLOGI BANGKALAN', $adminCsv);
-        $this->assertStringContainsString('No;NIM;Nama Mahasiswa;Email Kampus;', $adminCsv);
-        $this->assertStringContainsString('RINGKASAN', $adminCsv);
+        $this->assertStringContainsString('RINGKASAN VERIFIKASI', $adminCsv);
+        $this->assertStringContainsString('No;NIM;Nama Mahasiswa;Email Kampus;Program Studi;Angkatan;Nomor Sertifikat;', $adminCsv);
+        $this->assertStringContainsString('NIM 250411100101', $adminCsv);
+        $this->assertStringNotContainsString(";'-", $adminCsv);
+        $this->assertStringContainsString('TOTAL DATA SERTIFIKAT', $adminCsv);
+        $this->assertStringContainsString('PENGESAHAN DOKUMEN', $adminCsv);
 
         $dosenCsv = $this->actingAs($dosenA)->get(route('dosen.laporan.ekspor', ['angkatan' => 2025]))->assertOk()->streamedContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $dosenCsv);
-        $this->assertStringContainsString('No;NIM;Nama Mahasiswa;Email Kampus;No. HP/WA;', $dosenCsv);
+        $this->assertStringStartsWith("sep=;\r\n", $dosenCsv);
+        $this->assertStringContainsString('RINGKASAN PERWALIAN', $dosenCsv);
+        $this->assertStringContainsString('No;NIM;Nama Mahasiswa;Email Kampus;Program Studi;Angkatan;No. HP / WA;Disetujui;Menunggu;Ditolak;Portofolio;Keahlian;Catatan', $dosenCsv);
+        $this->assertStringContainsString('NIM 250411100101', $dosenCsv);
         $this->assertStringContainsString('0812-3456-0101', $dosenCsv);
         $this->assertStringContainsString('TOTAL KESELURUHAN', $dosenCsv);
+        $this->assertStringContainsString('PENGESAHAN DOKUMEN', $dosenCsv);
     }
 }

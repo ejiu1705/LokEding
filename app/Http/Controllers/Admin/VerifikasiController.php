@@ -185,11 +185,30 @@ class VerifikasiController extends Controller
     {
         $this->authorize('verifikasi-sertifikat');
         [$rows, $filterLabel] = $this->queryEksporSertifikat($request);
+        $admin = $request->user();
 
-        $metaRows = [
-            ['INSTITUT TEKNOLOGI BANGKALAN — REKAP VERIFIKASI SERTIFIKAT MAHASISWA'],
-            ['Tanggal Ekspor', now()->translatedFormat('d F Y, H:i').' WIB', 'Dicetak Oleh', $request->user()->name, 'Total Data', (string) $rows->count()],
-            ['Filter Status', $filterLabel['status'], 'Kategori', $filterLabel['kategori'], 'Program Studi', $filterLabel['prodi']],
+        $totalDisetujui = $rows->where('status_verifikasi', Sertifikat::STATUS_DISETUJUI)->count();
+        $totalMenunggu = $rows->where('status_verifikasi', Sertifikat::STATUS_MENUNGGU)->count();
+        $totalDitolak = $rows->where('status_verifikasi', Sertifikat::STATUS_DITOLAK)->count();
+
+        $topSections = [
+            ['', 'INSTITUT TEKNOLOGI BANGKALAN'],
+            ['', 'REKAPITULASI VERIFIKASI SERTIFIKAT MAHASISWA - BAAK'],
+            ['', 'Jl. Raya Telang Teknologi No. 17, Kamal, Bangkalan 69162 | baak@campus.itb.ac.id'],
+            [''],
+            ['', 'INFORMASI LAPORAN & FILTER AKTIF'],
+            ['', 'Tanggal Cetak', now()->translatedFormat('d F Y, H:i').' WIB'],
+            ['', 'Dicetak Oleh', $admin->name.' ('.$admin->email.')'],
+            ['', 'Filter Status', $filterLabel['status']],
+            ['', 'Filter Kategori', $filterLabel['kategori']],
+            ['', 'Filter Program Studi', $filterLabel['prodi']],
+            ['', 'Kata Kunci', $filterLabel['cari'] !== '' ? $filterLabel['cari'] : '-'],
+            [''],
+            ['', 'RINGKASAN VERIFIKASI'],
+            ['', 'Total Sertifikat', (string) $rows->count()],
+            ['', 'Disetujui', (string) $totalDisetujui],
+            ['', 'Menunggu', (string) $totalMenunggu],
+            ['', 'Ditolak', (string) $totalDitolak],
         ];
 
         $headers = [
@@ -199,36 +218,42 @@ class VerifikasiController extends Controller
             'Email Kampus',
             'Program Studi',
             'Angkatan',
-            'No. Sertifikat',
+            'Nomor Sertifikat',
             'Judul Sertifikat',
             'Kategori',
             'Penyelenggara',
             'Tanggal Terbit',
-            'Tanggal Kedaluwarsa',
+            'Masa Berlaku',
             'Status Verifikasi',
-            'Verifikator Terakhir',
+            'Verifikator',
             'Tanggal Verifikasi',
             'Catatan Verifikasi',
         ];
 
         $dataRows = [];
         foreach ($rows as $index => $item) {
+            $masaBerlaku = 'Seumur hidup';
+            if ($item->tanggal_kedaluwarsa) {
+                $masaBerlaku = $item->tanggal_kedaluwarsa->translatedFormat('d M Y')
+                    .($item->isKedaluwarsa() ? ' (Kedaluwarsa)' : ' (Aktif)');
+            }
+
             $dataRows[] = [
                 (string) ($index + 1),
-                $item->mahasiswa->nim,
+                $this->csv->formatNim($item->mahasiswa->nim),
                 $item->mahasiswa->user->name,
                 $item->mahasiswa->user->email,
-                $item->mahasiswa->programStudi->nama,
+                $item->mahasiswa->programStudi->kode_prodi.' - '.$item->mahasiswa->programStudi->nama,
                 (string) $item->mahasiswa->angkatan,
                 $item->nomor_sertifikat,
                 $item->judul,
                 $item->kategori->nama,
                 $item->penyelenggara,
-                $item->tanggal_terbit?->format('d/m/Y') ?? '-',
-                $item->tanggal_kedaluwarsa?->format('d/m/Y') ?? 'Seumur hidup',
+                $item->tanggal_terbit?->translatedFormat('d M Y') ?? '-',
+                $masaBerlaku,
                 ucfirst($item->status_verifikasi),
                 $item->verifikasiTerakhir?->admin?->name ?? '-',
-                $item->verifikasiTerakhir?->diverifikasi_pada?->format('d/m/Y H:i') ?? '-',
+                $item->verifikasiTerakhir?->diverifikasi_pada?->translatedFormat('d M Y, H:i') ?? '-',
                 $item->verifikasiTerakhir?->catatan ?? '-',
             ];
         }
@@ -236,14 +261,14 @@ class VerifikasiController extends Controller
         $footerRow = [
             '',
             '',
-            'RINGKASAN',
+            'TOTAL DATA SERTIFIKAT',
             '',
             '',
             '',
-            'Total: '.$rows->count(),
-            'Disetujui: '.$rows->where('status_verifikasi', Sertifikat::STATUS_DISETUJUI)->count(),
-            'Menunggu: '.$rows->where('status_verifikasi', Sertifikat::STATUS_MENUNGGU)->count(),
-            'Ditolak: '.$rows->where('status_verifikasi', Sertifikat::STATUS_DITOLAK)->count(),
+            $rows->count().' Dokumen',
+            'Disetujui: '.$totalDisetujui.' | Menunggu: '.$totalMenunggu.' | Ditolak: '.$totalDitolak,
+            '',
+            '',
             '',
             '',
             '',
@@ -252,9 +277,15 @@ class VerifikasiController extends Controller
             '',
         ];
 
+        $bottomSections = [
+            ['', 'PENGESAHAN DOKUMEN'],
+            ['', 'Tempat & Tanggal', 'Bangkalan, '.now()->translatedFormat('d F Y')],
+            ['', 'Staf Verifikator BAAK', $admin->name.' ('.$admin->email.')'],
+        ];
+
         $filename = 'rekap-sertifikat-itb-'.now()->format('Ymd-His').'.csv';
 
-        return $this->csv->download($filename, $metaRows, $headers, $dataRows, $footerRow);
+        return $this->csv->download($filename, $topSections, $headers, $dataRows, $footerRow, $bottomSections);
     }
 
     /**

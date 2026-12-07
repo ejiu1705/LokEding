@@ -8,12 +8,33 @@ class CsvExportService
 {
     public function sanitizeCell(mixed $value): string
     {
-        $str = trim(preg_replace('/[\r\n]+/', ' ', (string) $value) ?? '');
+        $str = (string) $value;
+        $str = str_replace(
+            ["\u{2014}", "\u{2013}", "\u{2018}", "\u{2019}", "\u{201C}", "\u{201D}", "\u{00B7}", "\u{00A0}"],
+            ['-', '-', "'", "'", '"', '"', '-', ' '],
+            $str
+        );
+        $str = trim(preg_replace('/[\r\n]+/', ' ', $str) ?? '');
+
+        if ($str === '-') {
+            return '-';
+        }
+
         if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
             return "'".$str;
         }
 
         return $str;
+    }
+
+    public function formatNim(?string $nim): string
+    {
+        $clean = trim((string) $nim);
+        if ($clean === '') {
+            return '-';
+        }
+
+        return 'NIM '.$this->sanitizeCell($clean);
     }
 
     public function formatPhone(?string $phone): string
@@ -32,36 +53,38 @@ class CsvExportService
     }
 
     /**
-     * @param  array<int, array<int, string>>  $metaRows
+     * @param  array<int, array<int, string>>  $topSections
      * @param  array<int, string>  $headers
      * @param  iterable<int, array<int, mixed>>  $dataRows
      * @param  array<int, mixed>|null  $footerRow
+     * @param  array<int, array<int, string>>  $bottomSections
      */
     public function download(
         string $filename,
-        array $metaRows,
+        array $topSections,
         array $headers,
         iterable $dataRows,
         ?array $footerRow = null,
+        array $bottomSections = [],
     ): StreamedResponse {
         $safeFilename = preg_replace('/[^A-Za-z0-9._-]/', '-', $filename) ?: 'ekspor-lokeding.csv';
         if (! str_ends_with(strtolower($safeFilename), '.csv')) {
             $safeFilename .= '.csv';
         }
 
-        return response()->streamDownload(function () use ($metaRows, $headers, $dataRows, $footerRow): void {
+        return response()->streamDownload(function () use ($topSections, $headers, $dataRows, $footerRow, $bottomSections): void {
             $out = fopen('php://output', 'w');
             if ($out === false) {
                 return;
             }
 
-            fwrite($out, "\xEF\xBB\xBF");
+            fwrite($out, "sep=;\r\n");
 
-            foreach ($metaRows as $metaRow) {
-                $this->writeRow($out, array_map(fn ($cell) => $this->sanitizeCell($cell), $metaRow));
+            foreach ($topSections as $row) {
+                $this->writeRow($out, array_map(fn ($cell) => $this->sanitizeCell($cell), $row));
             }
 
-            if (! empty($metaRows)) {
+            if (! empty($topSections)) {
                 $this->writeRow($out, ['']);
             }
 
@@ -73,6 +96,13 @@ class CsvExportService
 
             if ($footerRow !== null) {
                 $this->writeRow($out, array_map(fn ($cell) => $this->sanitizeCell($cell), $footerRow));
+            }
+
+            if (! empty($bottomSections)) {
+                $this->writeRow($out, ['']);
+                foreach ($bottomSections as $row) {
+                    $this->writeRow($out, array_map(fn ($cell) => $this->sanitizeCell($cell), $row));
+                }
             }
 
             fclose($out);

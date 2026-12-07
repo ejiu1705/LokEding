@@ -229,10 +229,30 @@ class DashboardController extends Controller
 
         $mahasiswas = $this->queryLaporanBimbingan($dosen, $angkatan);
 
-        $metaRows = [
-            ['INSTITUT TEKNOLOGI BANGKALAN — LAPORAN PROGRES BIMBINGAN AKADEMIK'],
-            ['Dosen Pembimbing', $dosen->user->name, 'NIDN', $dosen->nidn, 'Program Studi', $dosen->programStudi->nama],
-            ['Filter Angkatan', $angkatan ? (string) $angkatan : 'Semua Angkatan', 'Tanggal Ekspor', now()->translatedFormat('d F Y, H:i').' WIB', 'Total Mahasiswa', (string) $mahasiswas->count()],
+        $totalDisetujui = $mahasiswas->sum('disetujui_count');
+        $totalMenunggu = $mahasiswas->sum('menunggu_count');
+        $totalDitolak = $mahasiswas->sum('ditolak_count');
+        $totalPortofolio = $mahasiswas->sum('portofolios_count');
+        $totalKeahlian = $mahasiswas->sum('keahlians_count');
+        $totalCatatan = $mahasiswas->sum('catatan_pembimbings_count');
+
+        $topSections = [
+            ['', 'INSTITUT TEKNOLOGI BANGKALAN'],
+            ['', 'LAPORAN REKAPITULASI PROGRES SERTIFIKAT & PORTOFOLIO MAHASISWA PERWALIAN'],
+            ['', 'Jl. Raya Telang Teknologi No. 17, Kamal, Bangkalan 69162 | baak@campus.itb.ac.id'],
+            [''],
+            ['', 'INFORMASI LAPORAN'],
+            ['', 'Dosen Pembimbing', $dosen->user->name],
+            ['', 'NIDN', 'NIDN. '.$dosen->nidn],
+            ['', 'Program Studi', $dosen->programStudi->nama],
+            ['', 'Filter Angkatan', $angkatan ? (string) $angkatan : 'Semua Angkatan'],
+            ['', 'Tanggal Cetak', now()->translatedFormat('d F Y, H:i').' WIB'],
+            [''],
+            ['', 'RINGKASAN PERWALIAN'],
+            ['', 'Mahasiswa Perwalian', (string) $mahasiswas->count()],
+            ['', 'Sertifikat Disetujui', (string) $totalDisetujui],
+            ['', 'Menunggu Verifikasi', (string) $totalMenunggu],
+            ['', 'Ditolak / Perlu Revisi', (string) $totalDitolak],
         ];
 
         $headers = [
@@ -240,27 +260,27 @@ class DashboardController extends Controller
             'NIM',
             'Nama Mahasiswa',
             'Email Kampus',
-            'No. HP/WA',
             'Program Studi',
             'Angkatan',
-            'Sertifikat Disetujui',
-            'Sertifikat Menunggu',
-            'Sertifikat Ditolak',
+            'No. HP / WA',
+            'Disetujui',
+            'Menunggu',
+            'Ditolak',
             'Portofolio',
             'Keahlian',
-            'Catatan Pembimbing',
+            'Catatan',
         ];
 
         $dataRows = [];
         foreach ($mahasiswas as $index => $mhs) {
             $dataRows[] = [
                 (string) ($index + 1),
-                $mhs->nim,
+                $this->csv->formatNim($mhs->nim),
                 $mhs->user->name,
                 $mhs->user->email,
-                $this->csv->formatPhone($mhs->no_hp),
-                $mhs->programStudi->nama,
+                $mhs->programStudi->kode_prodi.' - '.$mhs->programStudi->nama,
                 (string) $mhs->angkatan,
+                $this->csv->formatPhone($mhs->no_hp),
                 (string) $mhs->disetujui_count,
                 (string) $mhs->menunggu_count,
                 (string) $mhs->ditolak_count,
@@ -273,23 +293,29 @@ class DashboardController extends Controller
         $footerRow = [
             '',
             '',
-            'TOTAL KESELURUHAN',
+            'TOTAL KESELURUHAN ('.$mahasiswas->count().' Mahasiswa)',
             '',
             '',
             '',
-            (string) $mahasiswas->count().' Mahasiswa',
-            (string) $mahasiswas->sum('disetujui_count'),
-            (string) $mahasiswas->sum('menunggu_count'),
-            (string) $mahasiswas->sum('ditolak_count'),
-            (string) $mahasiswas->sum('portofolios_count'),
-            (string) $mahasiswas->sum('keahlians_count'),
-            (string) $mahasiswas->sum('catatan_pembimbings_count'),
+            '',
+            (string) $totalDisetujui,
+            (string) $totalMenunggu,
+            (string) $totalDitolak,
+            (string) $totalPortofolio,
+            (string) $totalKeahlian,
+            (string) $totalCatatan,
+        ];
+
+        $bottomSections = [
+            ['', 'PENGESAHAN DOKUMEN'],
+            ['', 'Tempat & Tanggal', 'Bangkalan, '.now()->translatedFormat('d F Y')],
+            ['', 'Dosen Pembimbing Akademik', $dosen->user->name.' (NIDN. '.$dosen->nidn.')'],
         ];
 
         $suffix = $angkatan ? '-angkatan-'.$angkatan : '';
         $filename = 'laporan-bimbingan-'.$dosen->nidn.$suffix.'-'.now()->format('Ymd-His').'.csv';
 
-        return $this->csv->download($filename, $metaRows, $headers, $dataRows, $footerRow);
+        return $this->csv->download($filename, $topSections, $headers, $dataRows, $footerRow, $bottomSections);
     }
 
     private function queryLaporanBimbingan(\App\Models\Dosen $dosen, mixed $angkatan): \Illuminate\Database\Eloquent\Collection
