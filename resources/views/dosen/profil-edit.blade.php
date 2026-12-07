@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Kelola foto profil, jabatan akademik, dan kontak pembimbing Anda.')
 
 @section('content')
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-7">
         <div class="lok-card p-4" data-reveal>
             <form method="POST" action="{{ route('dosen.profil.update') }}" enctype="multipart/form-data" data-submit-loading>

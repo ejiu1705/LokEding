@@ -60,7 +60,7 @@
     </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-8">
         <div class="lok-card mb-4" data-reveal data-reveal-delay="80">
             <div class="lok-card-header">
@@ -74,8 +74,9 @@
             </div>
 
             @if ($sertifikatTerbaru->isEmpty())
-                <div class="p-4">
+                <div class="p-3">
                     <x-empty-state icon="bi-award"
+                                   :boxed="false"
                                    title="Belum ada sertifikat diunggah"
                                    description="Mulai unggah sertifikat lomba, sertifikasi profesi, seminar, atau magang agar diverifikasi BAAK ITB."
                                    :actionUrl="route('mahasiswa.sertifikat.create')"

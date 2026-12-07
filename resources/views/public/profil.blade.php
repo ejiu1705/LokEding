@@ -104,7 +104,7 @@
         </div>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-4 align-items-start">
         <div class="col-lg-8 d-flex flex-column gap-4">
             <section class="lok-card p-4" data-section-panel="tentang" data-reveal>
                 <h2 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">
@@ -130,8 +130,9 @@
 
                 @if ($mahasiswa->sertifikatDisetujui->isEmpty())
                     <x-empty-state icon="bi-award"
+                                   :boxed="false"
                                    title="Belum ada sertifikat terverifikasi"
-                                   description="Sertifikat akan tampil pada halaman publik ini setelah disetujui oleh Admin BAAK ITB." />
+                                   description="Sertifikat akan tampil pada halaman ini setelah disetujui oleh Admin BAAK ITB." />
                 @else
                     <div class="d-flex flex-column gap-3">
                         @foreach ($mahasiswa->sertifikatDisetujui as $srt)
@@ -191,13 +192,14 @@
 
                 @if ($mahasiswa->portofolios->isEmpty())
                     <x-empty-state icon="bi-kanban"
+                                   :boxed="false"
                                    title="Belum ada karya portofolio"
                                    description="Mahasiswa belum menambahkan proyek atau karya publik." />
                 @else
-                    <div class="row g-3">
+                    <div class="row g-3 align-items-start">
                         @foreach ($mahasiswa->portofolios as $porto)
                             <div class="col-md-6" id="portofolio-{{ $porto->id }}">
-                                <div class="lok-card lok-card-interactive lok-portfolio-anchor h-100 d-flex flex-column overflow-hidden">
+                                <div class="lok-card lok-card-interactive lok-portfolio-anchor d-flex flex-column overflow-hidden">
                                     @if ($porto->thumbnailUrl())
                                         <div style="height: 145px; overflow: hidden; border-bottom: 1px solid var(--border-subtle);">
                                             <img src="{{ $porto->thumbnailUrl() }}" alt="{{ $porto->judul }}" class="w-100 h-100 object-fit-cover">

@@ -54,10 +54,10 @@
                    :actionUrl="route('mahasiswa.sertifikat.create')"
                    actionLabel="Unggah Sertifikat" />
 @else
-    <div class="row g-3">
+    <div class="row g-3 align-items-start">
         @foreach ($sertifikats as $idx => $sertifikat)
             <div class="col-md-6 col-xl-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
-                <div class="lok-card lok-card-interactive h-100 d-flex flex-column p-4">
+                <div class="lok-card lok-card-interactive d-flex flex-column p-3 p-md-4">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <div class="d-flex flex-wrap gap-1">
                             <span class="lok-badge lok-badge-prodi">{{ $sertifikat->kategori->nama }}</span>
@@ -89,7 +89,7 @@
                         </div>
                     @endif
 
-                    <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div class="d-flex gap-1">
                             @if ($sertifikat->fileUrl())
                                 <button type="button" class="btn btn-mint btn-sm"

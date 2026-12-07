@@ -38,33 +38,32 @@
                    :actionUrl="route('mahasiswa.portofolio.create')"
                    actionLabel="Tambah Karya Pertama" />
 @else
-    <div class="row g-3">
+    <div class="row g-3 align-items-start">
         @foreach ($portofolios as $idx => $item)
             <div class="col-md-6 col-xl-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 60 }}">
-                <div class="lok-card lok-card-interactive h-100 d-flex flex-column overflow-hidden">
+                <div class="lok-card lok-card-interactive d-flex flex-column overflow-hidden">
                     @if ($item->thumbnailUrl())
-                        <div style="height: 165px; overflow: hidden; border-bottom: 1px solid var(--border-subtle);">
+                        <div style="height: 160px; overflow: hidden; border-bottom: 1px solid var(--border-subtle);">
                             <img src="{{ $item->thumbnailUrl() }}" alt="{{ $item->judul }}" class="w-100 h-100 object-fit-cover">
                         </div>
                     @else
-                        <div class="lok-blueprint-surface p-3 d-flex align-items-end justify-content-between" style="height: 112px;">
-                            <span class="lok-reg-tag">KARYA {{ $item->tahun }}</span>
-                            <i class="bi bi-code-square fs-3" style="color: var(--itb-mint); opacity: 0.75;"></i>
-                        </div>
+                        <div class="lok-blueprint-accent-bar"></div>
                     @endif
 
-                    <div class="p-4 d-flex flex-column flex-grow-1">
+                    <div class="p-3 p-md-4 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                             <span class="font-mono-tabular small fw-semibold" style="color: var(--itb-cerulean);">{{ $item->tahun }}</span>
                         </div>
                         <h2 class="h6 fw-bold mb-2" style="color: var(--itb-midnight);">{{ $item->judul }}</h2>
-                        <p class="small text-secondary mb-3 flex-grow-1">{{ \Illuminate\Support\Str::limit($item->deskripsi, 130) }}</p>
+                        <p class="small text-secondary mb-3">{{ \Illuminate\Support\Str::limit($item->deskripsi, 130) }}</p>
 
-                        <div class="d-flex flex-wrap gap-1 mb-3">
-                            @foreach ($item->daftarTeknologi() as $tech)
-                                <span class="lok-badge-tech">{{ $tech }}</span>
-                            @endforeach
-                        </div>
+                        @if (! empty($item->daftarTeknologi()))
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                @foreach ($item->daftarTeknologi() as $tech)
+                                    <span class="lok-badge-tech">{{ $tech }}</span>
+                                @endforeach
+                            </div>
+                        @endif
 
                         <div class="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="d-flex gap-1">

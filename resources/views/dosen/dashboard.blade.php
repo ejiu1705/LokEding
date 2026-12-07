@@ -69,10 +69,10 @@
                    title="Tidak ada mahasiswa pada filter ini"
                    description="Coba ubah filter status atau kata kunci pencarian untuk melihat daftar mahasiswa perwalian Anda." />
 @else
-    <div class="row g-4">
+    <div class="row g-3 g-md-4 align-items-start">
         @foreach ($mahasiswas as $idx => $mhs)
             <div class="col-md-6" data-reveal data-reveal-delay="{{ ($idx % 4) * 60 }}">
-                <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                     <div class="d-flex align-items-start gap-3 mb-3">
                         <div class="lok-avatar" style="width: 46px; height: 46px; font-size: 0.92rem;">
                             @if ($mhs->fotoUrl())
@@ -120,7 +120,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <a href="{{ route('profil.publik.nim', $mhs->nim) }}" target="_blank" rel="noopener" class="btn btn-outline-slate btn-sm">
                             <i class="bi bi-box-arrow-up-right me-1"></i>Profil Publik
                         </a>

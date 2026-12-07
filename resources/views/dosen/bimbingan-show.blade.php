@@ -14,7 +14,7 @@
 @endsection
 
 @section('content')
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-8">
         <div class="lok-card mb-4" data-reveal>
             <div class="lok-card-header">
@@ -83,10 +83,10 @@
             @if ($mahasiswa->portofolios->isEmpty())
                 <div class="small text-secondary">Belum ada karya portofolio tercatat.</div>
             @else
-                <div class="row g-3">
+                <div class="row g-3 align-items-start">
                     @foreach ($mahasiswa->portofolios as $porto)
                         <div class="col-md-6">
-                            <div class="p-3 rounded-3 border h-100 d-flex flex-column" style="background: var(--bg-canvas);">
+                            <div class="p-3 rounded-3 border d-flex flex-column" style="background: var(--bg-canvas);">
                                 <div class="font-mono-tabular small fw-semibold mb-1" style="color: var(--itb-cerulean);">{{ $porto->tahun }}</div>
                                 <div class="fw-bold small mb-1" style="color: var(--itb-midnight);">{{ $porto->judul }}</div>
                                 <p class="small text-secondary mb-2 flex-grow-1">{{ \Illuminate\Support\Str::limit($porto->deskripsi, 120) }}</p>

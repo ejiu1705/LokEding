@@ -14,7 +14,7 @@
 @endsection
 
 @section('content')
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-7">
         <div class="lok-card p-4 mb-4" data-reveal>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

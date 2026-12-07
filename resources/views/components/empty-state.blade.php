@@ -4,15 +4,16 @@
     'description' => 'Data yang ditambahkan akan tampil terstruktur di sini.',
     'actionUrl' => null,
     'actionLabel' => null,
+    'boxed' => true,
 ])
 
-<div class="lok-card p-4 p-md-5 text-center" data-reveal>
-    <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-3"
-         style="width: 56px; height: 56px; background: var(--itb-mint-soft); color: var(--itb-slate); border: 1px solid var(--border-subtle);">
-        <i class="bi {{ $icon }} fs-4"></i>
+<div class="{{ $boxed ? 'lok-card p-4' : 'py-3 px-2' }} text-center" @if ($boxed) data-reveal @endif>
+    <div class="mx-auto mb-2 d-inline-flex align-items-center justify-content-center rounded-3"
+         style="width: 46px; height: 46px; background: var(--itb-mint-soft); color: var(--itb-slate); border: 1px solid var(--border-subtle);">
+        <i class="bi {{ $icon }} fs-5"></i>
     </div>
     <h3 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">{{ $title }}</h3>
-    <p class="small mb-0 mx-auto" style="max-width: 420px; color: var(--text-secondary);">
+    <p class="small mb-0 mx-auto" style="max-width: 400px; color: var(--text-secondary);">
         {{ $description }}
     </p>
     @if ($actionUrl && $actionLabel)

@@ -133,10 +133,10 @@
                            :actionUrl="route('direktori.index')"
                            actionLabel="Tampilkan Semua Mahasiswa" />
         @else
-            <div class="row g-4">
+            <div class="row g-3 g-md-4 align-items-start">
                 @foreach ($mahasiswas as $idx => $mhs)
                     <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="{{ ($idx % 3) * 55 }}">
-                        <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                        <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                             <div class="d-flex align-items-start gap-3 mb-3">
                                 <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">
                                     @if ($mhs->fotoUrl())
@@ -160,16 +160,18 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex flex-wrap gap-1 mb-3">
-                                @foreach ($mhs->keahlians->take(3) as $skill)
-                                    <span class="lok-badge-tech">{{ $skill->nama_keahlian }}</span>
-                                @endforeach
-                                @if ($mhs->keahlians_count > 3)
-                                    <span class="lok-badge-tech">+{{ $mhs->keahlians_count - 3 }}</span>
-                                @endif
-                            </div>
+                            @if ($mhs->keahlians->isNotEmpty())
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    @foreach ($mhs->keahlians->take(3) as $skill)
+                                        <span class="lok-badge-tech">{{ $skill->nama_keahlian }}</span>
+                                    @endforeach
+                                    @if ($mhs->keahlians_count > 3)
+                                        <span class="lok-badge-tech">+{{ $mhs->keahlians_count - 3 }}</span>
+                                    @endif
+                                </div>
+                            @endif
 
-                            <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                                 <div class="d-flex gap-3 font-mono-tabular small">
                                     <span style="color: var(--status-approved);" title="Sertifikat Terverifikasi">
                                         <i class="bi bi-patch-check-fill me-1"></i>{{ $mhs->sertifikat_disetujui_count }}
@@ -296,9 +298,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const prodiNama = mhs.program_studi ? esc(mhs.program_studi.nama) : '';
             const headline = mhs.headline ? esc(mhs.headline) : prodiNama;
 
+            const skillsBlock = skills ? `<div class="d-flex flex-wrap gap-1 mb-3">${skills}</div>` : '';
+
             return `
                 <div class="col-md-6 col-lg-4">
-                    <div class="lok-card lok-card-interactive p-4 h-100 d-flex flex-column">
+                    <div class="lok-card lok-card-interactive p-3 p-md-4 d-flex flex-column">
                         <div class="d-flex align-items-start gap-3 mb-3">
                             <div class="lok-avatar" style="width: 50px; height: 50px; font-size: 0.95rem;">${avatar}</div>
                             <div class="min-w-0 flex-grow-1">
@@ -311,8 +315,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <div class="small text-secondary mt-1">${headline}</div>
                             </div>
                         </div>
-                        <div class="d-flex flex-wrap gap-1 mb-3">${skills}</div>
-                        <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        ${skillsBlock}
+                        <div class="pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <div class="d-flex gap-3 font-mono-tabular small">
                                 <span style="color: var(--status-approved);"><i class="bi bi-patch-check-fill me-1"></i>${esc(mhs.jumlah_sertifikat_disetujui ?? 0)}</span>
                                 <span style="color: var(--itb-slate);"><i class="bi bi-kanban me-1"></i>${esc(mhs.jumlah_portofolio ?? 0)}</span>
@@ -342,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pagHtml = `<nav class="mt-4 d-flex justify-content-center"><ul class="pagination pagination-sm">${pages.join('')}</ul></nav>`;
         }
 
-        container.innerHTML = `<div class="row g-3">${cards}</div>${pagHtml}`;
+        container.innerHTML = `<div class="row g-3 g-md-4 align-items-start">${cards}</div>${pagHtml}`;
         container.querySelectorAll('.dir-page-btn').forEach((btn) => {
             btn.addEventListener('click', () => fetchDirektori(Number(btn.dataset.page)));
         });

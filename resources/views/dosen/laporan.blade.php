@@ -46,6 +46,7 @@
 
     @if ($mahasiswas->isEmpty())
         <x-empty-state icon="bi-file-earmark-bar-graph"
+                       :boxed="false"
                        title="Belum ada data perwalian untuk dilaporkan"
                        description="Mahasiswa bimbingan yang ditetapkan oleh Admin BAAK akan otomatis masuk pada tabel rekap ini." />
     @else

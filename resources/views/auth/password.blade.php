@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Perbarui kata sandi awal dari BAAK secara berkala untuk melindungi akun civitas Anda.')
 
 @section('content')
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-6">
         <div class="lok-card p-4" data-reveal>
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Perbarui Kata Sandi</h2>

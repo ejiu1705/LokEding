@@ -5,7 +5,7 @@
 @section('page_subtitle', 'Kelola nama tampilan verifikator dan email akun admin aktif Anda.')
 
 @section('content')
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-6">
         <div class="lok-card p-4" data-reveal>
             <form method="POST" action="{{ route('admin.profil.update') }}" data-submit-loading>

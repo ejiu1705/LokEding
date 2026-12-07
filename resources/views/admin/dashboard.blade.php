@@ -40,9 +40,9 @@
     </div>
 </div>
 
-<div class="row g-4 mb-4">
+<div class="row g-4 align-items-start mb-4">
     <div class="col-lg-7">
-        <div class="lok-card h-100" data-reveal data-reveal-delay="80">
+        <div class="lok-card" data-reveal data-reveal-delay="80">
             <div class="lok-card-header">
                 <div>
                     <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Antrean Verifikasi Masuk</h2>
@@ -54,8 +54,9 @@
             </div>
 
             @if ($antreanMenunggu->isEmpty())
-                <div class="p-4">
+                <div class="p-3">
                     <x-empty-state icon="bi-check2-all"
+                                   :boxed="false"
                                    title="Seluruh antrean telah diverifikasi"
                                    description="Tidak ada pengajuan sertifikat menunggu saat ini. Semua dokumen mahasiswa telah diperiksa." />
                 </div>
@@ -98,7 +99,7 @@
     </div>
 
     <div class="col-lg-5">
-        <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="140">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="140">
             <h2 class="h6 fw-bold mb-1" style="color: var(--itb-midnight);">Distribusi Sertifikat per Kategori</h2>
             <p class="small text-secondary mb-4">Jumlah total dan sertifikat sah pada setiap kategori.</p>
 
@@ -123,9 +124,9 @@
     </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-6">
-        <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="100">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Sebaran Program Studi ITB</h2>
@@ -155,7 +156,7 @@
     </div>
 
     <div class="col-lg-6">
-        <div class="lok-card p-4 h-100" data-reveal data-reveal-delay="160">
+        <div class="lok-card p-4" data-reveal data-reveal-delay="160">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h2 class="h6 fw-bold mb-0" style="color: var(--itb-midnight);">Log Audit Verifikasi Terbaru</h2>
                 <a href="{{ route('admin.verifikasi.riwayat') }}" class="btn btn-outline-slate btn-sm">Semua Log</a>

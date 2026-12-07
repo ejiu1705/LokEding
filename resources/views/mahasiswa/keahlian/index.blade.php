@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-8">
         <div class="d-flex gap-2 mb-3 lok-pill-scroll">
             <a href="{{ route('mahasiswa.keahlian.index') }}" class="lok-filter-pill {{ ! $tingkat ? 'active' : '' }}">Semua</a>
