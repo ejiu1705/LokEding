@@ -9,14 +9,21 @@ use App\Models\ProgramStudi;
 use App\Models\Sertifikat;
 use App\Models\User;
 use App\Models\Verifikasi;
+use App\Services\CsvExportService;
+use App\Services\PdfDocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VerifikasiController extends Controller
 {
+    public function __construct(
+        private readonly PdfDocumentService $pdf,
+        private readonly CsvExportService $csv,
+    ) {}
     public function index(Request $request): View
     {
         $this->authorize('verifikasi-sertifikat');
@@ -150,9 +157,111 @@ class VerifikasiController extends Controller
         return view('admin.verifikasi.riwayat', compact('logs', 'verifikators', 'status', 'adminId', 'cari'));
     }
 
+    public function eksporPdf(Request $request): Response
+    {
+        $this->authorize('verifikasi-sertifikat');
+        [$rows, $filterLabel] = $this->queryEksporSertifikat($request);
+        $admin = $request->user();
+
+        $pdfBytes = $this->pdf->renderView(
+            'pdf.rekap-sertifikat',
+            compact('rows', 'filterLabel', 'admin'),
+            'a4',
+            'landscape',
+            'LokEding — Rekap Verifikasi Sertifikat BAAK Institut Teknologi Bangkalan'
+        );
+
+        $filename = 'Rekap-Sertifikat-ITB-'.now()->format('Ymd-His').'.pdf';
+
+        return $this->pdf->toResponse(
+            $pdfBytes,
+            $filename,
+            download: $request->boolean('download'),
+            previewStream: $request->boolean('preview'),
+        );
+    }
+
     public function eksporCsv(Request $request): StreamedResponse
     {
         $this->authorize('verifikasi-sertifikat');
+        [$rows, $filterLabel] = $this->queryEksporSertifikat($request);
+
+        $metaRows = [
+            ['INSTITUT TEKNOLOGI BANGKALAN — REKAP VERIFIKASI SERTIFIKAT MAHASISWA'],
+            ['Tanggal Ekspor', now()->translatedFormat('d F Y, H:i').' WIB', 'Dicetak Oleh', $request->user()->name, 'Total Data', (string) $rows->count()],
+            ['Filter Status', $filterLabel['status'], 'Kategori', $filterLabel['kategori'], 'Program Studi', $filterLabel['prodi']],
+        ];
+
+        $headers = [
+            'No',
+            'NIM',
+            'Nama Mahasiswa',
+            'Email Kampus',
+            'Program Studi',
+            'Angkatan',
+            'No. Sertifikat',
+            'Judul Sertifikat',
+            'Kategori',
+            'Penyelenggara',
+            'Tanggal Terbit',
+            'Tanggal Kedaluwarsa',
+            'Status Verifikasi',
+            'Verifikator Terakhir',
+            'Tanggal Verifikasi',
+            'Catatan Verifikasi',
+        ];
+
+        $dataRows = [];
+        foreach ($rows as $index => $item) {
+            $dataRows[] = [
+                (string) ($index + 1),
+                $item->mahasiswa->nim,
+                $item->mahasiswa->user->name,
+                $item->mahasiswa->user->email,
+                $item->mahasiswa->programStudi->nama,
+                (string) $item->mahasiswa->angkatan,
+                $item->nomor_sertifikat,
+                $item->judul,
+                $item->kategori->nama,
+                $item->penyelenggara,
+                $item->tanggal_terbit?->format('d/m/Y') ?? '-',
+                $item->tanggal_kedaluwarsa?->format('d/m/Y') ?? 'Seumur hidup',
+                ucfirst($item->status_verifikasi),
+                $item->verifikasiTerakhir?->admin?->name ?? '-',
+                $item->verifikasiTerakhir?->diverifikasi_pada?->format('d/m/Y H:i') ?? '-',
+                $item->verifikasiTerakhir?->catatan ?? '-',
+            ];
+        }
+
+        $footerRow = [
+            '',
+            '',
+            'RINGKASAN',
+            '',
+            '',
+            '',
+            'Total: '.$rows->count(),
+            'Disetujui: '.$rows->where('status_verifikasi', Sertifikat::STATUS_DISETUJUI)->count(),
+            'Menunggu: '.$rows->where('status_verifikasi', Sertifikat::STATUS_MENUNGGU)->count(),
+            'Ditolak: '.$rows->where('status_verifikasi', Sertifikat::STATUS_DITOLAK)->count(),
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+        ];
+
+        $filename = 'rekap-sertifikat-itb-'.now()->format('Ymd-His').'.csv';
+
+        return $this->csv->download($filename, $metaRows, $headers, $dataRows, $footerRow);
+    }
+
+    /**
+     * @return array{0: \Illuminate\Database\Eloquent\Collection<int, Sertifikat>, 1: array{status: string, kategori: string, prodi: string, cari: string}}
+     */
+    private function queryEksporSertifikat(Request $request): array
+    {
         $status = (string) $request->query('status', '');
         $kategoriId = $request->query('kategori');
         $prodiId = $request->query('prodi');
@@ -175,59 +284,17 @@ class VerifikasiController extends Controller
             ->latest('tanggal_terbit')
             ->get();
 
-        $safeCell = static function (mixed $value): string {
-            $str = (string) $value;
-            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-                return "'".$str;
-            }
+        $kategoriNama = $kategoriId ? (Kategori::find((int) $kategoriId)?->nama ?? 'Semua Kategori') : 'Semua Kategori';
+        $prodiNama = $prodiId ? (ProgramStudi::find((int) $prodiId)?->nama ?? 'Semua Prodi') : 'Semua Prodi';
 
-            return $str;
-        };
-
-        $filename = 'rekap-sertifikat-itb-'.now()->format('Ymd-His').'.csv';
-
-        return response()->streamDownload(function () use ($rows, $safeCell): void {
-            $out = fopen('php://output', 'w');
-
-            fwrite($out, "\xEF\xBB\xBF");
-
-            fputcsv($out, [
-                'NIM',
-                'Nama Mahasiswa',
-                'Program Studi',
-                'Angkatan',
-                'No. Sertifikat',
-                'Judul Sertifikat',
-                'Kategori',
-                'Penyelenggara',
-                'Tanggal Terbit',
-                'Tanggal Kedaluwarsa',
-                'Status Verifikasi',
-                'Verifikator Terakhir',
-                'Catatan Verifikasi',
-            ]);
-
-            foreach ($rows as $item) {
-                fputcsv($out, [
-                    $safeCell($item->mahasiswa->nim),
-                    $safeCell($item->mahasiswa->user->name),
-                    $safeCell($item->mahasiswa->programStudi->nama),
-                    (string) $item->mahasiswa->angkatan,
-                    $safeCell($item->nomor_sertifikat),
-                    $safeCell($item->judul),
-                    $safeCell($item->kategori->nama),
-                    $safeCell($item->penyelenggara),
-                    $item->tanggal_terbit?->format('Y-m-d') ?? '-',
-                    $item->tanggal_kedaluwarsa?->format('Y-m-d') ?? 'Seumur hidup',
-                    strtoupper($item->status_verifikasi),
-                    $safeCell($item->verifikasiTerakhir?->admin?->name ?? '-'),
-                    $safeCell($item->verifikasiTerakhir?->catatan ?? '-'),
-                ]);
-            }
-
-            fclose($out);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return [
+            $rows,
+            [
+                'status' => $status !== '' ? ucfirst($status) : 'Semua Status',
+                'kategori' => $kategoriNama,
+                'prodi' => $prodiNama,
+                'cari' => $cari,
+            ],
+        ];
     }
 }

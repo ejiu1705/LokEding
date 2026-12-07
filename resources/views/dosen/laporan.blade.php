@@ -5,12 +5,15 @@
 @section('page_subtitle', 'Ringkasan terstruktur capaian sertifikat, portofolio, dan keahlian seluruh mahasiswa perwalian Anda.')
 
 @section('page_actions')
-    <a href="{{ route('dosen.laporan.ekspor', $angkatan ? ['angkatan' => $angkatan] : []) }}" class="btn btn-outline-slate btn-sm lok-no-print">
+    <a href="{{ route('dosen.laporan.ekspor', $angkatan ? ['angkatan' => $angkatan] : []) }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
     </a>
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm lok-no-print">
-        <i class="bi bi-printer me-1"></i>Cetak / Simpan PDF
-    </button>
+    <a href="{{ route('dosen.laporan.pdf', array_filter(['angkatan' => $angkatan])) }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
+        <i class="bi bi-printer me-1"></i>Buka PDF
+    </a>
+    <a href="{{ route('dosen.laporan.pdf', array_filter(['angkatan' => $angkatan, 'download' => 1])) }}" class="btn btn-primary btn-sm" download>
+        <i class="bi bi-file-earmark-pdf me-1"></i>Unduh PDF
+    </a>
 @endsection
 
 @section('content')

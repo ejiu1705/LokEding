@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfilMahasiswaRequest;
 use App\Services\MediaStorageService;
+use App\Services\PdfDocumentService;
 use App\Services\QrCodeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class ProfilController extends Controller
@@ -15,6 +17,7 @@ class ProfilController extends Controller
     public function __construct(
         private readonly MediaStorageService $media,
         private readonly QrCodeService $qrCode,
+        private readonly PdfDocumentService $pdf,
     ) {}
 
     public function edit(Request $request): View
@@ -78,6 +81,41 @@ class ProfilController extends Controller
 
     public function cetak(Request $request): View
     {
+        $mahasiswa = $this->loadMahasiswaForCetak($request);
+        $profilUrl = route('profil.publik.nim', $mahasiswa->nim);
+        $qrCodeSvg = $this->qrCode->svgDataUri($profilUrl, 4);
+
+        return view('mahasiswa.profil.cetak', compact('mahasiswa', 'profilUrl', 'qrCodeSvg'));
+    }
+
+    public function cetakPdf(Request $request): Response
+    {
+        $mahasiswa = $this->loadMahasiswaForCetak($request);
+        $profilUrl = route('profil.publik.nim', $mahasiswa->nim);
+        $qrCodeDataUri = $this->qrCode->pngDataUri($profilUrl, 5);
+        $fotoDataUri = $this->pdf->imageDataUri($mahasiswa->foto_profil);
+        $daftarSosmed = $mahasiswa->daftarTautanSosial();
+
+        $pdfBytes = $this->pdf->renderView(
+            'pdf.cv-mahasiswa',
+            compact('mahasiswa', 'profilUrl', 'qrCodeDataUri', 'fotoDataUri', 'daftarSosmed'),
+            'a4',
+            'portrait',
+            'LokEding — Institut Teknologi Bangkalan · Verifikasi: '.$profilUrl
+        );
+
+        $filename = 'CV-Portofolio-'.$mahasiswa->nim.'-'.$mahasiswa->slug.'.pdf';
+
+        return $this->pdf->toResponse(
+            $pdfBytes,
+            $filename,
+            download: $request->boolean('download'),
+            previewStream: $request->boolean('preview'),
+        );
+    }
+
+    private function loadMahasiswaForCetak(Request $request): \App\Models\Mahasiswa
+    {
         $mahasiswa = $request->user()->mahasiswa()->with([
             'user',
             'programStudi',
@@ -90,9 +128,6 @@ class ProfilController extends Controller
 
         $this->authorize('updateProfil', $mahasiswa);
 
-        $profilUrl = route('profil.publik.nim', $mahasiswa->nim);
-        $qrCodeSvg = $this->qrCode->svgDataUri($profilUrl, 4);
-
-        return view('mahasiswa.profil.cetak', compact('mahasiswa', 'profilUrl', 'qrCodeSvg'));
+        return $mahasiswa;
     }
 }

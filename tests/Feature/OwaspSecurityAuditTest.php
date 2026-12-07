@@ -189,12 +189,14 @@ class OwaspSecurityAuditTest extends TestCase
         $this->actingAs($mhsA)->get(route('admin.verifikasi.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.verifikasi.riwayat'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.verifikasi.ekspor'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('admin.verifikasi.pdf'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.kategori.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.prodi.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.pengguna.index'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('admin.profil.edit'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('dosen.dashboard'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('dosen.laporan.index'))->assertForbidden();
+        $this->actingAs($mhsA)->get(route('dosen.laporan.pdf'))->assertForbidden();
         $this->actingAs($mhsA)->get(route('dosen.laporan.ekspor'))->assertForbidden();
     }
 

@@ -51,6 +51,7 @@ Route::middleware(['auth', 'role:mahasiswa'])
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
         Route::get('/profil/cetak', [ProfilController::class, 'cetak'])->name('profil.cetak');
+        Route::get('/profil/cetak/pdf', [ProfilController::class, 'cetakPdf'])->name('profil.cetak.pdf');
 
         Route::resource('sertifikat', SertifikatController::class);
         Route::resource('portofolio', PortofolioController::class);
@@ -69,6 +70,7 @@ Route::middleware(['auth', 'role:dosen', 'can:lihat-bimbingan'])
         Route::delete('/catatan/{catatan}', [DosenDashboardController::class, 'destroyCatatan'])->name('bimbingan.catatan.destroy');
         Route::get('/catatan', [DosenDashboardController::class, 'catatanIndex'])->name('catatan.index');
         Route::get('/laporan', [DosenDashboardController::class, 'laporan'])->name('laporan.index');
+        Route::get('/laporan/ekspor-pdf', [DosenDashboardController::class, 'eksporLaporanPdf'])->name('laporan.pdf');
         Route::get('/laporan/ekspor-csv', [DosenDashboardController::class, 'eksporLaporanCsv'])->name('laporan.ekspor');
         Route::get('/profil', [DosenDashboardController::class, 'editProfil'])->name('profil.edit');
         Route::put('/profil', [DosenDashboardController::class, 'updateProfil'])->name('profil.update');
@@ -85,6 +87,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::middleware('can:verifikasi-sertifikat')->group(function (): void {
             Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
             Route::get('/verifikasi/riwayat', [VerifikasiController::class, 'riwayat'])->name('verifikasi.riwayat');
+            Route::get('/verifikasi/ekspor-pdf', [VerifikasiController::class, 'eksporPdf'])->name('verifikasi.pdf');
             Route::get('/verifikasi/ekspor-csv', [VerifikasiController::class, 'eksporCsv'])->name('verifikasi.ekspor');
             Route::get('/verifikasi/{sertifikat}', [VerifikasiController::class, 'show'])->name('verifikasi.show');
             Route::post('/verifikasi/{sertifikat}', [VerifikasiController::class, 'proses'])->name('verifikasi.proses');

@@ -5,11 +5,14 @@
 @section('page_subtitle', 'Ringkasan sertifikat, verifikasi, dan portofolio kampus.')
 
 @section('page_actions')
+    <a href="{{ route('admin.verifikasi.pdf', ['download' => 1]) }}" class="btn btn-outline-slate btn-sm" download>
+        <i class="bi bi-file-earmark-pdf me-1"></i>Unduh PDF
+    </a>
     <a href="{{ route('admin.verifikasi.ekspor') }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
     </a>
     <a href="{{ route('admin.verifikasi.index', ['status' => 'menunggu']) }}" class="btn btn-primary btn-sm">
-        <i class="bi bi-patch-check me-1"></i>Antrean Verifikasi ({{ $statistik['sertifikat_menunggu'] }})
+        <i class="bi bi-patch-check me-1"></i>Antrean ({{ $statistik['sertifikat_menunggu'] }})
     </a>
 @endsection
 

@@ -687,4 +687,50 @@ class LokEdingFeatureTest extends TestCase
             ->assertDontSee('RBAC Spatie')
             ->assertSee('Peran Akun');
     }
+
+    public function test_ekspor_pdf_khusus_a4_dan_csv_rapi_untuk_mahasiswa_dosen_admin(): void
+    {
+        $admin = User::where('email', 'admin@campus.itb.ac.id')->firstOrFail();
+        $dosenA = User::where('email', 'dosen.a@campus.itb.ac.id')->firstOrFail();
+        $mhsA = User::where('email', '250411100101@campus.itb.ac.id')->firstOrFail();
+
+        $this->get(route('mahasiswa.profil.cetak.pdf'))->assertRedirect(route('login'));
+        $this->actingAs($admin)->get(route('mahasiswa.profil.cetak.pdf'))->assertForbidden();
+        $this->actingAs($dosenA)->get(route('mahasiswa.profil.cetak.pdf'))->assertForbidden();
+
+        $cvInline = $this->actingAs($mhsA)->get(route('mahasiswa.profil.cetak.pdf'))->assertOk();
+        $cvInline->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('inline;', (string) $cvInline->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF-1.', $cvInline->getContent());
+        $this->assertGreaterThan(2000, strlen($cvInline->getContent()));
+
+        $cvDownload = $this->actingAs($mhsA)->get(route('mahasiswa.profil.cetak.pdf', ['download' => 1]))->assertOk();
+        $cvDownload->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('attachment;', (string) $cvDownload->headers->get('Content-Disposition'));
+
+        $this->actingAs($mhsA)->get(route('dosen.laporan.pdf'))->assertForbidden();
+        $dosenPdf = $this->actingAs($dosenA)->get(route('dosen.laporan.pdf', ['angkatan' => 2025, 'download' => 1]))->assertOk();
+        $dosenPdf->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('attachment;', (string) $dosenPdf->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF-1.', $dosenPdf->getContent());
+
+        $this->actingAs($mhsA)->get(route('admin.verifikasi.pdf'))->assertForbidden();
+        $this->actingAs($dosenA)->get(route('admin.verifikasi.pdf'))->assertForbidden();
+        $adminPdf = $this->actingAs($admin)->get(route('admin.verifikasi.pdf', ['status' => 'disetujui', 'download' => 1]))->assertOk();
+        $adminPdf->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('attachment;', (string) $adminPdf->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF-1.', $adminPdf->getContent());
+
+        $adminCsv = $this->actingAs($admin)->get(route('admin.verifikasi.ekspor'))->assertOk()->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $adminCsv);
+        $this->assertStringContainsString('INSTITUT TEKNOLOGI BANGKALAN', $adminCsv);
+        $this->assertStringContainsString('No;NIM;Nama Mahasiswa;Email Kampus;', $adminCsv);
+        $this->assertStringContainsString('RINGKASAN', $adminCsv);
+
+        $dosenCsv = $this->actingAs($dosenA)->get(route('dosen.laporan.ekspor', ['angkatan' => 2025]))->assertOk()->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $dosenCsv);
+        $this->assertStringContainsString('No;NIM;Nama Mahasiswa;Email Kampus;No. HP/WA;', $dosenCsv);
+        $this->assertStringContainsString('0812-3456-0101', $dosenCsv);
+        $this->assertStringContainsString('TOTAL KESELURUHAN', $dosenCsv);
+    }
 }

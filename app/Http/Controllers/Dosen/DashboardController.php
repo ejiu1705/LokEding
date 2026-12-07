@@ -8,16 +8,23 @@ use App\Http\Requests\UpdateProfilDosenRequest;
 use App\Models\CatatanPembimbing;
 use App\Models\Mahasiswa;
 use App\Models\Sertifikat;
+use App\Services\CsvExportService;
 use App\Services\MediaStorageService;
+use App\Services\PdfDocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
-    public function __construct(private readonly MediaStorageService $media) {}
+    public function __construct(
+        private readonly MediaStorageService $media,
+        private readonly PdfDocumentService $pdf,
+        private readonly CsvExportService $csv,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -189,59 +196,119 @@ class DashboardController extends Controller
         return view('dosen.laporan', compact('dosen', 'mahasiswas', 'daftarAngkatan', 'angkatan'));
     }
 
+    public function eksporLaporanPdf(Request $request): Response
+    {
+        $dosen = $request->user()->dosen()->with(['user', 'programStudi'])->firstOrFail();
+        $angkatan = $request->query('angkatan');
+
+        $mahasiswas = $this->queryLaporanBimbingan($dosen, $angkatan);
+
+        $pdfBytes = $this->pdf->renderView(
+            'pdf.laporan-bimbingan',
+            compact('dosen', 'mahasiswas', 'angkatan'),
+            'a4',
+            'landscape',
+            'LokEding — Laporan Progres Perwalian · '.$dosen->user->name.' (NIDN '.$dosen->nidn.')'
+        );
+
+        $suffix = $angkatan ? '-angkatan-'.$angkatan : '';
+        $filename = 'Laporan-Bimbingan-'.$dosen->nidn.$suffix.'-'.now()->format('Ymd').'.pdf';
+
+        return $this->pdf->toResponse(
+            $pdfBytes,
+            $filename,
+            download: $request->boolean('download'),
+            previewStream: $request->boolean('preview'),
+        );
+    }
+
     public function eksporLaporanCsv(Request $request): StreamedResponse
     {
         $dosen = $request->user()->dosen()->with(['user', 'programStudi'])->firstOrFail();
         $angkatan = $request->query('angkatan');
 
-        $mahasiswas = $dosen->mahasiswas()
+        $mahasiswas = $this->queryLaporanBimbingan($dosen, $angkatan);
+
+        $metaRows = [
+            ['INSTITUT TEKNOLOGI BANGKALAN — LAPORAN PROGRES BIMBINGAN AKADEMIK'],
+            ['Dosen Pembimbing', $dosen->user->name, 'NIDN', $dosen->nidn, 'Program Studi', $dosen->programStudi->nama],
+            ['Filter Angkatan', $angkatan ? (string) $angkatan : 'Semua Angkatan', 'Tanggal Ekspor', now()->translatedFormat('d F Y, H:i').' WIB', 'Total Mahasiswa', (string) $mahasiswas->count()],
+        ];
+
+        $headers = [
+            'No',
+            'NIM',
+            'Nama Mahasiswa',
+            'Email Kampus',
+            'No. HP/WA',
+            'Program Studi',
+            'Angkatan',
+            'Sertifikat Disetujui',
+            'Sertifikat Menunggu',
+            'Sertifikat Ditolak',
+            'Portofolio',
+            'Keahlian',
+            'Catatan Pembimbing',
+        ];
+
+        $dataRows = [];
+        foreach ($mahasiswas as $index => $mhs) {
+            $dataRows[] = [
+                (string) ($index + 1),
+                $mhs->nim,
+                $mhs->user->name,
+                $mhs->user->email,
+                $this->csv->formatPhone($mhs->no_hp),
+                $mhs->programStudi->nama,
+                (string) $mhs->angkatan,
+                (string) $mhs->disetujui_count,
+                (string) $mhs->menunggu_count,
+                (string) $mhs->ditolak_count,
+                (string) $mhs->portofolios_count,
+                (string) $mhs->keahlians_count,
+                (string) $mhs->catatan_pembimbings_count,
+            ];
+        }
+
+        $footerRow = [
+            '',
+            '',
+            'TOTAL KESELURUHAN',
+            '',
+            '',
+            '',
+            (string) $mahasiswas->count().' Mahasiswa',
+            (string) $mahasiswas->sum('disetujui_count'),
+            (string) $mahasiswas->sum('menunggu_count'),
+            (string) $mahasiswas->sum('ditolak_count'),
+            (string) $mahasiswas->sum('portofolios_count'),
+            (string) $mahasiswas->sum('keahlians_count'),
+            (string) $mahasiswas->sum('catatan_pembimbings_count'),
+        ];
+
+        $suffix = $angkatan ? '-angkatan-'.$angkatan : '';
+        $filename = 'laporan-bimbingan-'.$dosen->nidn.$suffix.'-'.now()->format('Ymd-His').'.csv';
+
+        return $this->csv->download($filename, $metaRows, $headers, $dataRows, $footerRow);
+    }
+
+    private function queryLaporanBimbingan(\App\Models\Dosen $dosen, mixed $angkatan): \Illuminate\Database\Eloquent\Collection
+    {
+        return $dosen->mahasiswas()
             ->with(['user', 'programStudi'])
             ->when($angkatan, fn ($q) => $q->where('angkatan', (int) $angkatan))
             ->withCount([
+                'sertifikats',
                 'sertifikats as disetujui_count' => fn ($q) => $q->where('status_verifikasi', Sertifikat::STATUS_DISETUJUI),
                 'sertifikats as menunggu_count' => fn ($q) => $q->where('status_verifikasi', Sertifikat::STATUS_MENUNGGU),
                 'sertifikats as ditolak_count' => fn ($q) => $q->where('status_verifikasi', Sertifikat::STATUS_DITOLAK),
                 'portofolios',
                 'keahlians',
+                'pengalamans',
                 'catatanPembimbings',
             ])
             ->orderBy('nim')
             ->get();
-
-        $safeCell = static function (mixed $value): string {
-            $str = (string) $value;
-            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-                return "'".$str;
-            }
-
-            return $str;
-        };
-
-        $filename = 'laporan-bimbingan-'.$dosen->nidn.'-'.now()->format('Ymd-His').'.csv';
-
-        return response()->streamDownload(function () use ($mahasiswas, $safeCell): void {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['NIM', 'Nama Mahasiswa', 'Email Kampus', 'No. HP/WA', 'Program Studi', 'Angkatan', 'Disetujui', 'Menunggu', 'Ditolak', 'Portofolio', 'Keahlian', 'Catatan']);
-
-            foreach ($mahasiswas as $mhs) {
-                fputcsv($out, [
-                    $safeCell($mhs->nim),
-                    $safeCell($mhs->user->name),
-                    $safeCell($mhs->user->email),
-                    $safeCell($mhs->no_hp ?? '-'),
-                    $safeCell($mhs->programStudi->nama),
-                    (string) $mhs->angkatan,
-                    (string) $mhs->disetujui_count,
-                    (string) $mhs->menunggu_count,
-                    (string) $mhs->ditolak_count,
-                    (string) $mhs->portofolios_count,
-                    (string) $mhs->keahlians_count,
-                    (string) $mhs->catatan_pembimbings_count,
-                ]);
-            }
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function editProfil(Request $request): View

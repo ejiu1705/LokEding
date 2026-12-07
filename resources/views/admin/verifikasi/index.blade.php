@@ -5,11 +5,14 @@
 @section('page_subtitle', 'Periksa keabsahan nomor dan berkas sertifikat mahasiswa.')
 
 @section('page_actions')
-    <a href="{{ route('admin.verifikasi.riwayat') }}" class="btn btn-outline-slate btn-sm">
-        <i class="bi bi-clock-history me-1"></i>Riwayat Log
+    <a href="{{ route('admin.verifikasi.pdf', array_filter(['status' => $status, 'kategori' => $kategoriId, 'prodi' => $prodiId, 'cari' => $cari, 'download' => 1])) }}" class="btn btn-outline-slate btn-sm" download>
+        <i class="bi bi-file-earmark-pdf me-1"></i>Unduh PDF
     </a>
     <a href="{{ route('admin.verifikasi.ekspor', array_filter(['status' => $status, 'kategori' => $kategoriId, 'prodi' => $prodiId, 'cari' => $cari])) }}" class="btn btn-outline-slate btn-sm">
         <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ekspor CSV
+    </a>
+    <a href="{{ route('admin.verifikasi.riwayat') }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-clock-history me-1"></i>Riwayat
     </a>
 @endsection
 

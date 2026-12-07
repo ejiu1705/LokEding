@@ -1,15 +1,18 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Cetak CV & Portofolio PDF — ' . $mahasiswa->user->name)
-@section('page_title', 'Cetak CV & Portofolio Terverifikasi (PDF)')
-@section('page_subtitle', 'Halaman cetak resmi khusus pemilik akun — dilengkapi QR Code verifikasi profil Institut Teknologi Bangkalan.')
+@section('page_title', 'Dokumen CV & Portofolio (PDF)')
+@section('page_subtitle', 'Pratinjau dokumen resmi A4 lengkap dengan kop kampus dan QR verifikasi.')
 
 @section('page_actions')
-    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm lok-no-print">
-        <i class="bi bi-printer me-1"></i>Cetak / Simpan PDF
-    </button>
-    <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-outline-slate btn-sm lok-no-print">
-        <i class="bi bi-arrow-left me-1"></i>Kembali ke Profil
+    <a href="{{ route('mahasiswa.profil.cetak.pdf', ['download' => 1]) }}" class="btn btn-primary btn-sm" download>
+        <i class="bi bi-file-earmark-pdf me-1"></i>Unduh PDF
+    </a>
+    <a href="{{ route('mahasiswa.profil.cetak.pdf') }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">
+        <i class="bi bi-printer me-1"></i>Buka / Cetak PDF
+    </a>
+    <a href="{{ route('mahasiswa.profil.edit') }}" class="btn btn-outline-slate btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Profil
     </a>
 @endsection
 
